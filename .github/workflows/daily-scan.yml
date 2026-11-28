@@ -1,0 +1,49 @@
+name: Quét văn bản mới hằng ngày
+on:
+  schedule:
+    - cron: "53 22 * * *"   # 05:53 sáng giờ Việt Nam
+  workflow_dispatch: {}      # cho phép bấm chạy tay trong tab Actions
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Quét bằng Claude + web search
+        id: scan
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          out=$(python scripts/scan.py)
+          echo "$out"
+          echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"
+      - name: Đọc tiêu đề
+        if: steps.scan.outputs.changed == '1'
+        id: meta
+        run: echo "title=$(cat pr_title.txt)" >> "$GITHUB_OUTPUT"
+      - name: Tạo đề xuất (Pull Request) chờ admin duyệt
+        if: steps.scan.outputs.changed == '1'
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/van-ban-moi
+          delete-branch: true
+          commit-message: ${{ steps.meta.outputs.title }}
+          title: ${{ steps.meta.outputs.title }}
+          body-path: pr_body.md
+          add-paths: site/data.json
+          labels: van-ban-moi
+      - name: Báo qua Telegram (nếu đã cài)
+        if: steps.scan.outputs.changed == '1' && env.TG_TOKEN != ''
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" \
+            --data-urlencode "text=${{ steps.meta.outputs.title }}. Duyệt tại: ${{ steps.pr.outputs.pull-request-url }}"
