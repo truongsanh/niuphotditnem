@@ -1,47 +1,87 @@
-# Niu phớt Dịt Nem – Hệ thống tự cập nhật văn bản
+# Niu phớt Dịt Nem – Hệ thống tự cập nhật văn bản (bản miễn phí)
+
+Toàn bộ hệ thống chạy trên gói miễn phí của GitHub, Cloudflare Pages và Telegram. Không cần khóa API trả phí.
 
 ## Cách hoạt động
 
-1. **05:53 sáng mỗi ngày**, GitHub Actions chạy `scripts/scan.py`. Script nhờ Claude (có công cụ tìm kiếm web, chỉ trong các trang chính thức như moc.gov.vn, vbpl.vn, chinhphu.vn, tieuchuan.vsqi.gov.vn…) tìm văn bản mới về xây dựng, kiến trúc, quy hoạch, PCCC, nhà ở, cảnh quan, nội thất.
-2. Script so với `site/data.json`, chỉ giữ văn bản chưa có hoặc vừa đổi trạng thái. Văn bản cũ bị thay thế được tự chuyển sang "Hết hiệu lực" hoặc "Sắp bị thay thế".
-3. Nếu có thay đổi, hệ thống mở một **Pull Request** (một đề xuất chờ duyệt). GitHub gửi thông báo qua email và app điện thoại. Nếu đã cài thì có thêm tin Telegram.
-4. **Admin duyệt:**
-   - mở Pull Request;
-   - xem bảng văn bản và link nguồn;
+1. **05:53 sáng mỗi ngày**, GitHub Actions chạy `scripts/scan.py`. Robot đọc các nguồn sau:
+   - RSS "Giới thiệu văn bản mới" của Bộ Xây dựng;
+   - trang Văn bản và trang Văn bản QPPL của Bộ Xây dựng;
+   - trang Bộ Xây dựng trên Cơ sở dữ liệu quốc gia về văn bản pháp luật (vbpl.vn).
+
+   Nguồn khai báo trong biến `SOURCES` ở đầu file, thêm hoặc bớt được.
+2. **Lọc theo từ khóa:**
+   - **Giữ:** xây dựng, kiến trúc, quy hoạch, nhà ở, PCCC, vật liệu, cây xanh, QCVN, TCVN…
+   - **Bỏ:** hàng hải, hàng không, đăng kiểm, công điện thời tiết, thi đua…
+   - Robot chỉ lấy văn bản ban hành trong 10 ngày gần nhất và chưa có trong `site/data.json`.
+3. **Tự phân loại:** robot tự gán loại văn bản, chủ đề, nhóm công trình, năm ban hành và ngày hiệu lực (nếu tìm thấy câu "có hiệu lực từ…"). Văn bản nào không rõ trạng thái thì để "Cần kiểm tra".
+4. **Khi có văn bản mới:**
+   - hệ thống mở một Pull Request (đề xuất chờ duyệt);
+   - **Telegram** gửi tin nhắn cho bạn: danh sách văn bản, link nguồn và link duyệt.
+5. **Admin duyệt:**
+   - bấm link trong tin Telegram;
+   - mở từng link nguồn để kiểm tra;
    - nếu cần sửa thì vào tab *Files changed*;
    - bấm **Merge** để đăng, hoặc **Close** để bỏ.
-5. Khi Merge, workflow `deploy.yml` tự đăng thư mục `site/` lên Cloudflare Pages (dự án `niuphotditnem`). Web cập nhật sau 1–2 phút. Không cần kéo file zip nữa.
+6. **Sau khi Merge**, workflow `deploy.yml` tự đăng thư mục `site/` lên Cloudflare Pages. Web niuphotditnem.pages.dev cập nhật sau 1–2 phút.
 
-Ngày nào không có văn bản mới thì không có đề xuất và không có thông báo.
+Ngày nào không có văn bản mới thì không có tin nhắn. Nếu không truy cập được nguồn nào, robot vẫn gửi Telegram cảnh báo để bạn biết.
 
 ## Cài đặt một lần
 
-1. **Tạo kho GitHub.** Tạo kho trống tên `niuphotditnem` (để Private cũng được), rồi đưa toàn bộ thư mục này lên.
-2. **Cho phép Actions tạo đề xuất.** Vào *Settings → Actions → General → Workflow permissions*:
-   - chọn **Read and write permissions**;
-   - tích **Allow GitHub Actions to create and approve pull requests**.
-3. **Thêm khóa bí mật.** Vào *Settings → Secrets and variables → Actions → New repository secret* và thêm:
-   - `ANTHROPIC_API_KEY`: tạo tại console.anthropic.com (*API Keys*) và nạp credit.
-   - `CLOUDFLARE_API_TOKEN`: vào Cloudflare *My Profile → API Tokens → Create Token*, chọn quyền **Account → Cloudflare Pages → Edit**.
-   - `CLOUDFLARE_ACCOUNT_ID`: Account ID hiển thị trong trang *Workers & Pages* của Cloudflare.
-   - (Tùy chọn) `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID`, nếu muốn nhận tin qua Telegram.
-4. **Bật thông báo.** Bấm **Watch → All Activity** ở kho, và cài app GitHub trên điện thoại để nhận thông báo đề xuất mới.
-5. **Chạy thử.** Vào tab *Actions → Quét văn bản mới hằng ngày → Run workflow*.
+### 1. Tạo kho GitHub
+Tạo kho tên `niuphotditnem` (để Private cũng được), rồi đưa toàn bộ thư mục này lên.
 
-## Chi phí ước tính
+### 2. Cho phép Actions tạo đề xuất
+Vào *Settings → Actions → General → Workflow permissions*:
+- chọn **Read and write permissions**;
+- tích **Allow GitHub Actions to create and approve pull requests**;
+- bấm Save.
 
-- **Tìm kiếm web:** khoảng 12 lượt tìm mỗi ngày, giá 10 USD / 1.000 lượt.
-- **Token xử lý:** tính thêm theo lượng dùng.
-- **Tổng ước tính:** vài USD đến khoảng 10 USD mỗi tháng. Đây là ước tính, chi phí thực tùy lượng văn bản.
-- **GitHub Actions và Cloudflare Pages:** dùng gói miễn phí.
+### 3. Tạo bot Telegram (miễn phí, khoảng 3 phút)
+1. Trong Telegram, tìm **@BotFather**, gửi lệnh `/newbot`, đặt tên bot (ví dụ *NiuPhotDitNem Bot*) và username kết thúc bằng `bot`.
+2. BotFather trả về một **token** dạng `123456789:ABC...`. Đây là `TELEGRAM_BOT_TOKEN`.
+3. Mở bot vừa tạo và bấm **Start**, gửi một tin bất kỳ, ví dụ "hi".
+4. Trên trình duyệt, mở `https://api.telegram.org/bot<TOKEN>/getUpdates` (thay `<TOKEN>` bằng token của bạn). Tìm đoạn `"chat":{"id":123456789`. Con số đó là `TELEGRAM_CHAT_ID`.
+   - Muốn gửi vào một nhóm: thêm bot vào nhóm, nhắn một tin trong nhóm, rồi xem lại `getUpdates`. ID của nhóm là số âm.
 
-## Tùy chỉnh
+### 4. Tạo khóa Cloudflare (miễn phí)
+- **Token:** vào Cloudflare *My Profile → API Tokens → Create Token → Create Custom Token*, chọn quyền **Account → Cloudflare Pages → Edit**. Đây là `CLOUDFLARE_API_TOKEN`.
+- **Account ID:** lấy trong trang *Workers & Pages*. Đây là `CLOUDFLARE_ACCOUNT_ID`.
 
-- **Mô hình AI:** biến `CLAUDE_MODEL`, mặc định `claude-sonnet-5-5`.
-- **Số ngày quét lùi:** biến `SCAN_DAYS`, mặc định 3.
-- **Chạy thử không tốn phí:** đặt biến `SCAN_INPUT=file.json` với một danh sách văn bản mẫu.
-- **Sửa web thủ công:** sửa file trong `site/`, rồi commit lên nhánh `main`. Web sẽ tự đăng lại.
+### 5. Thêm 4 khóa bí mật vào GitHub
+Vào *Settings → Secrets and variables → Actions → New repository secret* và lần lượt thêm:
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
 
-## Lưu ý
+### 6. Chạy thử
+Vào tab *Actions → Quét văn bản mới hằng ngày (miễn phí) → Run workflow*. Mở lần chạy để xem log:
+- dòng `SOURCES_OK=` cho biết đọc được bao nhiêu nguồn;
+- dòng `LỖI NGUỒN` (nếu có) cho biết nguồn nào bị lỗi.
 
-Robot chỉ đề xuất. Mỗi văn bản mới được ghi chú *"Tự động phát hiện…, admin đã duyệt"* và có link nguồn. Admin vẫn cần mở link kiểm tra trước khi Merge, vì AI có thể đọc nhầm số hiệu hoặc ngày hiệu lực.
+## Hạn mức miễn phí
+
+- **GitHub Actions:** kho Public dùng không giới hạn phút; kho Private có 2.000 phút mỗi tháng, robot chỉ dùng khoảng 1 phút mỗi ngày.
+- **Cloudflare Pages:** gói miễn phí đủ cho web tĩnh này.
+- **Telegram Bot:** miễn phí.
+
+## Giới hạn cần biết
+
+- **Phân loại theo từ khóa, không dùng AI:** đôi khi gán sai chủ đề hoặc nhóm công trình, hoặc lọt văn bản không liên quan. Admin sửa khi duyệt. Văn bản muốn robot không đề xuất lại thì thêm số hiệu vào `scripts/bo_qua.txt`.
+- **Nguồn có thể chặn truy cập:** các cổng nhà nước có thể chặn máy chủ GitHub (đặt ở nước ngoài) hoặc đổi giao diện. Khi đó log và Telegram sẽ báo "LỖI NGUỒN"; cần sửa `SOURCES` hoặc cách đọc trang.
+- **Nguồn hiện mới tập trung vào Bộ Xây dựng:** văn bản của Chính phủ, Bộ Công an (PCCC) và Bộ KH&CN (TCVN) chưa có nguồn đọc tự động ổn định. Phần này đang do tác vụ định kỳ của Claude bù (xem dưới).
+
+## Kết hợp với tác vụ hằng ngày của Claude (nằm trong gói Pro)
+
+Tác vụ "Quét văn bản xây dựng mới hằng ngày" trong Claude chạy lúc 5:53 sáng:
+- tìm rộng hơn, gồm văn bản Chính phủ, PCCC và TCVN;
+- báo qua thông báo của app Claude, không qua Telegram;
+- lưu báo cáo vào Project "NCKH - SV".
+
+Hai lớp này bổ sung cho nhau: robot GitHub báo nhanh qua Telegram, còn Claude tìm rộng và thông minh hơn.
+
+## Sửa web thủ công
+
+Sửa file trong `site/`, rồi commit lên nhánh `main`. Web tự đăng lại, không cần kéo file zip.

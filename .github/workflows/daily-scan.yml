@@ -1,8 +1,8 @@
-name: Quét văn bản mới hằng ngày
+name: Quét văn bản mới hằng ngày (miễn phí)
 on:
   schedule:
     - cron: "53 22 * * *"   # 05:53 sáng giờ Việt Nam
-  workflow_dispatch: {}      # cho phép bấm chạy tay trong tab Actions
+  workflow_dispatch: {}      # bấm chạy tay trong tab Actions
 permissions:
   contents: write
   pull-requests: write
@@ -14,36 +14,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Quét bằng Claude + web search
+      - name: Đọc nguồn chính thức và lọc văn bản mới
         id: scan
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           out=$(python scripts/scan.py)
           echo "$out"
           echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"
-      - name: Đọc tiêu đề
-        if: steps.scan.outputs.changed == '1'
-        id: meta
-        run: echo "title=$(cat pr_title.txt)" >> "$GITHUB_OUTPUT"
-      - name: Tạo đề xuất (Pull Request) chờ admin duyệt
+          echo "$out" | grep -q "ALERT=1" && echo "alert=1" >> "$GITHUB_OUTPUT" || echo "alert=0" >> "$GITHUB_OUTPUT"
+          [ -f pr_title.txt ] && echo "title=$(cat pr_title.txt)" >> "$GITHUB_OUTPUT" || true
+      - name: Tạo đề xuất chờ admin duyệt
         if: steps.scan.outputs.changed == '1'
         id: pr
         uses: peter-evans/create-pull-request@v7
         with:
           branch: auto/van-ban-moi
           delete-branch: true
-          commit-message: ${{ steps.meta.outputs.title }}
-          title: ${{ steps.meta.outputs.title }}
+          commit-message: ${{ steps.scan.outputs.title }}
+          title: ${{ steps.scan.outputs.title }}
           body-path: pr_body.md
           add-paths: site/data.json
-          labels: van-ban-moi
-      - name: Báo qua Telegram (nếu đã cài)
-        if: steps.scan.outputs.changed == '1' && env.TG_TOKEN != ''
+      - name: Báo qua Telegram
+        if: (steps.scan.outputs.changed == '1' || steps.scan.outputs.alert == '1') && env.TG_TOKEN != ''
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
         run: |
+          [ -n "$PR_URL" ] && printf '\n\n👉 Duyệt và đăng lên web: %s' "$PR_URL" >> tg.txt
           curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TG_CHAT}" \
-            --data-urlencode "text=${{ steps.meta.outputs.title }}. Duyệt tại: ${{ steps.pr.outputs.pull-request-url }}"
+            --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text@tg.txt" \
+            --data-urlencode "disable_web_page_preview=true" > /dev/null

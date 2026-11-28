@@ -1,122 +1,151 @@
 #!/usr/bin/env python3
-"""Quét văn bản mới (luật, nghị định, thông tư, QCVN, TCVN...) liên quan xây dựng – kiến trúc
-bằng Claude API + công cụ web_search, so với site/data.json, rồi thêm mục mới vào data.json.
-Kết quả: cập nhật site/data.json và ghi pr_body.md. In "CHANGED=1" nếu có thay đổi.
-Chỉ dùng thư viện chuẩn Python."""
-import json, os, re, sys, datetime, urllib.request
+"""Robot MIỄN PHÍ: đọc RSS và trang danh mục văn bản của các cổng chính thức, lọc văn bản mới
+liên quan xây dựng – kiến trúc, tự phân loại theo từ khóa, thêm vào site/data.json chờ admin duyệt.
+Không dùng AI trả phí, chỉ dùng thư viện chuẩn Python.
+Đầu ra: pr_title.txt, pr_body.md, tg.txt; in CHANGED=1/0 và SOURCES_OK=n."""
+import json, os, re, sys, datetime, html, urllib.request, xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "site", "data.json")
-MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
-DAYS = int(os.environ.get("SCAN_DAYS", "3"))
-API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-DOMAINS = ["moc.gov.vn", "vbpl.vn", "chinhphu.vn", "congbao.chinhphu.vn", "vanban.chinhphu.vn",
-           "tieuchuan.vsqi.gov.vn", "most.gov.vn", "bocongan.gov.vn", "quochoi.vn",
-           "thuvienphapluat.vn", "luatvietnam.vn", "baoxaydung.vn"]
-GROUPS = ["nha-o","luu-tru","giao-duc","van-hoa","van-phong","thuong-mai","y-te","the-thao","giao-thong",
-          "cong-nghiep","ton-giao","nong-nghiep","ngoai-that","ha-tang","thiet-ke-chung","bao-ton","khi-hau","dac-thu","all"]
-ST = {"hl","sap","thay","kt","dt","hh"}
-LOAI = {"luat","nd","tt","qd","nq","cv","qcvn","tcvn","tcn"}
+IGNORE = os.path.join(ROOT, "scripts", "bo_qua.txt")
+DAYS = int(os.environ.get("SCAN_DAYS", "10"))
+VN = datetime.timezone(datetime.timedelta(hours=7))
+TODAY = datetime.datetime.now(VN).date()
 
-def norm(code):
-    return re.sub(r"[^0-9a-z]", "", code.lower().replace("đ", "d"))
+# Nguồn: (tên, url, kiểu)  — sửa/thêm tùy ý
+SOURCES = [
+    ("Bộ Xây dựng – RSS Giới thiệu văn bản mới", "http://moc.gov.vn/rss/1196/gioi-thieu-van-ban-moi.rss", "rss"),
+    ("Bộ Xây dựng – Văn bản", "https://moc.gov.vn/vn/pages/vanbanphapluat.aspx", "html"),
+    ("Bộ Xây dựng – Văn bản QPPL", "https://moc.gov.vn/pl/pages/Vanban.aspx", "html"),
+    ("CSDL quốc gia VBPL – Bộ Xây dựng", "https://vbpl.vn/boxaydung/Pages/Home.aspx", "html"),
+]
+INCLUDE = r"xây dựng|kiến trúc|quy hoạch|nhà ở|đô thị|bất động sản|phòng cháy|chữa cháy|PCCC|vật liệu|công trình|hạ tầng kỹ thuật|quy chuẩn|tiêu chuẩn|QCVN|TCVN|cây xanh|công viên|chiếu sáng|thoát nước|cấp nước|đất đai|di sản|di tích|nội thất|cảnh quan|thiết kế|giấy phép"
+EXCLUDE = r"hàng hải|đường thủy|hàng không|đăng kiểm|thuyền viên|tàu biển|cảng biển|cảng hàng không|xe cơ giới|mô tô|thi đua|khen thưởng|tuyển dụng|nhân sự|ngân sách|công điện|mưa lớn|bão|nạo vét|đường sắt|Văn bản hợp nhất|VBHN"
+DOC = re.compile(r"(Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Chỉ thị|Công văn)\s+(?:số\s+)?([0-9][0-9A-Za-zĐđ\.\-]*(?:/[0-9A-Za-zĐđ\.\-]+)+)")
+STD = re.compile(r"\b(QCVN|TCVN)\s+([0-9][0-9\-\.]*:\d{4}(?:/[A-ZĐ]+)?)")
+DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
+LOAI = {"Luật": "luat", "Nghị quyết": "nq", "Nghị định": "nd", "Thông tư": "tt", "Quyết định": "qd", "Chỉ thị": "qd", "Công văn": "cv", "QCVN": "qcvn", "TCVN": "tcvn"}
+CD = [(r"phòng cháy|chữa cháy|PCCC|an toàn cháy", "pccc"), (r"cây xanh|công viên|cảnh quan", "canh-quan"), (r"quy hoạch|đô thị|phân loại đô thị", "quy-hoach"), (r"kiến trúc", "kien-truc"),
+      (r"nhà ở|chung cư|bất động sản", "nha-o"), (r"đất đai", "dat-dai"), (r"cây xanh|công viên|cảnh quan", "canh-quan"),
+      (r"di sản|di tích", "di-san"), (r"vật liệu", "vat-lieu"), (r"chi phí|định mức|đơn giá|hợp đồng|quyết toán", "xay-dung"),
+      (r"chất lượng|thi công|nghiệm thu|bảo trì|kiểm định", "thi-cong"), (r"năng lượng", "nang-luong"),
+      (r"hạ tầng kỹ thuật|cấp nước|thoát nước|chiếu sáng", "ha-tang"), (r"tiêu chuẩn|quy chuẩn", "tieu-chuan")]
+GK = [(r"trường|giáo dục", "giao-duc"), (r"bệnh viện|y tế", "y-te"), (r"khách sạn|du lịch|lưu trú", "luu-tru"), (r"thể thao", "the-thao"),
+      (r"văn hóa|bảo tàng|nhà hát|rạp", "van-hoa"), (r"chợ|thương mại|siêu thị", "thuong-mai"), (r"trụ sở|công sở|văn phòng", "van-phong"),
+      (r"nhà ở|chung cư|bất động sản", "nha-o"), (r"công nghiệp|nhà xưởng", "cong-nghiep"), (r"nông thôn|nông nghiệp", "nong-nghiep"),
+      (r"đường bộ|giao thông|bãi đỗ xe|gara", "giao-thong"), (r"hạ tầng|cấp nước|thoát nước|chiếu sáng", "ha-tang"),
+      (r"cây xanh|công viên|cảnh quan", "ngoai-that"), (r"di sản|di tích|bảo tồn", "bao-ton"), (r"tôn giáo|tín ngưỡng", "ton-giao")]
 
-def ask_claude(today, existing_sample):
-    prompt = f"""Hôm nay là {today}. Hãy tìm trên web các văn bản của Việt Nam được BAN HÀNH, CÔNG BỐ, BẮT ĐẦU CÓ HIỆU LỰC, hoặc BỊ THAY THẾ/BÃI BỎ trong {DAYS} ngày gần nhất, thuộc lĩnh vực: xây dựng, kiến trúc, quy hoạch đô thị và nông thôn, nhà ở, kinh doanh bất động sản, đất đai liên quan xây dựng, phòng cháy chữa cháy công trình, cảnh quan/cây xanh/công viên, nội thất, di sản/bảo tồn, hạ tầng kỹ thuật, vật liệu xây dựng.
-Loại văn bản: luật, nghị quyết, nghị định, thông tư, quyết định (Bộ Xây dựng, Thủ tướng), QCVN, TCVN (quyết định công bố TCVN của Bộ KH&CN), công văn hướng dẫn quan trọng.
-Tìm bằng nhiều truy vấn riêng biệt (ví dụ: Bộ Xây dựng ban hành thông tư, nghị định xây dựng, công bố tiêu chuẩn quốc gia, quy chuẩn kỹ thuật quốc gia BXD, phòng cháy chữa cháy nghị định, quy hoạch đô thị nghị định), kèm tháng/năm hiện tại.
-QUY TẮC: không bịa số hiệu, ngày hay nội dung; mỗi văn bản phải có url nguồn bạn đã thấy; thông tin chưa chắc thì để trống và đặt st="kt". Bỏ qua văn bản cũ hơn {DAYS*3} ngày trừ khi vừa đổi trạng thái hiệu lực.
-Vài số hiệu đã có trong danh mục (không cần liệt kê lại): {existing_sample}
+def norm(s):
+    s = s.lower().replace("đ", "d").replace(" số ", " ")
+    return re.sub(r"[^0-9a-z]", "", s)
 
-Trả lời DUY NHẤT một mảng JSON đặt trong thẻ <json></json>. Mỗi phần tử:
-{{"c": "số hiệu đầy đủ, ví dụ Thông tư 12/2026/TT-BXD hoặc TCVN 1234:2026",
- "n": "trích yếu/tên",
- "loai": một trong {sorted(LOAI)},
- "st": một trong hl (đang hiệu lực), sap (sắp có hiệu lực), thay (sắp bị thay thế), kt (cần kiểm tra), dt (dự thảo), hh (hết hiệu lực),
- "ef": "ngày hiệu lực dd/mm/yyyy hoặc rỗng",
- "issued": "ngày ban hành dd/mm/yyyy hoặc rỗng",
- "cq": "cơ quan ban hành",
- "cd": "chủ đề ngắn: xay-dung | kien-truc | quy-hoach | nha-o | dat-dai | canh-quan | pccc | di-san | tieu-chuan | nang-luong | ha-tang | vat-lieu | thi-cong | ket-cau | co-dien | noi-that | moi-truong | giao-thong",
- "g": danh sách nhóm công trình trong {GROUPS},
- "replaces": ["số hiệu văn bản bị thay thế/bãi bỏ nếu có"],
- "summary": "1–2 câu nội dung chính",
- "url": "link nguồn"}}
-Nếu không có gì mới, trả về <json>[]</json>."""
-    body = {"model": MODEL, "max_tokens": 8000,
-            "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 12, "allowed_domains": DOMAINS}],
-            "messages": [{"role": "user", "content": prompt}]}
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
-        headers={"x-api-key": API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        res = json.load(r)
-    text = "".join(b.get("text", "") for b in res.get("content", []) if b.get("type") == "text")
-    m = re.search(r"<json>(.*?)</json>", text, re.S)
-    if not m:
-        print("Không đọc được JSON từ phản hồi:", text[:500], file=sys.stderr)
-        return []
-    return json.loads(m.group(1))
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (NiuPhotDitNem bot; +https://niuphotditnem.pages.dev)"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return r.read().decode("utf-8", "replace")
 
-def merge(data, cands, today):
-    regs = data["regs"]
-    have = {norm(r["c"]): r for r in regs}
-    added, changed = [], []
-    for c in cands:
-        code = (c.get("c") or "").strip()
-        if not code or not (c.get("url") or "").startswith("http"):
-            continue
-        st = c.get("st") if c.get("st") in ST else "kt"
-        key = norm(code)
-        if key in have:
-            r = have[key]
-            if st != r.get("st") and st in ("hl", "hh", "thay"):
-                old = r.get("st"); r["st"] = st
-                if c.get("ef"): r["ef"] = c["ef"]
-                r["note"] = f"[Tự động {today}] Trạng thái đổi {old}→{st}, nguồn: {c['url']}. " + r.get("note", "")
-                changed.append(r)
-            continue
-        g = [x for x in (c.get("g") or []) if x in GROUPS] or ["thiet-ke-chung"]
-        loai = c.get("loai") if c.get("loai") in LOAI else "tt"
-        y = None
-        m = re.findall(r"(?:19|20)\d\d", code + " " + (c.get("issued") or ""))
-        if m: y = int(m[0])
-        note = f"[Tự động phát hiện {today}, admin đã duyệt] " + (c.get("summary") or "")
-        if c.get("issued"): note += f" Ban hành {c['issued']}."
-        if c.get("replaces"): note += " Thay thế: " + ", ".join(c["replaces"]) + "."
-        r = {"id": "r-auto-" + key[:40], "c": code, "n": c.get("n", ""), "g": g, "st": st, "ef": c.get("ef", ""),
-             "note": note.strip(), "loai": loai, "cd": c.get("cd") or "xay-dung", "url": c["url"], "cq": c.get("cq", ""), "auto": today}
-        if y: r["y"] = y
-        regs.append(r); have[key] = r; added.append(r)
-        for old in c.get("replaces") or []:
-            o = have.get(norm(old))
-            if o and o.get("st") != "hh":
-                o["st"] = "thay" if st == "sap" else "hh"
-                o["note"] = f"[Tự động {today}] Bị thay bởi {code}. " + o.get("note", "")
-                changed.append(o)
-    return added, changed
+def items_from(kind, text, base):
+    out = []
+    if kind == "rss":
+        root = ET.fromstring(text.encode("utf-8"))
+        for it in root.iter("item"):
+            t = (it.findtext("title") or "") + " || " + re.sub(r"<[^>]+>", " ", it.findtext("description") or "")
+            out.append((html.unescape(t), (it.findtext("link") or base).strip(), it.findtext("pubDate") or ""))
+    else:
+        text = re.sub(r"(?is)<(script|style).*?</\1>", " ", text)
+        # mỗi thẻ <a> có href + chữ → một dòng; thêm cả các khối chữ
+        for m in re.finditer(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', text):
+            t = html.unescape(re.sub(r"<[^>]+>", " ", m.group(2)))
+            if len(t) > 25:
+                href = m.group(1)
+                if href.startswith("/"):
+                    href = re.match(r"https?://[^/]+", base).group(0) + href
+                out.append((re.sub(r"\s+", " ", t).strip(), href, ""))
+    return out
+
+def parse_date(s):
+    m = DATE.search(s or "")
+    if not m: return None
+    try: return datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    except ValueError: return None
+
+def classify(text):
+    cd = next((v for k, v in CD if re.search(k, text, re.I)), "xay-dung")
+    g = []
+    for k, v in GK:
+        if re.search(k, text, re.I) and v not in g: g.append(v)
+    return cd, (g or ["thiet-ke-chung"])
 
 def main():
-    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime("%d/%m/%Y")
     data = json.load(open(DATA, encoding="utf-8"))
-    if os.environ.get("SCAN_INPUT"):            # chạy thử với file kết quả có sẵn
-        cands = json.load(open(os.environ["SCAN_INPUT"], encoding="utf-8"))
+    have = {norm(r["c"]) for r in data["regs"]}
+    ignore = set()
+    if os.path.exists(IGNORE):
+        ignore = {norm(l) for l in open(IGNORE, encoding="utf-8") if l.strip() and not l.startswith("#")}
+    if os.environ.get("SCAN_INPUT"):                       # chạy thử offline
+        fake = json.load(open(os.environ["SCAN_INPUT"], encoding="utf-8"))
+        raw = [(s["kind"], s["text"], s["url"]) for s in fake]; ok = len(raw); failed = []
     else:
-        if not API_KEY:
-            sys.exit("Thiếu ANTHROPIC_API_KEY")
-        sample = ", ".join(r["c"] for r in data["regs"] if r.get("loai") in ("luat", "nd", "tt", "qcvn"))[:3000]
-        cands = ask_claude(today, sample)
-    added, changed = merge(data, cands, today)
-    if not added and not changed:
+        raw, ok, failed = [], 0, []
+        for name, url, kind in SOURCES:
+            try:
+                raw.append((kind, get(url), url)); ok += 1
+            except Exception as e:
+                failed.append(f"{name}: {e}")
+    added, seen = [], set()
+    for kind, text, base in raw:
+        try: lst = items_from(kind, text, base)
+        except Exception as e:
+            failed.append(f"{base}: không đọc được ({e})"); continue
+        for t, link, pub in lst:
+            if not re.search(INCLUDE, t, re.I) or re.search(EXCLUDE, t, re.I):
+                continue
+            m = DOC.search(t) or STD.search(t)
+            if not m: continue
+            code = f"{m.group(1)} {m.group(2)}".strip().rstrip(".")
+            k = norm(code)
+            if k in have or k in seen or k in ignore: continue
+            d = parse_date(t[m.end():m.end() + 40]) or parse_date(pub) or parse_date(t)
+            if d and (TODAY - d).days > DAYS: continue
+            if not d and kind == "html": continue          # trang danh mục: bắt buộc có ngày để tránh lấy văn bản cũ
+            seen.add(k)
+            # trích yếu: phần sau "về việc"/"về"/"quy định" nếu có
+            head = t.split(" || ")[0]
+            n = re.split(r"\b(?:về việc|về|ban hành)\b", head[m.end():] if m.end() < len(head) else head, maxsplit=1)
+            n = (n[1] if len(n) > 1 else head).strip(" :-–,.")[:220]
+            t = t.replace(" || ", " ")
+            cd, g = classify(t)
+            ef_m = re.search(r"hiệu lực (?:thi hành )?(?:kể )?từ (?:ngày )?(\d{1,2}/\d{1,2}/\d{4})", t)
+            ef = ef_m.group(1) if ef_m else ""
+            efd = parse_date(ef)
+            st = ("sap" if efd > TODAY else "hl") if efd else "kt"
+            y = d.year if d else None
+            cq = "Bộ Xây dựng" if "BXD" in code else "Chính phủ" if "NĐ-CP" in code or "NQ-CP" in code else "Quốc hội" if m.group(1) == "Luật" else "Bộ KH&CN công bố" if m.group(1) == "TCVN" else ""
+            r = {"id": "r-auto-" + k[:40], "c": code, "n": n, "g": g, "st": st, "ef": ef,
+                 "note": f"[Robot phát hiện {TODAY:%d/%m/%Y}, admin đã duyệt] Phân loại tự động theo từ khóa." + (f" Ban hành {d:%d/%m/%Y}." if d else ""),
+                 "loai": LOAI.get(m.group(1), "tt"), "cd": cd, "url": link, "cq": cq, "auto": f"{TODAY:%d/%m/%Y}"}
+            if y: r["y"] = y
+            added.append(r)
+    print(f"SOURCES_OK={ok}/{len(SOURCES) if not os.environ.get('SCAN_INPUT') else ok}")
+    for f in failed: print("LỖI NGUỒN:", f)
+    if failed and ok == 0:
+        open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write("⚠️ Robot Niu phớt Dịt Nem: không truy cập được nguồn nào hôm nay.\n" + "\n".join(failed[:5]))
+        print("ALERT=1")
+    if not added:
         print("CHANGED=0"); return
+    data["regs"].extend(added)
     json.dump(data, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    lines = [f"## Văn bản mới phát hiện ngày {today}", "",
-             "Robot đã tìm và phân loại sơ bộ. **Kiểm tra từng dòng với link nguồn**, sửa trong tab *Files changed* nếu cần, rồi bấm **Merge** để đăng lên web. Không đồng ý thì bấm **Close**.", ""]
-    if added:
-        lines += ["### Thêm mới", "", "| Số hiệu | Nội dung | Trạng thái | Hiệu lực | Nguồn |", "|---|---|---|---|---|"]
-        lines += [f"| {r['c']} | {r['n']} | {r['st']} | {r.get('ef','')} | [link]({r['url']}) |" for r in added]
-    if changed:
-        lines += ["", "### Đổi trạng thái", ""] + [f"- {r['c']}: → **{r['st']}**" for r in changed]
-    open(os.path.join(ROOT, "pr_body.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    open(os.path.join(ROOT, "pr_title.txt"), "w", encoding="utf-8").write(f"Văn bản mới {today}: {len(added)} thêm, {len(changed)} đổi trạng thái")
+    title = f"Văn bản mới {TODAY:%d/%m/%Y}: {len(added)} đề xuất"
+    body = [f"## {title}", "", "Robot phân loại tự động theo từ khóa. **Mở link nguồn kiểm tra từng dòng**; sửa trạng thái, ngày hiệu lực, nhóm công trình trong tab *Files changed* nếu cần; bấm **Merge** để đăng lên web, **Close** để bỏ. Muốn robot không đề xuất lại văn bản nào thì thêm số hiệu vào `scripts/bo_qua.txt`.", "",
+            "| Số hiệu | Trích yếu | Trạng thái | Chủ đề | Nhóm | Nguồn |", "|---|---|---|---|---|---|"]
+    body += [f"| {r['c']} | {r['n']} | {r['st']} | {r['cd']} | {', '.join(r['g'])} | [link]({r['url']}) |" for r in added]
+    if failed: body += ["", "Nguồn lỗi hôm nay: " + "; ".join(failed)]
+    open(os.path.join(ROOT, "pr_title.txt"), "w", encoding="utf-8").write(title)
+    open(os.path.join(ROOT, "pr_body.md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
+    tg = [f"📐 Niu phớt Dịt Nem – {len(added)} văn bản mới cần duyệt"] + [f"• {r['c']}: {r['n'][:120]}\n  {r['url']}" for r in added[:15]]
+    if len(added) > 15: tg.append(f"… và {len(added) - 15} văn bản khác")
+    open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write("\n".join(tg))
     print("CHANGED=1")
 
 if __name__ == "__main__":
