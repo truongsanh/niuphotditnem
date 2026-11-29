@@ -96,8 +96,7 @@ function searchBox(val,ph){return '<div class="search"><input id="q" value="'+es
 function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if(e.key==="Enter")showSearch();};}
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
- var h='<div class="hero"><h1>Tra cứu nguyên lý, quy chuẩn và quy tắc thiết kế cho mọi loại công trình</h1><p>Từ nhà ở đến công trình công cộng. Mỗi mục đều ghi nguồn và trạng thái thẩm định, để bạn biết nên tin đến đâu.</p>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'</div>';
- h+='<div class="notice"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>';
+ var h='<div class="hero"><h1>Tra cứu nguyên lý, quy chuẩn và quy tắc thiết kế cho mọi loại công trình</h1><p>Từ nhà ở đến công trình công cộng. Mỗi mục đều ghi nguồn và trạng thái thẩm định, để bạn biết nên tin đến đâu.</p><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'</div>';
  h+='<div class="sec-h"><h3>Nhóm công trình</h3><span>'+D.groups.length+' nhóm</span></div><div class="grid">';
  D.groups.forEach(function(g){var n=E.filter(function(e){return e.g===g.id}).length,r=D.regs.filter(function(x){return x.g.indexOf(g.id)>=0}).length;
   h+='<button class="gc" data-g="'+esc(g.id)+'"><span class="mono">'+esc(g.icon)+'</span><b>'+esc(g.name)+'</b><small>'+n+' mục · '+r+' quy chuẩn</small><span class="meter"><i style="width:'+Math.round(n/mx*100)+'%"></i></span></button>';});
