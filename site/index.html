@@ -664,6 +664,21 @@ async function askApi(q,ctx){
   if(!r.ok||ct.indexOf("json")<0){if(r.status===404||ct.indexOf("json")<0)apiOK=false;return null;}
   var j=await r.json();apiOK=true;return j.answer||null;}catch(e){clearTimeout(tm);return null;}
 }
+async function askApiStream(q,ctx,onText){
+ if(apiOK===false||location.protocol==="file:")return null;
+ var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},60000);
+ try{var r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:q,ctx:ctx,history:chatH.slice(-6),stream:true}),signal:ctl.signal});
+  var ct=r.headers.get("content-type")||"";
+  if(!r.ok||ct.indexOf("event-stream")<0){clearTimeout(tm);if(r.status===404)apiOK=false;return null;}
+  apiOK=true;var rd=r.body.getReader(),dec=new TextDecoder(),buf="",txt="",ev="",model="";
+  for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var i;
+   while((i=buf.indexOf("\n"))>=0){var line=buf.slice(0,i).replace(/\r$/,"");buf=buf.slice(i+1);
+    if(line.indexOf("event:")===0){ev=line.slice(6).trim();continue;}
+    if(line.indexOf("data:")===0){var d;try{d=JSON.parse(line.slice(5).trim())}catch(e){d=""}
+     if(ev==="model")model=d;else if(!ev&&d){txt+=d;onText(txt);}}
+    if(line==="")ev="";}}
+  clearTimeout(tm);return txt.trim()?{text:txt.trim(),model:model}:null;}catch(e){clearTimeout(tm);return null;}
+}
 async function chatSend(q){
  q=(q||"").trim();if(!q||chatBusy)return;chatBusy=true;$("csend").disabled=true;
  var sg=document.querySelector(".csug");if(sg)sg.remove();
@@ -676,7 +691,8 @@ async function chatSend(q){
    var res=await sp(msgs,{cache:false,modelTier:"quick",onText:function(o){box.innerHTML=mdLite(o.text||"");$("cbody").scrollTop=1e9;}});
    answer=res&&res.text;via="Claude";}
  }catch(e){answer=null;if(e&&e.code==="not_granted")sampleFn=null;}
- if(!answer){box.innerHTML='<span class="mut">Đang hỏi trợ lý AI…</span>';answer=await askApi(q,c.ctx);if(answer)via="Workers AI";}
+ if(!answer){box.innerHTML='<span class="mut">Đang suy nghĩ…</span>';var st=await askApiStream(q,c.ctx,function(t){box.innerHTML=mdLite(t);$("cbody").scrollTop=1e9;});
+  if(st){answer=st.text;via=/claude/i.test(st.model)?"Claude":"Workers AI";}else{answer=await askApi(q,c.ctx);if(answer)via="Workers AI";}}
  if(answer){box.innerHTML=mdLite(answer)+refs+'<span class="via">Trả lời bởi AI ('+via+') dựa trên dữ liệu cẩm nang, có thể sai. Hãy đối chiếu văn bản gốc.</span>';
   chatH.push({role:"user",content:q});chatH.push({role:"assistant",content:answer.slice(0,1500)});}
  else if(c.hits.length){box.innerHTML="Mình tìm thấy các mục liên quan trong cẩm nang:\n\n"+c.hits.slice(0,5).map(function(h){var d=h.d,r=d.ref;return d.kind==="r"?"• <b>"+esc(r.c)+"</b> – "+esc(r.n)+" ("+esc((ST[r.st]||ST.kt)[0])+")":d.kind==="s"?"• Quy trình bước "+r.n+": <b>"+esc(r.t)+"</b>":"• <b>"+esc(r.t||"")+"</b>: "+esc(String(r.x||"").slice(0,160))+"…";}).join("\n")+refs+'<span class="via">Chế độ tra cứu (AI chưa bật trên bản web này). Bấm vào mục để xem chi tiết.</span>';}

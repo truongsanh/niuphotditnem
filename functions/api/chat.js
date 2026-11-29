@@ -8,7 +8,7 @@ Cách trả lời:
 - Với con số, điều khoản pháp lý: chỉ nêu khi bạn khá chắc; nếu không chắc thì nói khoảng giá trị thường gặp và chỉ ra văn bản nên tra. Tuyệt đối không bịa số hiệu văn bản.
 - Kết thúc bằng một gợi ý ngắn nên tra tiếp gì (nếu hữu ích).`;
 // Thứ tự thử: nhanh & khá thông minh trước, dự phòng sau. Có thể đổi bằng biến môi trường AI_MODEL.
-const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
+const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const TEST = new Set([...MODELS, "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 
@@ -31,6 +31,43 @@ export async function onRequestPost({ request, env }) {
   let models = env.AI_MODEL ? [env.AI_MODEL, ...MODELS] : MODELS;
   if (b.model && TEST.has(b.model)) models = [b.model];          // dùng để so sánh mô hình
   const opts = { messages, max_tokens: 900, temperature: 0.3 };
+
+  // Nếu admin cài khóa Claude API (biến môi trường ANTHROPIC_API_KEY) thì dùng Claude trước — thông minh và nhanh hơn nhiều.
+  if (env.ANTHROPIC_API_KEY && !b.model) {
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: env.CLAUDE_MODEL || "claude-haiku-5-5", max_tokens: 1000, temperature: 0.3, system: SYS,
+          messages: messages.slice(1), stream: !!b.stream })
+      });
+      if (r.ok && !b.stream) {
+        const j = await r.json(); const t = (j.content || []).map(c => c.text || "").join("").trim();
+        if (t) return json({ answer: t, model: "claude" });
+      } else if (r.ok && b.stream) {
+        const reader = r.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+        let buf = "";
+        const out = new ReadableStream({
+          async start(ctrl) {
+            ctrl.enqueue(enc.encode("event: model\ndata: \"claude\"\n\n"));
+            try {
+              for (;;) {
+                const { done, value } = await reader.read(); if (done) break;
+                buf += dec.decode(value, { stream: true }); let i;
+                while ((i = buf.indexOf("\n")) >= 0) {
+                  const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+                  if (!line.startsWith("data:")) continue;
+                  try { const o = JSON.parse(line.slice(5)); const t = o?.delta?.text; if (o.type === "content_block_delta" && t) ctrl.enqueue(enc.encode("data: " + JSON.stringify(t) + "\n\n")); } catch { }
+                }
+              }
+            } catch (e) { }
+            ctrl.enqueue(enc.encode("event: done\ndata: \"\"\n\n")); ctrl.close();
+          }
+        });
+        return new Response(out, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" } });
+      }
+    } catch (e) { /* lỗi Claude -> dùng Workers AI miễn phí */ }
+  }
 
   if (b.stream) {
     for (const m of models) {
