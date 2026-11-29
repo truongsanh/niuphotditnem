@@ -19,9 +19,9 @@ h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-sp
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-family:"Source Serif 4",serif;font-weight:600;font-size:18px}
-.brand b{display:block;font-family:"Source Serif 4",serif;font-size:17px;line-height:1.15}
-.brand small{color:var(--mut);font-size:12px}
+.logo{width:44px;height:44px;border-radius:11px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-family:"Source Serif 4",serif;font-weight:600;font-size:24px}
+.brand b{display:block;font-family:"Source Serif 4",serif;font-size:22px;line-height:1.15}
+.brand small{color:var(--mut);font-size:14px}
 .tabs{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--line);padding:3px;border-radius:999px}
 .tabs button{border:0;background:transparent;color:var(--ink2);padding:6px 14px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .tabs button:hover{color:var(--ink)}
@@ -104,7 +104,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .brand{cursor:pointer;-webkit-tap-highlight-color:transparent}.brand:hover b{color:var(--acc)}.brand:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:10px}
 .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 @media(max-width:700px){
-.top{position:static}.top-in{padding:8px 12px;gap:8px}.brand{gap:8px;min-width:0}.logo{width:30px;height:30px;font-size:16px}.brand b{font-size:15px}.brand small{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.top{position:static}.top-in{padding:8px 12px;gap:8px}.brand{gap:10px;min-width:0}.logo{width:38px;height:38px;font-size:20px;border-radius:10px}.brand b{font-size:19px}.brand small{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
 .tabs{width:100%;order:3}.tabs button{padding:7px 12px;font-size:13px;flex:0 0 auto}
 .wrap{padding:16px 12px 48px}.hero{padding:4px 0 14px}.hero p{font-size:14.5px}
 .search{padding:4px 4px 4px 14px}.search .btn{padding:8px 14px}
@@ -242,4 +242,5 @@ body{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 .ms-dn .dnp-ic{width:26px;height:26px}.ms-all{font-size:13px;color:var(--acc);text-decoration:none}
 body.chat-open .tabs{display:none}
 }
-@media(max-width:360px){.tabs{gap:0;padding-left:2px;padding-right:2px}.tabs button{font-size:10px;padding-left:0;padding-right:0;letter-spacing:-.2px}.tabs .ni{width:20px;height:20px}}
+
+@media(max-width:360px){.logo{width:34px;height:34px;font-size:18px}.brand b{font-size:17px}.brand small{font-size:11px}.tabs{gap:0;padding-left:2px;padding-right:2px}.tabs button{font-size:10px;padding-left:0;padding-right:0;letter-spacing:-.2px}.tabs .ni{width:20px;height:20px}}
