@@ -717,6 +717,28 @@ function chatSug(topic,exclude){var F=sugPool(),topics=[];F.forEach(function(f){
  Array.prototype.forEach.call(sg.querySelectorAll(".csug-tp button"),function(x){x.onclick=function(){sg.remove();chatSug(x.getAttribute("data-t"))};});
  sg.querySelector(".csug-more").onclick=function(){sg.remove();chatSug(sugTopic,exclude)};
  $("cbody").appendChild(sg);$("cbody").scrollTop=1e9;}
+/* ---------- gian hàng Shopee: hiện sản phẩm mới gần như tức thì (qua /api/shop) ---------- */
+var SHOP_CATS=[["Luyện thi vẽ (khối V, H)",/tượng|thạch cao|khối (trụ|hộp|chóp|cầu|tròn|mắt|mũi|thập)|ngũ quan|vạt mảng|phạt mảng|phát mảng|que đo|dây dọi|luyện thi/i],
+ ["Túi – phụ kiện",/(^|\s)túi(\s|$)|ống nhựa đựng|ống đựng|cặp đựng|balo|ba lô|giá đỡ|lưới.*treo|hộp đựng bút/i],
+ ["Sách",/(^|\W)sách(\W|$)|artbook|giáo trình|neufert/i],
+ ["Mô hình kiến trúc",/mô hình|sa bàn|fomex|formex|foam|balsa|mica|bìa kính|bột cỏ|tiểu cảnh|diorama|figure|(^|\s)keo(\s|$)|dao (rọc|cắt)|lưỡi dao|que kem|que tre|tăm tre|cột nhựa/i],
+ ["Bút – chì – gôm",/bút|chì|gôm|(^|\s)tẩy(\s|$)|di chì|tán chì|găng tay vẽ|than vẽ/i],
+ ["Thước – bảng",/thước|bảng vẽ|bảng t(\s|$)|bảng hắt|bảng kê|bảng led|compa|ê ke|eke|bộ hình học/i],
+ ["Giấy",/giấy|canson|sổ vẽ|sketchbook/i],["Màu – cọ",/màu|mực|(^|\s)cọ(\s|$)|cõ vẽ|palet|khay pha|bút lông/i]];
+function shopName(n){n=String(n||"").replace(/\[[^\]]*\]|\{[^}]*\}/g," ").replace(/^[\s:;\-–|]+/,"").replace(/\s+/g," ").trim().replace(/[\s\-–|,.]+$/,"");
+ if(n.length>72){var c=n.slice(0,72),k=Math.max(c.lastIndexOf(" – "),c.lastIndexOf(" - "),c.lastIndexOf(", "),c.lastIndexOf(" | "));c=k>25?c.slice(0,k):c.slice(0,c.lastIndexOf(" "));n=c.replace(/[\s\-–|,.]+$/,"");}
+ return n.charAt(0).toUpperCase()+n.slice(1);}
+function shopCode(l){return String(l||"").replace(/\/+$/,"").split("/").pop();}
+function liveShop(){if(location.protocol==="file:")return;
+ fetch("/api/shop").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items||!j.items.length||!D)return;
+  var A=D.aff=D.aff||[],codes={},sids={},names={},ign={};A.forEach(function(a){codes[shopCode(a.link)]=1;if(a.sid)sids[a.sid]=1;if(a.goc)names[a.goc.toLowerCase().replace(/\W+/g,"")]=1;});
+  (D.shopIgnore||[]).forEach(function(c){ign[shopCode(c)]=1});var n=0;
+  j.items.forEach(function(it){var c=shopCode(it.link),nm=String(it.name||""),key=nm.toLowerCase().replace(/\W+/g,"");
+   if(!/^https:\/\//.test(it.link)||codes[c]||ign[c]||(it.sid&&sids[it.sid])||names[key])return;
+   var cat="Khác";for(var i=0;i<SHOP_CATS.length;i++)if(SHOP_CATS[i][1].test(nm)){cat=SHOP_CATS[i][0];break;}
+   A.push({nhom:"chung",bo:"Dụng cụ, sách & vật liệu khác",loai:cat,ten:shopName(nm),mota:"",link:it.link,sid:it.sid,goc:nm,live:1});
+   codes[c]=1;if(it.sid)sids[it.sid]=1;names[key]=1;n++;});
+  if(n&&view==="tools")render();});}
 function chatInit(){
  var b=document.createElement("button");b.id="cbtn";b.className="cbtn";b.innerHTML='<span class="dot"></span>Trợ lý AI';b.onclick=function(){chatToggle(true)};
  var p=document.createElement("div");p.id="cpanel";p.className="cpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trợ lý AI");
@@ -756,6 +778,7 @@ function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var 
 idbAll().then(function(a){MY=a||[];});
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
  D=j;render();try{chatInit();}catch(e){console.error(e)}
+ try{liveShop()}catch(e){}
  if(typeof claude!=="undefined"&&claude.use)initDb();
 }).catch(function(){$("main").innerHTML='<div class="card">Không tải được dữ liệu.</div>';});
 })();
