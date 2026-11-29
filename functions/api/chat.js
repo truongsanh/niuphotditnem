@@ -9,10 +9,16 @@ Cách trả lời:
 - Kết thúc bằng một gợi ý ngắn nên tra tiếp gì (nếu hữu ích).`;
 // Thứ tự thử: nhanh & khá thông minh trước, dự phòng sau. Có thể đổi bằng biến môi trường AI_MODEL.
 const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
-const TEST = new Set([...MODELS, "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
+const TEST = new Set([...MODELS, "@cf/openai/gpt-oss-120b", "@cf/openai/gpt-oss-20b", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 
-function pick(r) { return r?.response ?? r?.choices?.[0]?.message?.content ?? r?.result?.response; }
+function pick(r) {
+  if (r?.output && Array.isArray(r.output)) {            // định dạng Responses API (gpt-oss)
+    const t = r.output.filter(o => o.type === "message").flatMap(o => o.content || []).map(c => c.text || "").join("");
+    if (t) return t;
+  }
+  return r?.response ?? r?.choices?.[0]?.message?.content ?? r?.result?.response;
+}
 
 export async function onRequestPost({ request, env }) {
   if (!env.AI) return json({ error: "Chưa bật Workers AI (binding AI)" }, 503);
@@ -67,6 +73,44 @@ export async function onRequestPost({ request, env }) {
         return new Response(out, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" } });
       }
     } catch (e) { /* lỗi Claude -> dùng Workers AI miễn phí */ }
+  }
+
+  // Groq (miễn phí, không cần thẻ): nếu admin cài GROQ_API_KEY thì dùng gpt-oss-120b — mạnh và rất nhanh.
+  if (env.GROQ_API_KEY && !b.model || b.model === "groq") {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "authorization": "Bearer " + env.GROQ_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ model: env.GROQ_MODEL || "openai/gpt-oss-120b", messages, max_tokens: 1500, temperature: 0.3,
+          reasoning_effort: "low", stream: !!b.stream })
+      });
+      if (r.ok && !b.stream) {
+        const t0 = Date.now(); const j = await r.json(); const t = j?.choices?.[0]?.message?.content;
+        if (t && t.trim()) return json({ answer: t.trim(), model: "groq", ms: Date.now() - t0 });
+      } else if (r.ok && b.stream) {
+        const reader = r.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+        let buf = "";
+        const out = new ReadableStream({
+          async start(ctrl) {
+            ctrl.enqueue(enc.encode("event: model\ndata: \"groq\"\n\n"));
+            try {
+              for (;;) {
+                const { done, value } = await reader.read(); if (done) break;
+                buf += dec.decode(value, { stream: true }); let i;
+                while ((i = buf.indexOf("\n")) >= 0) {
+                  const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+                  if (!line.startsWith("data:")) continue;
+                  const p = line.slice(5).trim(); if (!p || p === "[DONE]") continue;
+                  try { const t = JSON.parse(p)?.choices?.[0]?.delta?.content; if (t) ctrl.enqueue(enc.encode("data: " + JSON.stringify(t) + "\n\n")); } catch { }
+                }
+              }
+            } catch (e) { }
+            ctrl.enqueue(enc.encode("event: done\ndata: \"\"\n\n")); ctrl.close();
+          }
+        });
+        return new Response(out, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" } });
+      }
+    } catch (e) { /* lỗi Groq -> dùng Workers AI */ }
   }
 
   if (b.stream) {
