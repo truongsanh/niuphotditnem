@@ -128,6 +128,16 @@ function tools(m){
  var A=(D.aff||[]).filter(function(a){return /^https?:\/\//.test(a.link||"")}),C={},order=[];
  A.forEach(function(a){var k=tcKey(a);if(!C[k]){C[k]=[];order.push(k);}C[k].push(a)});
  var meta=function(k){return TCAT[k]||["🧰",k,""]};
+ var GTL=allEntries().filter(function(e){return e.k==="gt"});
+ if(toolCat==="__gt"){
+  var byG={};GTL.forEach(function(e){(byG[e.g]=byG[e.g]||[]).push(e)});
+  var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2>📘 Giáo trình &amp; sách chuyên ngành <span class="mut" style="font-weight:400;font-size:16px">('+GTL.length+')</span></h2><p class="mut" style="margin:6px 0 4px">Tổng hợp giáo trình, sách tham khảo theo nhóm công trình. Mỗi sách ghi tác giả, nhà xuất bản, năm; bấm "Xem" để mở nguồn hoặc tìm bản gốc.</p></div>'
+   +'<div class="fbox"><input id="gtq" placeholder="Tìm tên sách, tác giả (gõ không dấu cũng được)…"></div><div id="gtl"></div>';
+  m.innerHTML=h;m.querySelector(".tl-back").onclick=function(e){e.preventDefault();toolCat=null;render();window.scrollTo(0,0);};
+  var paint=function(q){var t=nrm(q||""),out="",n=0;D.groups.concat([{id:"all",name:"Khác"}]).forEach(function(g){var L=(byG[g.id]||[]).filter(function(e){return !t||t.split(/\s+/).every(function(w){return nrm(e.t+" "+e.x+" "+(e.s||"")).indexOf(w)>=0})});if(!L.length)return;n+=L.length;
+    out+='<div class="tl-sec">'+esc(g.name)+'</div><div class="tl-list">'+L.map(function(e,i){return '<div class="tl-row"><span class="tl-n" style="background:var(--info,#2a5aa0)">'+(i+1)+'</span><div class="tl-tx"><b>'+esc(e.t)+'</b><span>'+esc(e.s||"")+'</span></div>'+(e.link&&/^https?:/.test(e.link)?'<a class="tl-go" style="background:var(--acc)" href="'+esc(e.link)+'" target="_blank" rel="noopener">'+(/google\.[a-z.]+\/search/.test(e.link)?'Tìm ↗':'Xem ↗')+'</a>':'')+'</div>'}).join("")+'</div>';});
+   $("gtl").innerHTML=out||'<div class="card empty">Không thấy sách nào khớp.</div>';};
+  paint("");var tmq;$("gtq").oninput=function(){var v=this.value;clearTimeout(tmq);tmq=setTimeout(function(){paint(v)},200);};return;}
  if(toolCat&&C[toolCat]){var mt=meta(toolCat),L=C[toolCat];
   var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2>'+mt[0]+' '+esc(mt[1])+' <span class="mut" style="font-weight:400;font-size:16px">('+L.length+')</span></h2>'+(mt[2]?'<p class="mut" style="margin:6px 0 4px">'+esc(mt[2])+'.</p>':'')+'</div><div class="tl-list">'+L.map(function(a,i){return '<div class="tl-row"><span class="tl-n">'+(i+1)+'</span><div class="tl-tx"><b>'+esc(a.ten)+'</b>'+(a.mota?'<span>'+esc(a.mota)+'</span>':'')+'</div><a class="tl-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">'+(a.gia?esc(a.gia)+' · ':'')+'Shopee ↗</a></div>'}).join("")+'</div><p class="mut tl-note">Link tiếp thị: mua qua link giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>';
   m.innerHTML=h;m.querySelector(".tl-back").onclick=function(e){e.preventDefault();toolCat=null;render();window.scrollTo(0,0);};return;}
@@ -136,7 +146,8 @@ function tools(m){
  var books=order.filter(function(k){return k==="Sách"}),tools_=order.filter(function(k){return k!=="Sách"});
  var h='<div class="hero2"><h2>Sách &amp; dụng cụ tham khảo</h2><p class="mut" style="margin:6px 0 10px">Do KTS. Ngô Thế Trường Sanh chọn cho sinh viên Kiến trúc. Chọn một danh mục để xem chi tiết. Đây là <b>link tiếp thị</b>: giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
  if(!A.length)h+='<p class="mut">Chưa có mục nào.</p>';
- if(books.length)h+='<div class="tl-sec">Sách</div><div class="tl-cards">'+books.map(card).join("")+'</div>';
+ var gtCard=GTL.length?'<button class="tl-cd" data-k="__gt"><span class="tl-ic" style="background:rgba(42,90,160,.12)">📘</span><span class="tl-ct"><b>Giáo trình &amp; sách chuyên ngành</b><small>Tổng hợp theo nhóm công trình, có tác giả, NXB, năm</small></span><span class="tl-cn">'+GTL.length+'</span></button>':'';
+ if(books.length||gtCard)h+='<div class="tl-sec">Sách</div><div class="tl-cards">'+gtCard+books.map(card).join("")+'</div>';
  if(tools_.length)h+='<div class="tl-sec">Dụng cụ</div><div class="tl-cards">'+tools_.map(card).join("")+'</div>';
  m.innerHTML=h;
  Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){toolCat=b.getAttribute("data-k");render();window.scrollTo(0,0);};});
