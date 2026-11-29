@@ -1,0 +1,14 @@
+name: Kiểm tra link hỏng
+# Mở thử mọi link ra ngoài của web (văn bản, tài liệu PDF, sản phẩm Shopee, trang tĩnh) và in báo cáo.
+# Chạy tay: tab Actions -> "Kiểm tra link hỏng" -> Run workflow.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra link
+        run: python3 scripts/check_links.py
