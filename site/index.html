@@ -174,7 +174,7 @@ body.chat-open .aff{display:none}
 .afx-nav{display:flex;align-items:center;gap:2px;color:#a3a39c}.afx-nav small{font-size:11px;min-width:34px;text-align:center}
 .afx-nav button{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#ddd;cursor:pointer;line-height:1}
 .afx-ft{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px}.afx-ft a{color:#a3a39c;text-decoration:none}.afx-ft a:hover{color:#fff}
-body.chat-open .afx{display:none}
+@media(max-width:700px){body.chat-open .afx,body.chat-open .dnp{display:none}}
 @media(max-width:700px){.afx{left:12px;bottom:12px}.afx-pill{max-width:56vw}.afx-card{width:min(280px,calc(100vw - 24px))}}
 .tl-sec{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
 .tl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -205,6 +205,13 @@ body.chat-open .afx{display:none}
 .ab-qr2{width:100%;border-radius:12px;display:block;box-shadow:0 6px 22px rgba(0,0,0,.25)}.ab-how{font-size:13px;text-align:center;color:var(--ink2)}.ab-nd{display:flex;flex-direction:column;gap:2px;font-size:13px}.ab-nd .mut{font-size:11px;text-transform:uppercase;letter-spacing:.05em}.ab-nd .ab-cp{align-self:flex-start;margin:4px 0 0}
 .ab-dl{display:block;text-align:center;padding:8px;border-radius:10px;background:var(--acc);color:#fff!important;text-decoration:none;font-weight:600;font-size:13px}.ab-alt{font-size:12.5px;margin:16px 0 0!important}.ab-alt a{color:var(--acc)}
 @media(max-width:720px){.ab-dn2{grid-template-columns:1fr}.ab-qrbox{position:static;max-width:320px;margin:0 auto;width:100%}}
+.dnp{position:fixed;left:16px;bottom:64px;z-index:55;display:flex;align-items:center;gap:7px;padding:5px 13px 5px 5px;border-radius:999px;border:1px solid rgba(63,191,138,.5);background:rgba(22,24,24,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#eafff5;font:600 13px/1 inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25),0 0 0 3px rgba(63,191,138,.08);transition:transform .2s,opacity .2s,box-shadow .2s}
+.dnp:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.3),0 0 0 4px rgba(63,191,138,.16)}
+.dnp-ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:linear-gradient(135deg,#46d39a,#1f9e6e);animation:dnBeat 2.4s ease-in-out infinite}
+@keyframes dnBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+body.afx-open .dnp{opacity:0;pointer-events:none}
+@media(max-width:700px){.dnp{left:12px;bottom:58px}}
+@media (prefers-reduced-motion:reduce){.dnp-ic{animation:none}}
 </style>
 </head>
 <body>
@@ -285,7 +292,7 @@ function nav(){
  $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home");return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'">'+esc(i[1])+'</button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
-function render(){nav();setTimeout(function(){try{affShow()}catch(e){}},0);var m=$("main");
+function render(){nav();affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
@@ -692,8 +699,11 @@ function chatInit(){
 var affOpen=false,affT=null;
 function affPool(){var L=(D&&D.aff||[]).filter(function(a){return /^https?:\/\//.test(a.link||"")});
  var g=view==="group"?curG:null,P=L.filter(function(a){return g&&a.nhom===g}),O=L.filter(function(a){return !a.nhom||a.nhom==="chung"});return P.length?P.concat(O):O.length?O:L;}
+function dnShow(){if(document.getElementById("dnp"))return;var b=document.createElement("button");b.id="dnp";b.className="dnp";b.title="Ủng hộ vận hành web";
+ b.innerHTML='<span class="dnp-ic">🤍</span><span class="dnp-tx">Ủng hộ web</span>';document.body.appendChild(b);
+ b.onclick=function(){affOpen=false;try{affPaint()}catch(e){}view="about";render();setTimeout(function(){var t=document.getElementById("ab-dn");if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-80,behavior:"smooth"});},60);};}
 function affShow(){var el=document.getElementById("aff"),pool=affPool();
- if(!pool.length||affOff||view==="tools"){if(el)el.remove();affOpen=false;return;}
+ if(!pool.length||affOff){if(el)el.remove();affOpen=false;document.body.classList.remove("afx-open");return;}
  if(!el){el=document.createElement("div");el.id="aff";el.className="afx";document.body.appendChild(el);
   el.innerHTML='<div class="afx-card" role="dialog" aria-label="Gợi ý dụng cụ"></div><button class="afx-pill" aria-expanded="false" title="Gợi ý dụng cụ học Kiến trúc"><span class="afx-ic">🛍</span><span class="afx-tk"></span><span class="afx-ch">›</span></button>';
   el.querySelector(".afx-pill").onclick=function(){affOpen=!affOpen;affPaint();};
@@ -703,7 +713,7 @@ function affShow(){var el=document.getElementById("aff"),pool=affPool();
 function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var pool=affPool();if(!pool.length)return;
  var n=pool.length,k=((affI%n)+n)%n,a=pool[k],tk=el.querySelector(".afx-tk");
  if(tick){tk.classList.remove("in");void tk.offsetWidth;tk.classList.add("in");}
- tk.textContent=a.ten||"";el.classList.toggle("open",affOpen);el.querySelector(".afx-pill").setAttribute("aria-expanded",affOpen?"true":"false");
+ tk.textContent=a.ten||"";el.classList.toggle("open",affOpen);document.body.classList.toggle("afx-open",affOpen);el.querySelector(".afx-pill").setAttribute("aria-expanded",affOpen?"true":"false");
  var c=el.querySelector(".afx-card");
  c.innerHTML='<div class="afx-hd"><span>Gợi ý dụng cụ · link tiếp thị</span><button class="afx-x" title="Thu gọn" aria-label="Thu gọn">×</button></div><div class="afx-t">'+esc(a.ten||"")+'</div>'+(a.mota?'<div class="afx-d">'+esc(a.mota)+'</div>':'')+'<div class="afx-row"><a class="afx-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">'+(a.gia?esc(a.gia)+' · ':'')+'Mua trên Shopee ↗</a>'+(n>1?'<span class="afx-nav"><button data-d="-1" aria-label="Trước">‹</button><small>'+(k+1)+'/'+n+'</small><button data-d="1" aria-label="Sau">›</button></span>':'')+'</div><div class="afx-ft"><a href="#" class="afx-all">Xem cả danh sách →</a><a href="#" class="afx-off">Ẩn gợi ý</a></div>';
  c.querySelector(".afx-x").onclick=function(e){e.stopPropagation();affOpen=false;affPaint();};
