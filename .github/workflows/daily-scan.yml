@@ -1,7 +1,7 @@
 name: Quét văn bản mới hằng ngày (miễn phí)
 on:
   schedule:
-    - cron: "53 22 * * *"   # 05:53 sáng giờ Việt Nam
+    - cron: "54 22 * * *"   # 05:53 sáng giờ Việt Nam
   workflow_dispatch: {}      # bấm chạy tay trong tab Actions
 permissions:
   contents: write
