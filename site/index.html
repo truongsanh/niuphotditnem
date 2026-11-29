@@ -642,7 +642,7 @@ function chatCtx(q){
  var ctx=hits.map(function(h,i){var d=h.d,r=d.ref;
   if(d.kind==="r")return "["+(i+1)+"] VĂN BẢN "+r.c+" – "+r.n+" | trạng thái: "+r.st+(r.ef?" | "+r.ef:"")+(r.note?" | ghi chú: "+r.note:"");
   if(d.kind==="s")return "["+(i+1)+"] QUY TRÌNH bước "+r.n+": "+r.t+" – "+r.x;
-  return "["+(i+1)+"] MỤC "+(r.t||"")+": "+String(r.x||"").slice(0,900);}).join("\n");
+  return "["+(i+1)+"] MỤC "+(r.t||"")+": "+String(r.x||"").slice(0,1100)+(r.s?" | NGUỒN: "+r.s:"");}).join("\n");
  return {hits:hits,ctx:ctx.slice(0,7000)};
 }
 function chatRefs(hits){
