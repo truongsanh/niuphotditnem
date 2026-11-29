@@ -1,7 +1,7 @@
 name: Đồng bộ Sách & dụng cụ từ gian hàng Shopee
 on:
   schedule:
-    - cron: "7,37 * * * *"   # mỗi 30 phút
+    - cron: "8,38 * * * *"   # mỗi 30 phút
   workflow_dispatch:         # bấm chạy tay trong tab Actions
     inputs:
       thu_telegram:
