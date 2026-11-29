@@ -499,6 +499,13 @@ function rolesPage(m){
 var libs={};
 function loadScript(u){if(libs[u])return libs[u];libs[u]=new Promise(function(res,rej){var s=document.createElement("script");s.src=u;s.onload=res;s.onerror=function(){rej(new Error("Không tải được thư viện đọc tệp (cần mạng)."));};document.head.appendChild(s);});return libs[u];}
 var CDN="https://cdnjs.cloudflare.com/ajax/libs/";
+/* nhận dạng chữ trong ảnh (OCR) – chạy ngay trong trình duyệt bằng Tesseract, ảnh không gửi lên máy chủ */
+var ocrW=null,ocrLog=null;
+async function ocrWorker(){if(ocrW)return ocrW;await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+ ocrW=await Tesseract.createWorker(["vie","eng"],1,{logger:function(m){if(ocrLog)try{ocrLog(m)}catch(e){}}});return ocrW;}
+async function ocrImage(src,onp){ocrLog=function(m){if(!onp)return;if(m.status==="recognizing text")onp("đang đọc chữ "+Math.round((m.progress||0)*100)+"%");else onp("đang tải bộ nhận dạng chữ tiếng Việt (lần đầu khoảng 10–15 MB, các lần sau nhanh hơn)…");};
+ var w=await ocrWorker(),r=await w.recognize(src);ocrLog=null;return (r&&r.data&&r.data.text)||"";}
+async function imgToCanvas(f){var bmp=await createImageBitmap(f),k=Math.min(1,2600/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c;}
 function chunk(loc,text){
  var out=[],paras=text.replace(/\r/g,"").split(/\n\s*\n|\n(?=\S)/).map(function(p){return p.replace(/\s+/g," ").trim();}).filter(Boolean),cur="";
  function push(){if(cur.trim())out.push({loc:loc,text:cur.trim()});cur="";}
@@ -507,7 +514,7 @@ function chunk(loc,text){
   else{if((cur+" "+p).length>800)push();cur+=(cur?" ":"")+p;}
  });push();return out;
 }
-async function readFile(f){
+async function readFile(f,onp){
  var n=f.name,ext=(n.split(".").pop()||"").toLowerCase(),secs=[];
  if(f.size>30*1024*1024)throw new Error("Tệp quá lớn (tối đa 30 MB).");
  if(ext==="pdf"){
@@ -515,7 +522,13 @@ async function readFile(f){
   var pdf=await P.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
   for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i),tc=await pg.getTextContent();var t=tc.items.map(function(x){return x.str+(x.hasEOL?"\n":" ");}).join("");secs.push({loc:"Trang "+i,text:t});}
   var tot=secs.reduce(function(a,s){return a+s.text.trim().length;},0);
-  if(tot<40)throw new Error("PDF này là ảnh scan, không có lớp chữ nên chưa đọc được (cần OCR).");
+  if(tot<40){ // PDF scan: vẽ từng trang ra ảnh rồi nhận dạng chữ
+   var maxP=Math.min(pdf.numPages,30);secs=[];
+   for(var pi=1;pi<=maxP;pi++){var pg2=await pdf.getPage(pi),vp=pg2.getViewport({scale:2}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+    await pg2.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    var tt=await ocrImage(cv,function(t){onp&&onp("PDF scan – trang "+pi+"/"+maxP+": "+t)});secs.push({loc:"Trang "+pi+" (nhận dạng từ ảnh)",text:tt});}
+   if(pdf.numPages>maxP)secs.push({loc:"Ghi chú",text:"Chỉ nhận dạng "+maxP+" trang đầu của tệp scan."});
+  }
  }else if(ext==="docx"){
   await loadScript(CDN+"jszip/3.10.1/jszip.min.js");var z=await JSZip.loadAsync(await f.arrayBuffer()),x=z.file("word/document.xml");
   if(!x)throw new Error("Không đọc được cấu trúc tệp Word.");
@@ -531,8 +544,11 @@ async function readFile(f){
   wb.SheetNames.forEach(function(sn){secs.push({loc:"Sheet "+sn,text:XLSX.utils.sheet_to_csv(wb.Sheets[sn],{FS:" | "})});});
  }else if(ext==="doc"||ext==="ppt"){
   throw new Error("Định dạng .doc/.ppt cũ chưa đọc được. Hãy lưu lại thành .docx/.pptx hoặc PDF.");
- }else if(["jpg","jpeg","png","gif","webp","bmp","tif","tiff","heic"].indexOf(ext)>=0){
-  throw new Error("Ảnh chưa đọc được chữ (cần OCR). Hãy dùng tệp văn bản hoặc PDF có lớp chữ.");
+ }else if(["jpg","jpeg","png","gif","webp","bmp","tif","tiff","heic","heif"].indexOf(ext)>=0||/^image\//.test(f.type||"")){
+  var cvs;try{cvs=await imgToCanvas(f);}catch(e){throw new Error(ext==="heic"||ext==="heif"?"Trình duyệt này chưa mở được ảnh HEIC. Trên iPhone hãy chọn định dạng 'Tương thích nhất' (JPG) hoặc chụp màn hình ảnh rồi tải lên.":"Không mở được ảnh này.");}
+  var it=await ocrImage(cvs,onp);
+  if(it.replace(/\s/g,"").length<5)throw new Error("Không nhận ra chữ trong ảnh. Hãy dùng ảnh rõ nét, chụp thẳng, đủ sáng.");
+  secs.push({loc:"Chữ trong ảnh",text:it});
  }else{
   var raw=await f.text();
   if(/\u0000/.test(raw.slice(0,2000)))throw new Error("Tệp này có vẻ là định dạng nhị phân, chưa hỗ trợ.");
@@ -551,9 +567,9 @@ async function idbPut(o){try{var d=await idb();d.transaction("docs","readwrite")
 async function idbDel(id){try{var d=await idb();d.transaction("docs","readwrite").objectStore("docs").delete(id);}catch(e){}}
 
 function mine(m){
- var h='<div class="hero2"><h2>Tài liệu của tôi</h2><p class="mut" style="margin:6px 0 14px">Tải lên PDF, Word, PowerPoint, Excel hoặc tệp văn bản, rồi tìm kiếm ngay trong chính tài liệu của bạn.</p></div>';
+ var h='<div class="hero2"><h2>Tài liệu của tôi</h2><p class="mut" style="margin:6px 0 14px">Tải lên PDF, Word, PowerPoint, Excel, tệp văn bản hoặc <b>ảnh có chữ</b> (ảnh chụp trang sách, bảng quy chuẩn, slide…), rồi tìm kiếm ngay trong chính tài liệu của bạn.</p></div>';
  h+='<div class="priv"><span>🔒</span><div>Tệp được đọc ngay trong trình duyệt của bạn, <b>không gửi lên máy chủ</b> và không ai khác xem được. Nội dung có thể được lưu lại trên trình duyệt này để lần sau còn dùng.</div></div>';
- h+='<label class="drop" id="drop" style="display:block"><b>Kéo thả tệp vào đây hoặc bấm để chọn</b><span>PDF (có lớp chữ) · DOCX · PPTX · XLSX · TXT · MD · CSV · HTML · JSON</span><input type="file" id="fi" multiple style="display:none"></label><div id="msg" class="mut" style="margin-top:8px">'+esc(myNote)+'</div><div id="fl">'+MY.map(function(d){return fileRow(d);}).join("")+'</div>';
+ h+='<label class="drop" id="drop" style="display:block"><b>Kéo thả tệp vào đây hoặc bấm để chọn</b><span>PDF (kể cả PDF scan) · DOCX · PPTX · XLSX · TXT · MD · CSV · HTML · JSON · <b>Ảnh JPG, PNG, WEBP</b> (tự nhận dạng chữ tiếng Việt)</span><input type="file" id="fi" multiple style="display:none"></label><div id="msg" class="mut" style="margin-top:8px">'+esc(myNote)+'</div><div id="fl">'+MY.map(function(d){return fileRow(d);}).join("")+'</div>';
  h+='<div class="sec-h"><h3>Tìm trong tài liệu của tôi</h3><span id="cnt">'+MY.length+' tệp · '+MY.reduce(function(a,d){return a+d.chunks.length;},0)+' đoạn</span></div>'+searchBox("","Gõ từ khóa, số điều, con số… (không cần gõ dấu)");
  h+='<div id="res" style="margin-top:16px"></div>';
  m.innerHTML=h;bindMineSearch();
@@ -571,7 +587,7 @@ async function addFiles(list){
  var msg=$("msg");
  for(var i=0;i<list.length;i++){
   var f=list[i];msg.textContent="Đang đọc "+f.name+"…";
-  try{var ch=await readFile(f);var o={id:"d"+Date.now()+"-"+i,name:f.name,chunks:ch};MY.push(o);idbPut(o);myNote="Đã thêm "+f.name+".";}
+  try{var ch=await readFile(f,function(t){var mm=$("msg");if(mm)mm.textContent=f.name+": "+t;});var o={id:"d"+Date.now()+"-"+i,name:f.name,chunks:ch};MY.push(o);idbPut(o);myNote="Đã thêm "+f.name+".";}
   catch(e){myNote="Không đọc được "+f.name+": "+(e&&e.message||"lỗi");}
   render();msg=$("msg");
  }
