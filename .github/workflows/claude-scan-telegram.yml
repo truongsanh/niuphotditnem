@@ -1,0 +1,32 @@
+name: Báo Telegram khi Claude quét được văn bản mới
+# Tác vụ hằng ngày của Claude (5:53 sáng) mở Pull Request từ nhánh claude/quet-<ngày>.
+# Workflow này gửi tin Telegram kèm danh sách văn bản và link duyệt, dùng chung bot với robot quét.
+on:
+  pull_request:
+    types: [opened]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: startsWith(github.head_ref, 'claude/quet-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gửi Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          if ! printf '%s' "$TOKEN" | grep -Eq '^[0-9]+:[A-Za-z0-9_-]+$'; then echo "::error::TELEGRAM_BOT_TOKEN sai định dạng."; exit 1; fi
+          if ! printf '%s' "$CHAT" | grep -Eq '^-?[0-9]+$'; then echo "::error::TELEGRAM_CHAT_ID sai định dạng."; exit 1; fi
+          # Telegram giới hạn 4096 ký tự: cắt bớt phần danh sách nếu quá dài
+          BODY=$(printf '%s' "$PR_BODY" | sed '/^---$/,$d' | head -c 3300)
+          printf '🤖 Claude: %s\n\n%s\n\n👉 Duyệt và đăng lên web: %s' "$PR_TITLE" "$BODY" "$PR_URL" > tg.txt
+          resp=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@tg.txt" \
+            --data-urlencode "disable_web_page_preview=true")
+          echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }
