@@ -212,6 +212,9 @@ body.chat-open .aff{display:none}
 body.afx-open .dnp{opacity:0;pointer-events:none}
 @media(max-width:700px){.dnp{left:12px;bottom:58px}}
 @media (prefers-reduced-motion:reduce){.dnp-ic{animation:none}}
+.csug{flex-direction:column;align-items:flex-start;gap:6px;margin:2px 0 6px}.csug-h{display:flex;flex-direction:column;gap:6px;width:100%;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.csug-tp{display:flex;gap:4px;flex-wrap:wrap;text-transform:none;letter-spacing:0}.csug-tp button{padding:3px 9px!important;font-size:11.5px!important;border-radius:999px;color:var(--mut)}.csug-tp button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.csug .csug-q{max-width:100%}.csug .csug-more{border-style:dashed!important;color:var(--mut);font-size:12px!important}
 </style>
 </head>
 <body>
@@ -681,7 +684,7 @@ async function askApiStream(q,ctx,onText){
 }
 async function chatSend(q){
  q=(q||"").trim();if(!q||chatBusy)return;chatBusy=true;$("csend").disabled=true;
- var sg=document.querySelector(".csug");if(sg)sg.remove();
+ Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.remove()});
  chatAdd("u",esc(q));var box=chatAdd("a",'<span class="mut">Đang tra cứu cẩm nang…</span>');
  var c=chatCtx(q),refs=chatRefs(c.hits),answer=null,via="";
  var userMsg="TÀI LIỆU TRONG CẨM NANG:\n"+(c.ctx||"(không tìm thấy mục liên quan)")+"\n\nCÂU HỎI: "+q;
@@ -697,16 +700,30 @@ async function chatSend(q){
   chatH.push({role:"user",content:q});chatH.push({role:"assistant",content:answer.slice(0,1500)});}
  else if(c.hits.length){box.innerHTML="Mình tìm thấy các mục liên quan trong cẩm nang:\n\n"+c.hits.slice(0,5).map(function(h){var d=h.d,r=d.ref;return d.kind==="r"?"• <b>"+esc(r.c)+"</b> – "+esc(r.n)+" ("+esc((ST[r.st]||ST.kt)[0])+")":d.kind==="s"?"• Quy trình bước "+r.n+": <b>"+esc(r.t)+"</b>":"• <b>"+esc(r.t||"")+"</b>: "+esc(String(r.x||"").slice(0,160))+"…";}).join("\n")+refs+'<span class="via">Chế độ tra cứu (AI chưa bật trên bản web này). Bấm vào mục để xem chi tiết.</span>';}
  else box.innerHTML="Cẩm nang chưa có dữ liệu khớp câu hỏi này. Bạn thử dùng từ khóa khác (ví dụ số hiệu văn bản, loại công trình), hoặc tra trong tab Văn bản.";
- $("cbody").scrollTop=1e9;chatBusy=false;$("csend").disabled=false;
+ chatBusy=false;$("csend").disabled=false;try{var fq=sugPool().filter(function(f){return f.q===q})[0];chatSug(fq?fq.t:"",q)}catch(e){}$("cbody").scrollTop=1e9;
 }
-function chatToggle(on){var p=$("cpanel");if(!p)return;p.classList.toggle("on",on);$("cbtn").classList.toggle("hide",on);document.body.classList.toggle("chat-open",on);if(on)setTimeout(function(){$("cq").focus()},50);}
+function chatToggle(on){var p=$("cpanel");if(!p)return;p.classList.toggle("on",on);$("cbtn").classList.toggle("hide",on);document.body.classList.toggle("chat-open",on);if(on){if(!chatH.length&&!chatBusy){try{Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.remove()});chatSug()}catch(e){}}setTimeout(function(){$("cq").focus()},50);}}
+var sugSeen={},sugTopic="";
+function sugPool(){var F=(D.faq||[]);return F.length?F:[{t:"",q:"Xin phép xây nhà ở 3 tầng cần những gì?"},{t:"",q:"QCVN 06:2022 còn hiệu lực không?"}];}
+function chatSug(topic,exclude){var F=sugPool(),topics=[];F.forEach(function(f){if(f.t&&topics.indexOf(f.t)<0)topics.push(f.t)});
+ if(topic===undefined){topic=(view==="group"&&curG)?((F.filter(function(f){return f.g===curG})[0]||{}).t||""):""}
+ sugTopic=topic||"";var L=F.filter(function(f){return (!sugTopic||f.t===sugTopic)&&f.q!==exclude&&!sugSeen[f.q]});
+ if(L.length<3){sugSeen={};L=F.filter(function(f){return (!sugTopic||f.t===sugTopic)&&f.q!==exclude})}
+ L=L.slice().sort(function(){return Math.random()-.5}).slice(0,exclude?3:4);L.forEach(function(f){sugSeen[f.q]=1});
+ var sg=document.createElement("div");sg.className="csug";
+ var head='<div class="csug-h"><span>'+(exclude?"Câu hỏi liên quan":"Gợi ý câu hỏi")+'</span>'+(exclude?"":'<span class="csug-tp">'+['<button data-t="" class="'+(!sugTopic?"on":"")+'">Tất cả</button>'].concat(topics.map(function(t){return '<button data-t="'+esc(t)+'" class="'+(sugTopic===t?"on":"")+'">'+esc(t)+'</button>'})).join("")+'</span>')+'</div>';
+ sg.innerHTML=head+L.map(function(f){return '<button class="csug-q">'+esc(f.q)+'</button>'}).join("")+'<button class="csug-more">↻ Gợi ý khác</button>';
+ Array.prototype.forEach.call(sg.querySelectorAll(".csug-q"),function(x){x.onclick=function(){chatSend(x.textContent)};});
+ Array.prototype.forEach.call(sg.querySelectorAll(".csug-tp button"),function(x){x.onclick=function(){sg.remove();chatSug(x.getAttribute("data-t"))};});
+ sg.querySelector(".csug-more").onclick=function(){sg.remove();chatSug(sugTopic,exclude)};
+ $("cbody").appendChild(sg);$("cbody").scrollTop=1e9;}
 function chatInit(){
  var b=document.createElement("button");b.id="cbtn";b.className="cbtn";b.innerHTML='<span class="dot"></span>Trợ lý AI';b.onclick=function(){chatToggle(true)};
  var p=document.createElement("div");p.id="cpanel";p.className="cpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trợ lý AI");
  p.innerHTML='<div class="chd"><div><b>Trợ lý AI Niu phớt</b><small>Hỏi về quy chuẩn, tiêu chuẩn, thủ tục, thiết kế</small></div><button id="cx" aria-label="Đóng">×</button></div><div class="cbody" id="cbody"></div><div class="cin"><textarea id="cq" placeholder="Nhập câu hỏi…" rows="1"></textarea><button id="csend">Gửi</button></div><div class="cnote">AI có thể sai. Thông tin pháp lý cần đối chiếu văn bản gốc.</div>';
  document.body.appendChild(b);document.body.appendChild(p);
  chatAdd("a","Chào bạn 👋 Mình là trợ lý AI của cẩm nang. Mình tra trong "+D.regs.length+" văn bản và các mục tra cứu của web rồi trả lời bạn. Bạn muốn hỏi gì?");
- var sg=document.createElement("div");sg.className="csug";["Xin phép xây nhà ở 3 tầng cần những gì?","Tiêu chuẩn thiết kế trường mầm non?","QCVN 06:2022 còn hiệu lực không?","Hồ sơ hoàn công gồm những gì?"].forEach(function(t){var x=document.createElement("button");x.textContent=t;x.onclick=function(){chatSend(t)};sg.appendChild(x);});$("cbody").appendChild(sg);
+ chatSug();
  $("cx").onclick=function(){chatToggle(false)};$("csend").onclick=function(){var v=$("cq").value;$("cq").value="";chatSend(v);};
  $("cq").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("csend").click();}};
  $("cbody").addEventListener("click",chatRefClick);
