@@ -50,6 +50,15 @@ STRONG = r"kiến trúc|quy hoạch (?:đô thị|xây dựng|chung|phân khu|ch
 GENERIC = re.compile(r"xây dựng(?:,| và)?(?: [^ ,]+){0,3}? (?:văn bản|thông tư|luật|nghị định|nghị quyết|dự thảo|cơ sở dữ liệu|dữ liệu|kế hoạch|chương trình|đội ngũ|hương ước|quy ước|nông thôn mới|chính sách|đề án|báo cáo|chiến lược|nhiệm vụ|lực lượng|Đảng|chính quyền|pháp luật)", re.I)
 NOISE = r"kiến trúc dữ liệu|kiến trúc số|kiến trúc Chính phủ|kiến trúc tổng thể|lái xe|xe quá|tải trọng|khổ giới hạn|sát hạch|vận tải|biên chế|vị trí việc làm|chuyển đổi vị trí công tác|Ban Chỉ đạo|công chứng|thực phẩm|sữa|bánh|dầu thực vật|xăng dầu|khí thiên nhiên|thuốc trừ sâu|mống mắt|quân sự|khoán chi|trợ cấp|lưu trữ|khoa học quân sự"
 
+def clean_n(n, num):
+    n = re.split(r"Tài liệu đính kèm|Tổng quan VB|Lược đồ|Tiếng Anh|Tải về", n)[0]
+    n = re.sub(r"\s+-\s+(?:LuatVietnam|Thư Viện Pháp Luật|THƯ VIỆN PHÁP LUẬT|Cổng Thông tin điện tử Chính phủ|Báo Xây dựng|VietQ)[^|]*$", "", n, flags=re.I)
+    n = re.sub(r"^(?:(?:Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Công văn)\s+(?:số\s+)?)?" + re.escape(num) + r"(?:\s+(?:19|20)\d\d)?(?:\s+của\s+[^:]{2,40}:)?", "", n.strip())
+    n = re.sub(r"^(?:\s*\d{1,2}/\d{1,2}/\d{4})+", "", n)
+    n = re.sub(r"(?:\s*\d{1,2}/\d{1,2}/\d{4})+\s*$", "", n)
+    n = re.sub(r"\s+", " ", n).strip(" :-–,.")
+    return (n[:1].upper() + n[1:])[:200]
+
 def relevant(kind, code, t):
     """Trả về True nếu văn bản đáng đề xuất cho KTS."""
     if re.search(NOISE, t, re.I): return False
@@ -202,7 +211,7 @@ def main():
             # trích yếu: phần sau "về việc"/"về"/"quy định" nếu có
             head = t.split(" || ")[0]
             n = re.split(r"\b(?:về việc|về|ban hành)\b", head[m.end():] if m.end() < len(head) else head, maxsplit=1)
-            n = (n[1] if len(n) > 1 else head).strip(" :-–,.")[:220]
+            n = clean_n((n[1] if len(n) > 1 else head), m.group(2))
             t = t.replace(" || ", " ")
             cd, g = classify(t)
             ef_m = re.search(r"hiệu lực (?:thi hành )?(?:kể )?từ (?:ngày )?(\d{1,2}/\d{1,2}/\d{4})", t)
@@ -232,9 +241,11 @@ def main():
     if failed: body += ["", "Nguồn lỗi hôm nay: " + "; ".join(failed)]
     open(os.path.join(ROOT, "pr_title.txt"), "w", encoding="utf-8").write(title)
     open(os.path.join(ROOT, "pr_body.md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
-    tg = [f"📐 Niu phớt Dịt Nem – {len(added)} văn bản mới cần duyệt"] + [f"• {r['c']}: {r['n'][:120]}\n  {r['url']}" for r in added[:15]]
+    tg = [f"📐 Niu phớt Dịt Nem – {len(added)} văn bản mới cần duyệt"] + [f"• {r['c']}: {r['n'][:100]}\n  {r['url']}" for r in added[:15]]
     if len(added) > 15: tg.append(f"… và {len(added) - 15} văn bản khác")
-    open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write("\n".join(tg))
+    msg = "\n".join(tg)
+    if len(msg) > 3900: msg = msg[:3800].rsplit("\n•", 1)[0] + f"\n… xem đủ {len(added)} văn bản trong Pull request trên GitHub"
+    open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write(msg)
     print("CHANGED=1")
 
 if __name__ == "__main__":
