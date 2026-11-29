@@ -296,7 +296,7 @@ function tools(m){
  var h='<div class="hero2"><h2>Dụng cụ học Kiến trúc</h2><p class="mut" style="margin:6px 0 10px">Danh sách dụng cụ do KTS. Ngô Thế Trường Sanh tổng hợp cho sinh viên. Đây là <b>link tiếp thị</b>: bạn mua qua link thì giá không đổi, web nhận một khoản hoa hồng nhỏ để duy trì hoạt động. Kiểm tra giá, đánh giá shop trước khi đặt.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
  if(!A.length)h+='<p class="mut">Chưa có dụng cụ nào.</p>';
  Object.keys(bos).forEach(function(b){var cats={},n=0;bos[b].forEach(function(a){var c=a.loai||"Khác";(cats[c]=cats[c]||[]).push(a)});
-  h+='<h3 style="margin:22px 0 4px">Môn '+esc(b)+(b==="CSKT 1"?' <span class="mut" style="font-weight:400;font-size:14px">· Cơ sở Kiến trúc 1</span>':'')+'</h3>';
+  h+='<h3 style="margin:22px 0 4px">'+(/^CSKT/.test(b)?'Môn '+esc(b)+(b==="CSKT 1"?' <span class="mut" style="font-weight:400;font-size:14px">· Cơ sở Kiến trúc 1</span>':''):esc(b))+' <span class="mut" style="font-weight:400;font-size:13px">('+bos[b].length+')</span></h3>';
   Object.keys(cats).forEach(function(c){h+='<div class="tl-cat">'+esc(c)+'</div><div class="tl-grid">'+cats[c].map(function(a){n++;return '<div class="card tl-it"><div class="tl-n">'+n+'</div><div style="flex:1"><h4 style="margin:2px 0 4px">'+esc(a.ten)+'</h4><p class="mut" style="margin:0 0 8px;font-size:13px">'+esc(a.mota||"")+'</p>'+(a.gia?'<b style="margin-right:8px">'+esc(a.gia)+'</b>':'')+'<a class="tl-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Xem trên Shopee ↗</a></div></div>'}).join("")+'</div>'});});
  m.innerHTML=h;
 }
