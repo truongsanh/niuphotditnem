@@ -13,4 +13,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site --project-name=niuphotditnem --branch=main
+          wranglerVersion: "4"
+          # commit message phải là ký tự không dấu (Wrangler không gửi được tiếng Việt có dấu)
+          command: pages deploy site --project-name=niuphotditnem --branch=main --commit-message="deploy ${{ github.sha }}" --commit-dirty=true
