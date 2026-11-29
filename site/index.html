@@ -157,6 +157,25 @@ body.chat-open .aff{display:none}
 .tl-cat{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#777);margin:14px 0 6px}.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.tl-it{display:flex;gap:10px;align-items:flex-start;margin:0}.tl-n{width:26px;height:26px;flex:none;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}.tl-go,.tl-shop{display:inline-block;padding:6px 12px;border-radius:8px;background:#ee4d2d;color:#fff!important;text-decoration:none;font-size:13px;font-weight:600}.tl-shop{margin-top:4px}
 .aff{bottom:76px!important}
 @media(max-width:700px){.cpanel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:100%;border-radius:0}.cbtn{right:12px;bottom:12px;padding:12px 14px}.aff{bottom:70px!important}}
+.afx{position:fixed;left:16px;bottom:16px;z-index:55;font-size:13px}
+.afx-pill{display:flex;align-items:center;gap:8px;max-width:240px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid rgba(238,77,45,.45);background:rgba(22,24,24,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f3f3f1;font:500 13px/1 inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25),0 0 0 3px rgba(238,77,45,.08);transition:transform .2s,box-shadow .2s}
+.afx-pill:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.3),0 0 0 4px rgba(238,77,45,.14)}
+.afx-ic{width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.afx-tk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.afx-tk.in{animation:afxIn .45s ease}
+@keyframes afxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.afx-ch{opacity:.6;transition:transform .2s}.afx.open .afx-ch{transform:rotate(-90deg)}
+.afx-card{position:absolute;left:0;bottom:calc(100% + 10px);width:260px;padding:12px 14px;border-radius:14px;background:rgba(22,24,24,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);color:#ecece8;box-shadow:0 14px 40px rgba(0,0,0,.35);opacity:0;transform:translateY(8px) scale(.98);transform-origin:bottom left;pointer-events:none;transition:opacity .18s,transform .18s}
+.afx.open .afx-card{opacity:1;transform:none;pointer-events:auto}
+.afx-hd{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#a3a39c;margin-bottom:6px}
+.afx-x{border:0;background:none;color:#a3a39c;font-size:17px;line-height:1;cursor:pointer;padding:0 2px}
+.afx-t{font-weight:600;font-size:14px;color:#fff}.afx-d{color:#b9b9b2;margin:3px 0 10px;line-height:1.45}
+.afx-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.afx-go{padding:7px 11px;border-radius:9px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);color:#fff!important;text-decoration:none;font-weight:600;font-size:12.5px;white-space:nowrap}
+.afx-nav{display:flex;align-items:center;gap:2px;color:#a3a39c}.afx-nav small{font-size:11px;min-width:34px;text-align:center}
+.afx-nav button{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#ddd;cursor:pointer;line-height:1}
+.afx-ft{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px}.afx-ft a{color:#a3a39c;text-decoration:none}.afx-ft a:hover{color:#fff}
+body.chat-open .afx{display:none}
+@media(max-width:700px){.afx{left:12px;bottom:12px}.afx-pill{max-width:56vw}.afx-card{width:min(280px,calc(100vw - 24px))}}
 </style>
 </head>
 <body>
@@ -588,12 +607,27 @@ function chatInit(){
  $("cbody").addEventListener("click",chatRefClick);
  document.addEventListener("keydown",function(e){if(e.key==="Escape")chatToggle(false);});
 }
-function affShow(){var el=document.getElementById("aff");if(!D||!D.aff||!D.aff.length||affOff||view==="tools"){if(el)el.remove();return;}
- var L=D.aff.filter(function(a){return /^https?:\/\//.test(a.link||"")});if(!L.length)return;
- var g=view==="group"?curG:null,P=L.filter(function(a){return g&&a.nhom===g}),O=L.filter(function(a){return !a.nhom||a.nhom==="chung"}),pool=P.length?P.concat(O):O.length?O:L;
- var a=pool[affI%pool.length];if(!el){el=document.createElement("div");el.id="aff";el.className="aff";document.body.appendChild(el);}
- el.innerHTML='<div class="lb"><span>Gợi ý · Link tiếp thị</span><button class="x" title="Đóng" aria-label="Đóng">×</button></div>'+(/^https?:\/\//.test(a.anh||"")?'<img src="'+esc(a.anh)+'" alt="" loading="lazy">':"")+'<div class="t">'+esc(a.ten||"")+'</div><div class="d">'+esc(a.mota||"")+'</div><div>'+(a.gia?'<span class="p">'+esc(a.gia)+'</span>':"")+'<a class="go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Xem trên Shopee</a>'+(pool.length>1?'<button class="nx">Gợi ý khác</button>':"")+'</div>';
- el.querySelector(".x").onclick=function(){affOff=true;el.remove();};var nx=el.querySelector(".nx");if(nx)nx.onclick=function(){affI++;affShow();};}
+var affOpen=false,affT=null;
+function affPool(){var L=(D&&D.aff||[]).filter(function(a){return /^https?:\/\//.test(a.link||"")});
+ var g=view==="group"?curG:null,P=L.filter(function(a){return g&&a.nhom===g}),O=L.filter(function(a){return !a.nhom||a.nhom==="chung"});return P.length?P.concat(O):O.length?O:L;}
+function affShow(){var el=document.getElementById("aff"),pool=affPool();
+ if(!pool.length||affOff||view==="tools"){if(el)el.remove();affOpen=false;return;}
+ if(!el){el=document.createElement("div");el.id="aff";el.className="afx";document.body.appendChild(el);
+  el.innerHTML='<div class="afx-card" role="dialog" aria-label="Gợi ý dụng cụ"></div><button class="afx-pill" aria-expanded="false" title="Gợi ý dụng cụ học Kiến trúc"><span class="afx-ic">🛍</span><span class="afx-tk"></span><span class="afx-ch">›</span></button>';
+  el.querySelector(".afx-pill").onclick=function(){affOpen=!affOpen;affPaint();};
+  document.addEventListener("click",function(e){if(affOpen&&!el.contains(e.target)){affOpen=false;affPaint();}});
+  if(!affT)affT=setInterval(function(){if(!affOpen&&!document.hidden&&document.getElementById("aff")){affI++;affPaint(true);}},5000);}
+ affPaint();}
+function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var pool=affPool();if(!pool.length)return;
+ var n=pool.length,k=((affI%n)+n)%n,a=pool[k],tk=el.querySelector(".afx-tk");
+ if(tick){tk.classList.remove("in");void tk.offsetWidth;tk.classList.add("in");}
+ tk.textContent=a.ten||"";el.classList.toggle("open",affOpen);el.querySelector(".afx-pill").setAttribute("aria-expanded",affOpen?"true":"false");
+ var c=el.querySelector(".afx-card");
+ c.innerHTML='<div class="afx-hd"><span>Gợi ý dụng cụ · link tiếp thị</span><button class="afx-x" title="Thu gọn" aria-label="Thu gọn">×</button></div><div class="afx-t">'+esc(a.ten||"")+'</div>'+(a.mota?'<div class="afx-d">'+esc(a.mota)+'</div>':'')+'<div class="afx-row"><a class="afx-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">'+(a.gia?esc(a.gia)+' · ':'')+'Mua trên Shopee ↗</a>'+(n>1?'<span class="afx-nav"><button data-d="-1" aria-label="Trước">‹</button><small>'+(k+1)+'/'+n+'</small><button data-d="1" aria-label="Sau">›</button></span>':'')+'</div><div class="afx-ft"><a href="#" class="afx-all">Xem cả danh sách →</a><a href="#" class="afx-off">Ẩn gợi ý</a></div>';
+ c.querySelector(".afx-x").onclick=function(e){e.stopPropagation();affOpen=false;affPaint();};
+ Array.prototype.forEach.call(c.querySelectorAll(".afx-nav button"),function(b){b.onclick=function(e){e.stopPropagation();affI+=+b.getAttribute("data-d");affPaint();};});
+ c.querySelector(".afx-all").onclick=function(e){e.preventDefault();affOpen=false;view="tools";render();window.scrollTo(0,0);};
+ c.querySelector(".afx-off").onclick=function(e){e.preventDefault();affOff=true;el.remove();};}
 idbAll().then(function(a){MY=a||[];});
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
  D=j;render();try{chatInit();}catch(e){console.error(e)}
