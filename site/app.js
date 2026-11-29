@@ -186,11 +186,11 @@ function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
   +(hasBank?'<div class="ab-bank"><div><span class="mut">Ngân hàng</span><b>'+esc(dn.nh)+'</b></div><div><span class="mut">Số tài khoản</span><b>'+esc(dn.stk)+'</b> <button class="ab-cp" data-v="'+esc(dn.stk)+'">Sao chép</button></div>'+(dn.chu?'<div><span class="mut">Chủ tài khoản</span><b>'+esc(dn.chu)+'</b></div>':'')+'</div>':'')
   +'<div class="ab-nd"><span class="mut">Lời nhắn gợi ý</span><b>'+esc(dn.noidung||"Ung ho Niu phot Dit Nem")+'</b> <button class="ab-cp" data-v="'+esc(dn.noidung||"Ung ho Niu phot Dit Nem")+'">Sao chép</button></div>'
   +(qr?'<a class="ab-dl" href="'+esc(qr)+'" download="QR-ung-ho-Niu-phot-Dit-Nem.jpg">Tải ảnh QR (dùng trên điện thoại)</a>':'')+'</div></div>'
-  +'<p class="mut ab-alt">Một cách ủng hộ khác: khi cần mua dụng cụ, hãy mua qua mục <a href="#" class="ab-tools">Sách & dụng cụ</a> – giá không đổi, web nhận một phần hoa hồng nhỏ.</p></section></div>';
+  +'<div class="ab-alt2"><span class="ab-alt2-ic">🛍</span><div><b>Ngoài ra, bạn có thể ủng hộ vận hành web bằng cách mua sắm</b><p>Khi cần mua sách hay dụng cụ học Kiến trúc, hãy mua qua mục <a href="#" class="ab-tools">Sách &amp; dụng cụ</a>. Giá bạn trả <b>không đổi</b>, web nhận một phần hoa hồng nhỏ để duy trì hoạt động.</p><a href="#" class="ab-tools ab-alt2-go">Xem Sách &amp; dụng cụ →</a></div></div></section></div>';
  h=h.replace('<div id="ab-da">',dnH+'<div id="ab-da">');
  m.innerHTML=h;
  m.querySelector(".ab-back").onclick=function(e){e.preventDefault();view="home";render();window.scrollTo(0,0);};
- m.querySelector(".ab-tools").onclick=function(e){e.preventDefault();view="tools";toolCat=null;render();window.scrollTo(0,0);};
+ Array.prototype.forEach.call(m.querySelectorAll(".ab-tools"),function(x){x.onclick=function(e){e.preventDefault();view="tools";toolCat=null;render();window.scrollTo(0,0);};});
  Array.prototype.forEach.call(m.querySelectorAll(".ab-nav a"),function(a){a.onclick=function(e){e.preventDefault();var t=document.querySelector(a.getAttribute("href"));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-90,behavior:"smooth"});};});
  Array.prototype.forEach.call(m.querySelectorAll(".ab-cp"),function(cp){cp.onclick=function(){try{navigator.clipboard.writeText(cp.getAttribute("data-v"));cp.textContent="Đã chép ✓";}catch(e){}};});
  var dl=m.querySelector(".ab-dl");if(dl)dl.onclick=qrSave;

@@ -287,3 +287,13 @@ body.chat-open .tabs{display:none}
 .cbtn,.dnp,.afx,.afx-ic,.cbtn .dot,.afx-pill::after{animation:none!important}
 .cbtn::before,.cbtn::after,.dnp::before,.dnp::after,.afx-pill::before{display:none}
 }
+
+/* Giới thiệu & ủng hộ: cách ủng hộ thứ hai (mua qua link tiếp thị) – khung nổi bật */
+.ab-alt2{display:flex;gap:14px;align-items:flex-start;margin:18px 0 0;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(255,122,69,.10),rgba(238,77,45,.05));border:1px solid rgba(238,77,45,.35)}
+.ab-alt2-ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);box-shadow:0 4px 14px rgba(238,77,45,.3)}
+.ab-alt2>div>b{display:block;font-family:"Source Serif 4",serif;font-size:19px;line-height:1.3;color:var(--ink)}
+.ab-alt2 p{margin:6px 0 10px!important;font-size:15px;line-height:1.6;color:var(--ink2)}
+.ab-alt2 p a{color:#ee4d2d;font-weight:600}
+.ab-alt2-go{display:inline-block;padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);color:#fff!important;text-decoration:none;font-weight:600;font-size:14px}
+@media(max-width:600px){.ab-alt2{padding:14px}.ab-alt2>div>b{font-size:17px}.ab-alt2-ic{width:40px;height:40px;font-size:19px}}
+.ab-alt2 p b{color:var(--ink)}
