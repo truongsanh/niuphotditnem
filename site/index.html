@@ -176,6 +176,19 @@ body.chat-open .aff{display:none}
 .afx-ft{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px}.afx-ft a{color:#a3a39c;text-decoration:none}.afx-ft a:hover{color:#fff}
 body.chat-open .afx{display:none}
 @media(max-width:700px){.afx{left:12px;bottom:12px}.afx-pill{max-width:56vw}.afx-card{width:min(280px,calc(100vw - 24px))}}
+.tl-sec{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
+.tl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tl-cd{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card,rgba(255,255,255,.03));color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.tl-cd:hover{border-color:var(--acc);transform:translateY(-1px)}
+.tl-ic{width:42px;height:42px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(238,77,45,.12)}
+.tl-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.tl-ct small{color:var(--mut);font-size:12.5px;line-height:1.35}
+.tl-cn{flex:none;min-width:28px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:12px;text-align:center;color:var(--mut)}
+.tl-bc{margin:-4px 0 10px}.tl-back{color:var(--acc);text-decoration:none;font-size:14px}
+.tl-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tl-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}.tl-row:first-child{border-top:0}
+.tl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tl-tx span{color:var(--mut);font-size:12.5px}
+.tl-row .tl-go{flex:none;padding:6px 10px;font-size:12px}.tl-note{font-size:12px;margin-top:10px}
+@media(max-width:600px){.tl-row{align-items:flex-start}.tl-row .tl-go{margin-top:2px}}
 </style>
 </head>
 <body>
@@ -251,7 +264,7 @@ function regCard(r){
 
 /* ---------- điều hướng ---------- */
 function nav(){
- var it=[["home","Khám phá"],["regs","Văn bản"],["steps","Quy trình"],["tools","Dụng cụ"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"]];
+ var it=[["home","Khám phá"],["regs","Văn bản"],["steps","Quy trình"],["tools","Sách & dụng cụ tham khảo"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"]];
  if(isAdmin)it.push(["review","Duyệt bài"+(pending.length?" · "+pending.length:"")]);
  $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home");return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'">'+esc(i[1])+'</button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
@@ -290,15 +303,25 @@ function group(m){
  m.innerHTML=h;$("back").onclick=function(){view="home";render();};if($("allvb"))$("allvb").onclick=function(){gF=g.id;statusF=loaiF=cdF=yF=cqF="all";qF="";pageN=40;view="regs";render();window.scrollTo(0,0);};
  Array.prototype.forEach.call(m.querySelectorAll(".secnav a"),function(a){a.onclick=function(ev){ev.preventDefault();var t=document.getElementById(a.getAttribute("data-s"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
 }
+var toolCat=null;
+var TCAT={"CSKT 1":["🎒","Bộ dụng cụ môn CSKT 1","Danh sách mua đủ cho môn Cơ sở Kiến trúc 1"],"Sách":["📚","Sách kiến trúc","Sách nền tảng, tra cứu cho sinh viên"],"Bút – chì – gôm":["✏️","Bút, chì & gôm","Chì gỗ, chì kim, bút line, gôm, di chì"],"Thước – bảng":["📐","Thước & bảng vẽ","Bảng vẽ thước T, bảng hắt sáng, bộ thước"],"Giấy":["📄","Giấy vẽ & giấy can","Canson, giấy scan, giấy kraft"],"Màu – cọ":["🎨","Màu, mực & cọ","Mực tàu, cọ, khay pha màu"],"Luyện thi vẽ (khối V, H)":["🗿","Luyện thi vẽ khối V, H","Tượng, khối thạch cao, que đo"],"Mô hình kiến trúc":["🏗️","Vật liệu mô hình","Fomex, balsa, mica, người, cây, keo, dao"],"Túi – phụ kiện":["👜","Túi & phụ kiện","Cặp, ống đựng bản vẽ, túi bút"]};
+function tcKey(a){return /^CSKT/.test(a.bo||"")?a.bo:(a.loai||"Khác");}
 function tools(m){
- var A=(D.aff||[]).filter(function(a){return /^https?:\/\//.test(a.link||"")}),bos={};
- A.forEach(function(a){var b=a.bo||"Gợi ý khác";(bos[b]=bos[b]||[]).push(a)});
- var h='<div class="hero2"><h2>Dụng cụ học Kiến trúc</h2><p class="mut" style="margin:6px 0 10px">Danh sách dụng cụ do KTS. Ngô Thế Trường Sanh tổng hợp cho sinh viên. Đây là <b>link tiếp thị</b>: bạn mua qua link thì giá không đổi, web nhận một khoản hoa hồng nhỏ để duy trì hoạt động. Kiểm tra giá, đánh giá shop trước khi đặt.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
- if(!A.length)h+='<p class="mut">Chưa có dụng cụ nào.</p>';
- Object.keys(bos).forEach(function(b){var cats={},n=0;bos[b].forEach(function(a){var c=a.loai||"Khác";(cats[c]=cats[c]||[]).push(a)});
-  h+='<h3 style="margin:22px 0 4px">'+(/^CSKT/.test(b)?'Môn '+esc(b)+(b==="CSKT 1"?' <span class="mut" style="font-weight:400;font-size:14px">· Cơ sở Kiến trúc 1</span>':''):esc(b))+' <span class="mut" style="font-weight:400;font-size:13px">('+bos[b].length+')</span></h3>';
-  Object.keys(cats).forEach(function(c){h+='<div class="tl-cat">'+esc(c)+'</div><div class="tl-grid">'+cats[c].map(function(a){n++;return '<div class="card tl-it"><div class="tl-n">'+n+'</div><div style="flex:1"><h4 style="margin:2px 0 4px">'+esc(a.ten)+'</h4><p class="mut" style="margin:0 0 8px;font-size:13px">'+esc(a.mota||"")+'</p>'+(a.gia?'<b style="margin-right:8px">'+esc(a.gia)+'</b>':'')+'<a class="tl-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Xem trên Shopee ↗</a></div></div>'}).join("")+'</div>'});});
+ var A=(D.aff||[]).filter(function(a){return /^https?:\/\//.test(a.link||"")}),C={},order=[];
+ A.forEach(function(a){var k=tcKey(a);if(!C[k]){C[k]=[];order.push(k);}C[k].push(a)});
+ var meta=function(k){return TCAT[k]||["🧰",k,""]};
+ if(toolCat&&C[toolCat]){var mt=meta(toolCat),L=C[toolCat];
+  var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2>'+mt[0]+' '+esc(mt[1])+' <span class="mut" style="font-weight:400;font-size:16px">('+L.length+')</span></h2>'+(mt[2]?'<p class="mut" style="margin:6px 0 4px">'+esc(mt[2])+'.</p>':'')+'</div><div class="tl-list">'+L.map(function(a,i){return '<div class="tl-row"><span class="tl-n">'+(i+1)+'</span><div class="tl-tx"><b>'+esc(a.ten)+'</b>'+(a.mota?'<span>'+esc(a.mota)+'</span>':'')+'</div><a class="tl-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">'+(a.gia?esc(a.gia)+' · ':'')+'Shopee ↗</a></div>'}).join("")+'</div><p class="mut tl-note">Link tiếp thị: mua qua link giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>';
+  m.innerHTML=h;m.querySelector(".tl-back").onclick=function(e){e.preventDefault();toolCat=null;render();window.scrollTo(0,0);};return;}
+ toolCat=null;
+ var card=function(k){var mt=meta(k);return '<button class="tl-cd" data-k="'+esc(k)+'"><span class="tl-ic">'+mt[0]+'</span><span class="tl-ct"><b>'+esc(mt[1])+'</b><small>'+esc(mt[2])+'</small></span><span class="tl-cn">'+C[k].length+'</span></button>'};
+ var books=order.filter(function(k){return k==="Sách"}),tools_=order.filter(function(k){return k!=="Sách"});
+ var h='<div class="hero2"><h2>Sách &amp; dụng cụ tham khảo</h2><p class="mut" style="margin:6px 0 10px">Do KTS. Ngô Thế Trường Sanh chọn cho sinh viên Kiến trúc. Chọn một danh mục để xem chi tiết. Đây là <b>link tiếp thị</b>: giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
+ if(!A.length)h+='<p class="mut">Chưa có mục nào.</p>';
+ if(books.length)h+='<div class="tl-sec">Sách</div><div class="tl-cards">'+books.map(card).join("")+'</div>';
+ if(tools_.length)h+='<div class="tl-sec">Dụng cụ</div><div class="tl-cards">'+tools_.map(card).join("")+'</div>';
  m.innerHTML=h;
+ Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){toolCat=b.getAttribute("data-k");render();window.scrollTo(0,0);};});
 }
 function steps(m){
  var byId={};D.regs.forEach(function(r){byId[r.id]=r});
