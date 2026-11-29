@@ -2,8 +2,25 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Niu phớt Dịt Nem | Cẩm nang tra cứu dữ liệu Kiến trúc sư</title>
+<meta name="description" content="Tra cứu nhanh nguyên lý thiết kế, quy chuẩn – tiêu chuẩn (QCVN, TCVN), văn bản pháp luật xây dựng và quy trình xin phép cho mọi loại công trình. Có trạng thái hiệu lực, nguồn đối chiếu và trợ lý AI. Đề tài NCKH Khoa Kiến trúc – Đại học Duy Tân.">
+<meta name="theme-color" content="#14574f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="canonical" href="https://niuphotditnem.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Niu phớt Dịt Nem">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://niuphotditnem.pages.dev/">
+<meta property="og:title" content="Niu phớt Dịt Nem – Cẩm nang tra cứu dữ liệu Kiến trúc online">
+<meta property="og:description" content="Nguyên lý, quy chuẩn và thủ tục thiết kế cho mọi loại công trình: 966 văn bản có trạng thái hiệu lực, 18 nhóm công trình, trợ lý AI. Miễn phí cho sinh viên và kiến trúc sư.">
+<meta property="og:image" content="https://niuphotditnem.pages.dev/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Niu phớt Dịt Nem – Cẩm nang tra cứu dữ liệu Kiến trúc online">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <style>
@@ -139,14 +156,14 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--ink2)}
 .chk input{accent-color:var(--acc)}
 
-.cbtn{position:fixed;right:16px;bottom:16px;z-index:60;border:0;border-radius:999px;background:var(--acc,#1d5c4a);color:#fff;padding:12px 16px;font:600 14px/1 inherit;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer;display:flex;gap:8px;align-items:center}
+.cbtn{position:fixed;right:16px;bottom:16px;z-index:60;border:0;border-radius:999px;background:var(--acc,#1d5c4a);color:var(--acc-ink,#fff);padding:12px 16px;font:600 14px/1 inherit;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer;display:flex;gap:8px;align-items:center}
 .cbtn .dot{width:8px;height:8px;border-radius:50%;background:#7ee2a8}
 .cpanel{position:fixed;right:16px;bottom:16px;z-index:61;width:380px;max-width:calc(100vw - 32px);height:min(620px,calc(100vh - 32px));background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);display:none;flex-direction:column;overflow:hidden}
 .cpanel.on{display:flex}.cbtn.hide{display:none}
 .chd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.chd b{font-size:15px}.chd small{display:block;color:var(--mut);font-size:11.5px;font-weight:400}.chd button{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
 .cbody{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
 .cm{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
-.cm.u{align-self:flex-end;background:var(--acc,#1d5c4a);color:#fff;border-bottom-right-radius:4px}
+.cm.u{align-self:flex-end;background:var(--acc,#1d5c4a);color:var(--acc-ink,#fff);border-bottom-right-radius:4px}
 .cm.a{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--line);border-bottom-left-radius:4px}
 .cm .refs{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;white-space:normal}.cm .refs a{font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:inherit}
 .cm .via{display:block;margin-top:6px;font-size:11px;color:var(--mut);white-space:normal}
@@ -216,6 +233,30 @@ body.afx-open .dnp{opacity:0;pointer-events:none}
 .csug-tp{display:flex;gap:4px;flex-wrap:wrap;text-transform:none;letter-spacing:0}.csug-tp button{padding:3px 9px!important;font-size:11.5px!important;border-radius:999px;color:var(--mut)}.csug-tp button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
 .csug .csug-q{max-width:100%}.csug .csug-more{border-style:dashed!important;color:var(--mut);font-size:12px!important}
 .updbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:90;background:#1f9e6e;color:#fff;padding:9px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13.5px;display:flex;gap:10px;align-items:center;max-width:92vw}.updbar button{border:0;border-radius:8px;padding:6px 10px;background:#fff;color:#1f6e4e;font-weight:700;cursor:pointer}
+
+/* ---------- Điện thoại: thanh điều hướng ở đáy + dải gợi ý trong trang (thay 3 nút nổi) ---------- */
+.ni,.ns{display:none}.mstrip{display:none}
+@media(max-width:700px){
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.top{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:58;width:100%;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 2px 4px;font-size:11px;font-weight:500;line-height:1.1;border-radius:12px;white-space:nowrap;color:var(--mut)}
+.tabs button.on{background:var(--acc-soft);color:var(--acc);box-shadow:none;font-weight:600}
+.tabs .ni{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .nl{display:none}.tabs .ns{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.afx,.dnp{display:none!important}
+.cbtn{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;padding:12px 15px}
+.foot{padding-bottom:24px}
+.mstrip{display:block;max-width:1080px;margin:0 auto;padding:0 12px 18px}
+.ms-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.ms-tx{flex:1;min-width:0;display:flex;flex-direction:column}.ms-tx small{font-size:11px;color:var(--mut)}.ms-tx b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-go{flex:none;padding:7px 11px;border-radius:9px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);color:#fff!important;text-decoration:none;font-weight:600;font-size:12.5px}
+.ms-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ms-dn{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;border:1px solid rgba(63,191,138,.5);background:var(--surface);color:var(--ink);font:600 13px/1 inherit;cursor:pointer}
+.ms-dn .dnp-ic{width:26px;height:26px}.ms-all{font-size:13px;color:var(--acc);text-decoration:none}
+body.chat-open .tabs{display:none}
+}
+@media(max-width:360px){.tabs{gap:0;padding-left:2px;padding-right:2px}.tabs button{font-size:10px;padding-left:0;padding-right:0;letter-spacing:-.2px}.tabs .ni{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -224,6 +265,7 @@ body.afx-open .dnp{opacity:0;pointer-events:none}
  <div class="tabs" id="nav"></div>
 </div></div>
 <div class="wrap" id="main"></div>
+<div class="mstrip" id="mstrip" aria-label="Gợi ý và ủng hộ"></div>
 <footer class="foot" id="foot" role="link" tabindex="0" title="Giới thiệu dự án & ủng hộ"><div class="org"><div class="logos"><span class="lg"><img src="img/dtu.png" alt="Đại học Duy Tân" style="height:34px"></span><span class="lg"><img src="img/khoa-kien-truc.png" alt="Khoa Kiến trúc" style="height:34px"></span></div><div><b>Đại học Duy Tân</b></div><div>Trường Công nghệ &amp; Kỹ thuật · Khoa Kiến trúc</div><div class="tag">Đề tài NCKH · Lưu hành nội bộ</div></div><div class="spon"><div class="tag" style="margin:0 0 6px">Đơn vị tài trợ</div><span class="lg"><img src="img/noron-group.png" alt="Công ty Noron Group" style="height:52px"></span><div><b>Công ty Noron Group</b></div></div><div class="who"><div>Chủ nhiệm đề tài: <b>KTS. Ngô Thế Trường Sanh</b></div><div>Nhóm thành viên hỗ trợ: <b>…</b></div><div class="foot-more">Giới thiệu & ủng hộ →</div></div></footer>
 <script>
 (function(){
@@ -233,7 +275,7 @@ var ROLES={khach:["Khách","Chỉ đọc"],thanhvien:["Thành viên","Đọc và
 var KIND={ly:"Nguyên lý",qt:"Quy tắc / quy chuẩn",sl:"Số liệu kích thước",gt:"Giáo trình",da:"Đồ án tham khảo"};
 var ST={hl:["Đang hiệu lực","b-hl"],sap:["Sắp có hiệu lực","b-sap"],thay:["Sắp bị thay thế","b-thay"],kt:["Cần kiểm tra hiệu lực","b-kt"],hh:["Hết hiệu lực","b-hh"],dt:["Dự thảo / chưa ban hành","b-sap"]};
 var LOAI={tcn:"Tiêu chuẩn ngành / quy phạm cũ",luat:"Luật",nq:"Nghị quyết",cv:"Công văn hướng dẫn",nd:"Nghị định",tt:"Thông tư",qd:"Quyết định",qcvn:"QCVN",tcvn:"TCVN"};
-var CD={"xay-dung":"Xây dựng","kien-truc":"Kiến trúc","quy-hoach":"Quy hoạch & đô thị","nha-o":"Nhà ở & bất động sản","dat-dai":"Đất đai","canh-quan":"Cảnh quan & cây xanh","pccc":"Phòng cháy chữa cháy","di-san":"Di sản & bảo tồn","tieu-chuan":"Tiêu chuẩn & quy chuẩn","nang-luong":"Năng lượng & khí hậu","tiep-can":"Tiếp cận","dien":"Điện","ha-tang":"Hạ tầng","khi-hau":"Khí hậu","the-thao":"Thể thao","cong-nghiep":"Công nghiệp","thiet-ke":"Thiết kế công trình","du-lich":"Du lịch & lưu trú","moi-truong":"Môi trường","noi-that":"Nội thất","ban-ve":"Bản vẽ & hồ sơ thiết kế","khao-sat":"Khảo sát & trắc địa","ket-cau":"Kết cấu & nền móng","co-dien":"Cơ điện (điện, nước, chiếu sáng, HVAC)","vat-lieu":"Vật liệu xây dựng","thi-cong":"Thi công & nghiệm thu","hoan-thien":"Hoàn thiện","kiem-dinh":"Kiểm định & thí nghiệm","an-toan":"An toàn lao động"};
+var CD={"xay-dung":"Xây dựng","kien-truc":"Kiến trúc","quy-hoach":"Quy hoạch & đô thị","nha-o":"Nhà ở & bất động sản","dat-dai":"Đất đai","canh-quan":"Cảnh quan & cây xanh","pccc":"Phòng cháy chữa cháy","di-san":"Di sản & bảo tồn","tieu-chuan":"Tiêu chuẩn & quy chuẩn","nang-luong":"Năng lượng & khí hậu","tiep-can":"Tiếp cận","dien":"Điện","ha-tang":"Hạ tầng","khi-hau":"Khí hậu","the-thao":"Thể thao","cong-nghiep":"Công nghiệp","thiet-ke":"Thiết kế công trình","du-lich":"Du lịch & lưu trú","moi-truong":"Môi trường","noi-that":"Nội thất","ban-ve":"Bản vẽ & hồ sơ thiết kế","khao-sat":"Khảo sát & trắc địa","ket-cau":"Kết cấu & nền móng","co-dien":"Cơ điện (điện, nước, chiếu sáng, HVAC)","vat-lieu":"Vật liệu xây dựng","thi-cong":"Thi công & nghiệm thu","hoan-thien":"Hoàn thiện","kiem-dinh":"Kiểm định & thí nghiệm","an-toan":"An toàn lao động","giao-thong":"Giao thông","giao-duc":"Giáo dục","y-te":"Y tế","ton-giao":"Tôn giáo – tín ngưỡng","ngoai-that":"Ngoại thất, quảng cáo & cảnh quan"};
 var loaiF="all",cdF="all",qF="",gF="all",yF="all",cqF="all",sortF="y",pageN=40;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
 function $(id){return document.getElementById(id);}
@@ -290,14 +332,22 @@ function regCard(r){
 }
 
 /* ---------- điều hướng ---------- */
+var NAVI={home:['<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/>',"Khám phá"],
+ regs:['<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',"Văn bản"],
+ doan:['<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',"Đồ án"],
+ tools:['<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',"Dụng cụ"],
+ mine:['<path d="M3 6h6l2 2h10v11H3z"/>',"Tài liệu"],
+ contrib:['<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',"Góp bài"],
+ review:['<path d="M5 12l4 4 10-10"/>',"Duyệt"]};
 function nav(){
  var it=[["home","Khám phá"],["regs","Văn bản & Quy trình"],["doan","Đồ án tham khảo"],["tools","Sách & dụng cụ"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"]];
  if(isAdmin)it.push(["review","Duyệt bài"+(pending.length?" · "+pending.length:"")]);
- $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home");return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'">'+esc(i[1])+'</button>';}).join("");
+ $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="home");var ic=NAVI[i[0]]||NAVI.home;
+  return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+' aria-label="'+esc(i[1])+'"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">'+ic[0]+'</svg><span class="nl">'+esc(i[1])+'</span><span class="ns">'+esc(ic[1])+'</span></button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
 function render(){_render();try{pushNav()}catch(e){}}
-function _render(){nav();affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}},0);var m=$("main");
+function _render(){nav();affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
@@ -704,6 +754,7 @@ async function askApiStream(q,ctx,onText){
  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},60000);
  try{var r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:q,ctx:ctx,history:chatH.slice(-6),stream:true}),signal:ctl.signal});
   var ct=r.headers.get("content-type")||"";
+  if(r.status===429){clearTimeout(tm);var lj={};try{lj=await r.json()}catch(e){}return {limited:lj.message||"Bạn hỏi hơi nhanh, đợi một chút rồi hỏi tiếp nhé."};}
   if(!r.ok||ct.indexOf("event-stream")<0){clearTimeout(tm);if(r.status===404)apiOK=false;return null;}
   apiOK=true;var rd=r.body.getReader(),dec=new TextDecoder(),buf="",txt="",ev="",model="";
   for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var i;
@@ -727,6 +778,7 @@ async function chatSend(q){
    answer=res&&res.text;via="Claude";}
  }catch(e){answer=null;if(e&&e.code==="not_granted")sampleFn=null;}
  if(!answer){box.innerHTML='<span class="mut">Đang suy nghĩ…</span>';var st=await askApiStream(q,c.ctx,function(t){box.innerHTML=mdLite(t);$("cbody").scrollTop=1e9;});
+  if(st&&st.limited){box.innerHTML='<span class="mut">⏳ '+esc(st.limited)+'</span>'+(c.hits.length?'\n\nTrong lúc chờ, các mục liên quan trong cẩm nang:'+refs:'');chatBusy=false;$("csend").disabled=false;$("cbody").scrollTop=1e9;return;}
   if(st){answer=st.text;via=/claude/i.test(st.model)?"Claude":"Workers AI";}else{answer=await askApi(q,c.ctx);if(answer)via="Workers AI";}}
  if(answer){box.innerHTML=mdLite(answer)+refs+'<span class="via">Trả lời bởi AI ('+via+') dựa trên dữ liệu cẩm nang, có thể sai. Hãy đối chiếu văn bản gốc.</span>';
   chatH.push({role:"user",content:q});chatH.push({role:"assistant",content:answer.slice(0,1500)});}
@@ -830,6 +882,12 @@ function affShow(){var el=document.getElementById("aff"),pool=affPool();
   document.addEventListener("click",function(e){if(affOpen&&!el.contains(e.target)){affOpen=false;affPaint();}});
   if(!affT)affT=setInterval(function(){if(!affOpen&&!document.hidden&&document.getElementById("aff")){affI++;affPaint(true);}},5000);}
  affPaint();}
+function mstripPaint(){var s=document.getElementById("mstrip");if(!s)return;var pool=affPool(),h="";
+ if(pool.length&&view!=="tools"){var n=pool.length,a=pool[((affI%n)+n)%n];
+  h+='<div class="ms-card"><span class="afx-ic">🛍</span><div class="ms-tx"><small>Gợi ý dụng cụ · link tiếp thị</small><b>'+esc(a.ten||"")+'</b></div><a class="ms-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Xem ↗</a></div>';}
+ h+='<div class="ms-row">'+(view!=="about"?'<button class="ms-dn" type="button"><span class="dnp-ic">🤍</span>Ủng hộ web</button>':'')+(view!=="tools"&&pool.length?'<a href="#" class="ms-all">Tất cả sách &amp; dụng cụ →</a>':'')+'</div>';
+ s.innerHTML=h;var d=s.querySelector(".ms-dn");if(d)d.onclick=function(){var p=document.getElementById("dnp");if(p)p.click();};
+ var al=s.querySelector(".ms-all");if(al)al.onclick=function(e){e.preventDefault();view="tools";toolCat=null;render();window.scrollTo(0,0);};}
 function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var pool=affPool();if(!pool.length)return;
  var n=pool.length,k=((affI%n)+n)%n,a=pool[k],tk=el.querySelector(".afx-tk");
  if(tick){tk.classList.remove("in");void tk.offsetWidth;tk.classList.add("in");}
@@ -839,7 +897,8 @@ function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var 
  c.querySelector(".afx-x").onclick=function(e){e.stopPropagation();affOpen=false;affPaint();};
  Array.prototype.forEach.call(c.querySelectorAll(".afx-nav button"),function(b){b.onclick=function(e){e.stopPropagation();affI+=+b.getAttribute("data-d");affPaint();};});
  c.querySelector(".afx-all").onclick=function(e){e.preventDefault();affOpen=false;view="tools";render();window.scrollTo(0,0);};
- c.querySelector(".afx-off").onclick=function(e){e.preventDefault();affOff=true;el.remove();};}
+ c.querySelector(".afx-off").onclick=function(e){e.preventDefault();affOff=true;el.remove();};
+ try{mstripPaint()}catch(e){}}
 idbAll().then(function(a){MY=a||[];});
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
  D=j;try{if(location.hash&&location.hash.length>2){var s0=navFromHash();navApply(s0,0);history.replaceState({s:navState(),y:0},"",location.hash);}else render();}catch(e){render();}try{chatInit();}catch(e){console.error(e)}

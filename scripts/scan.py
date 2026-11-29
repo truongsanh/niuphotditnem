@@ -57,7 +57,20 @@ def clean_n(n, num):
     n = re.sub(r"^(?:\s*\d{1,2}/\d{1,2}/\d{4})+", "", n)
     n = re.sub(r"(?:\s*\d{1,2}/\d{1,2}/\d{4})+\s*$", "", n)
     n = re.sub(r"\s+", " ", n).strip(" :-–,.")
+    n = tidy_n(n)
     return (n[:1].upper() + n[1:])[:200]
+
+# Chữ Kirin trông giống chữ Latin (lọt vào từ một số trang nguồn, làm hỏng tìm kiếm số hiệu)
+HOMO = str.maketrans("АВЕКМНОРСТХаеорсх", "ABEKMHOPCTXaeopcx")
+def tidy_n(n):
+    """Làm sạch tên lấy từ tiêu đề báo: bỏ câu hỏi kiểu báo, tên trang nguồn, chữ bị cắt cụt. Không thêm nội dung mới."""
+    n = n.translate(HOMO)
+    n = re.sub(r"\s+-\s+(?:Cổng Thông tin|Cổng TTĐT|Báo |Tạp chí )[^|]*$", "", n, flags=re.I)
+    n = re.sub(r"\s+(?:theo\s+(?:Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Công văn)\s+\S+\s*)?(?:gồm những gì|ra sao|chi tiết thế nào|như thế nào|thế nào|là gì|có gì mới|có điểm gì mới)\s*\??\s*$", "", n, flags=re.I)
+    n = re.sub(r"\s+theo\s+(?:Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Công văn)\s+\S+\s*$", "", n, flags=re.I)
+    n = re.sub(r"\s+đã được (?:Thủ tướng|Chính phủ|Bộ trưởng)[^.()]*$", "", n)
+    n = re.sub(r"\s*\([^)]*$", "", n)                       # ngoặc mở bị cắt cụt ở cuối
+    return re.sub(r"\s+", " ", n).strip(" :-–,.?")
 
 def relevant(kind, code, t):
     """Trả về True nếu văn bản đáng đề xuất cho KTS."""

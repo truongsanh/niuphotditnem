@@ -20,10 +20,36 @@ function pick(r) {
   return r?.response ?? r?.choices?.[0]?.message?.content ?? r?.result?.response;
 }
 
+// ---- Giới hạn lượt hỏi (chống người ngoài dùng chùa làm cạn hạn mức AI miễn phí) ----
+// Đếm theo địa chỉ IP bằng bộ nhớ đệm của Cloudflare (miễn phí, không cần cài thêm). Mỗi trung tâm dữ liệu đếm riêng,
+// nên đây là giới hạn "mềm" – đủ chặn kẻ gọi liên tục, người dùng bình thường không bao giờ chạm tới.
+const LIMITS = [{ win: 60, max: 8, msg: "Bạn hỏi hơi nhanh, đợi khoảng 1 phút rồi hỏi tiếp nhé." },
+                { win: 3600, max: 40, msg: "Bạn đã hỏi nhiều trong 1 giờ qua, nghỉ một chút rồi quay lại nhé." },
+                { win: 86400, max: 120, msg: "Bạn đã dùng hết lượt hỏi hôm nay, mai quay lại nhé." }];
+async function overLimit(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const cache = caches.default, now = Math.floor(Date.now() / 1000);
+  for (const L of LIMITS) {
+    const slot = Math.floor(now / L.win), key = new Request(`https://rl.local/${L.win}/${slot}/${encodeURIComponent(ip)}`);
+    const hit = await cache.match(key); const n = hit ? parseInt(await hit.text(), 10) || 0 : 0;
+    if (n >= L.max) return { msg: L.msg, retry: (slot + 1) * L.win - now };
+    await cache.put(key, new Response(String(n + 1), { headers: { "cache-control": `max-age=${L.win}` } }));
+  }
+  return null;
+}
+function sameSite(request) {
+  // Chỉ nhận câu hỏi gửi từ chính trang web (trình duyệt luôn gửi Origin khi POST); thiếu Origin = gọi từ công cụ bên ngoài.
+  const host = new URL(request.url).host, o = request.headers.get("origin") || request.headers.get("referer");
+  if (!o) return false;
+  try { return new URL(o).host === host; } catch { return false; }
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.AI) return json({ error: "Chưa bật Workers AI (binding AI)" }, 503);
-  const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: "forbidden" }, 403);
+  if (!sameSite(request)) return json({ error: "forbidden" }, 403);
+  const lim = await overLimit(request);
+  if (lim) return new Response(JSON.stringify({ error: "rate_limited", message: lim.msg }), { status: 429,
+    headers: { "content-type": "application/json; charset=utf-8", "retry-after": String(lim.retry) } });
   let b;
   try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
   const q = String(b.q || "").slice(0, 800).trim();

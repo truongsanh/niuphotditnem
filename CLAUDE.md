@@ -8,6 +8,7 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 
 ## Quyền
 - Chủ dự án đã cho toàn quyền: sửa, commit và **đẩy thẳng lên `main`** để web public cập nhật, rồi cập nhật luôn bản Claude cho khớp.
+- Trước khi đẩy: `python3 scripts/check_data.py` phải ra "ĐẠT" (deploy và các robot cũng tự chạy bước này, lỗi thì không đăng).
 - Sau khi đẩy lên `main`: kiểm tra lần chạy "Đăng web lên Cloudflare Pages" thành công và `version.txt` khớp commit.
 
 ## Cấu trúc
@@ -16,7 +17,10 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 - `scripts/scan.py` – robot quét văn bản Bộ Xây dựng 05:53 hằng ngày (GitHub Actions), mở PR chờ duyệt + báo Telegram. `scripts/bo_qua.txt` – số hiệu không đề xuất lại.
 - `scripts/contrib_sync.py`, `tools/duyet_bai_apps_script.gs` – bài đóng góp qua Google Form/Sheet, đăng bài có Duyệt=Có.
 - `.github/workflows/claude-scan-telegram.yml` – báo Telegram khi tác vụ Claude 5:53 sáng mở PR từ nhánh `claude/quet-*`.
-- `scripts/shop_sync.py` – đồng bộ gian hàng Shopee.
+- `scripts/shop_sync.py` – đồng bộ gian hàng Shopee (chạy tay có ô "Gửi tin thử" Telegram).
+- `scripts/check_data.py` – kiểm tra data.json (trạng thái, nhóm, link https, id trùng…); chủ đề hợp lệ lấy từ `var CD` trong index.html.
+- `functions/api/chat.js` có giới hạn lượt hỏi theo IP (8/phút, 40/giờ, 120/ngày) và chỉ nhận yêu cầu từ chính trang web.
+- Giao diện điện thoại (≤700px): thanh điều hướng cố định ở đáy (icon `NAVI`), gợi ý dụng cụ + ủng hộ nằm trong `#mstrip` thay cho nút nổi.
 - Hướng dẫn cài đặt cho người: `HUONG_DAN.md`.
 
 ## Chạy thử

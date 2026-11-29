@@ -28,6 +28,9 @@ jobs:
           echo "$out"
           echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"
           (echo "$out" | grep -q "NOTIFY=1" || echo "$out" | grep -q "ALERT=1") && echo "notify=1" >> "$GITHUB_OUTPUT" || echo "notify=0" >> "$GITHUB_OUTPUT"
+      - name: Kiểm tra dữ liệu trước khi lưu
+        if: steps.s.outputs.changed == '1'
+        run: python scripts/check_data.py
       - name: Lưu vào kho
         if: steps.s.outputs.changed == '1'
         run: |

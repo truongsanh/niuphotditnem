@@ -2,13 +2,15 @@ name: Đăng web lên Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "functions/**", "wrangler.toml"]
+    paths: ["site/**", "functions/**", "wrangler.toml", "scripts/check_data.py"]
   workflow_dispatch: {}
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Kiểm tra dữ liệu trước khi đăng
+        run: python3 scripts/check_data.py
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

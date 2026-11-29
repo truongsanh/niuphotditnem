@@ -1,0 +1,14 @@
+name: Kiểm tra dữ liệu (Pull Request)
+# Mỗi đề xuất sửa data.json (robot quét văn bản, tác vụ Claude) được kiểm tra tự động: đỏ = có lỗi, đừng Merge.
+on:
+  pull_request:
+    paths: ["site/data.json", "site/index.html", "scripts/check_data.py"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra data.json
+        run: python3 scripts/check_data.py

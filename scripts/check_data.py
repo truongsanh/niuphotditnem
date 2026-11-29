@@ -1,0 +1,86 @@
+# -*- coding: utf-8 -*-
+"""Kiểm tra site/data.json trước khi đăng web. Lỗi nặng (web có thể trắng trang hoặc hiện sai) -> thoát mã 1, KHÔNG đăng.
+Cảnh báo nhẹ chỉ in ra, vẫn cho đăng. Chạy: python scripts/check_data.py"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "site", "data.json")
+ST = {"hl", "sap", "thay", "kt", "hh", "dt"}
+LOAI = {"", "tcn", "luat", "nq", "cv", "nd", "tt", "qd", "qcvn", "tcvn"}
+KIND = {"ly", "qt", "sl", "gt", "da"}
+errs, warns = [], []
+
+
+def err(m): errs.append(m)
+def warn(m): warns.append(m)
+
+
+def main():
+    try:
+        raw = open(DATA, encoding="utf-8").read()
+        d = json.loads(raw)
+    except Exception as e:
+        print(f"LỖI: data.json không đọc được ({e})"); sys.exit(1)
+    if len(raw) > 5_000_000: err(f"data.json quá lớn ({len(raw)//1024} KB)")
+    for k, t in [("groups", list), ("entries", list), ("regs", list), ("steps", list), ("aff", list), ("faq", list), ("about", dict)]:
+        if not isinstance(d.get(k), t): err(f"thiếu mục '{k}' hoặc sai kiểu")
+    if errs: report(); return
+    # danh sách chủ đề hợp lệ lấy từ chính giao diện, để hai nơi luôn khớp nhau
+    html = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
+    m = re.search(r"var CD=\{(.*?)\};", html)
+    CD = set(re.findall(r'"([a-z-]+)":', m.group(1))) if m else set()
+    G = set()
+    for g in d["groups"]:
+        if not g.get("id") or not g.get("name"): err(f"nhóm thiếu id/name: {g}")
+        if not isinstance(g.get("types"), list): err(f"nhóm {g.get('id')}: 'types' phải là danh sách")
+        G.add(g.get("id"))
+    ids = set()
+    for i, r in enumerate(d["regs"]):
+        tag = f"văn bản #{i} ({r.get('c', '?')})"
+        for k in ("id", "c", "n", "st"):
+            if not isinstance(r.get(k), str) or not r.get(k).strip(): err(f"{tag}: thiếu '{k}'")
+        if r.get("id") in ids: err(f"{tag}: trùng id {r.get('id')}")
+        ids.add(r.get("id"))
+        if r.get("st") not in ST: err(f"{tag}: trạng thái '{r.get('st')}' không hợp lệ")
+        if not isinstance(r.get("g"), list) or not r["g"]: err(f"{tag}: 'g' (nhóm công trình) phải là danh sách không rỗng")
+        else:
+            bad = [x for x in r["g"] if x != "all" and x not in G]
+            if bad: err(f"{tag}: nhóm không tồn tại {bad}")
+        if r.get("loai", "") not in LOAI: warn(f"{tag}: loại '{r.get('loai')}' lạ")
+        if CD and r.get("cd") and r["cd"] not in CD: warn(f"{tag}: chủ đề '{r['cd']}' chưa có trong giao diện")
+        if r.get("url") and not str(r["url"]).startswith("https://"): err(f"{tag}: link phải bắt đầu bằng https://")
+        if re.search(r"[Ѐ-ӿ]", r.get("c", "") + r.get("n", "")): warn(f"{tag}: có chữ Kirin lẫn vào")
+        if r.get("y") is not None and not isinstance(r["y"], int): err(f"{tag}: năm 'y' phải là số")
+    ids = set()
+    for i, e in enumerate(d["entries"]):
+        tag = f"mục tra cứu #{i} ({e.get('t', '?')[:40]})"
+        for k in ("id", "g", "k", "t", "x"):
+            if not e.get(k): err(f"{tag}: thiếu '{k}'")
+        if e.get("id") in ids: err(f"{tag}: trùng id")
+        ids.add(e.get("id"))
+        if e.get("g") not in G: err(f"{tag}: nhóm '{e.get('g')}' không tồn tại")
+        if e.get("k") not in KIND: err(f"{tag}: loại '{e.get('k')}' không hợp lệ")
+    reg_ids = {r["id"] for r in d["regs"]}
+    for s in d["steps"]:
+        for x in s.get("docs", []):
+            if x not in reg_ids: warn(f"quy trình bước {s.get('n')}: văn bản '{x}' không còn trong danh mục")
+    for i, a in enumerate(d["aff"]):
+        if not a.get("ten"): err(f"sản phẩm #{i}: thiếu tên")
+        if not str(a.get("link", "")).startswith("https://"): err(f"sản phẩm #{i} ({a.get('ten')}): link phải là https://")
+    for f in d["faq"]:
+        if not f.get("q"): err("câu hỏi gợi ý thiếu 'q'")
+    report(d)
+
+
+def report(d=None):
+    if d: print(f"data.json: {len(d['regs'])} văn bản, {len(d['entries'])} mục tra cứu, {len(d['aff'])} sản phẩm, {len(d['faq'])} câu hỏi gợi ý")
+    for w in warns[:30]: print("  cảnh báo:", w)
+    if len(warns) > 30: print(f"  … và {len(warns) - 30} cảnh báo khác")
+    for e in errs[:50]: print("::error::" + e)
+    if errs:
+        print(f"KHÔNG ĐẠT: {len(errs)} lỗi – không đăng web để tránh hỏng trang."); sys.exit(1)
+    print("ĐẠT: dữ liệu hợp lệ.")
+
+
+if __name__ == "__main__":
+    main()
