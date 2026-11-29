@@ -340,3 +340,17 @@ body.chat-open .tabs{display:none}
 .refs a.rx{font-size:11.5px;opacity:.85;border-style:dashed}
 .refs .rf,.rel .rf{display:inline-flex;gap:3px;align-items:center;max-width:100%}
 .cm .refs .rf a{white-space:normal}
+/* Gợi ý câu hỏi: nhỏ, nhạt để không tranh với lời chào */
+.csug{opacity:.82;gap:4px!important}
+.csug:hover{opacity:1}
+.csug-h{font-size:10px!important;font-weight:500}
+.csug .csug-q{font-size:12px!important;padding:4px 10px!important;color:var(--ink2);background:transparent!important;border-color:var(--line)!important;font-weight:400;line-height:1.35}
+.csug .csug-q:hover{color:var(--acc);border-color:var(--acc)!important}
+.csug .csug-q i{opacity:.6}
+.csug .csug-more,.csug .csug-mx{font-size:11px!important;padding:3px 9px!important;background:transparent!important}
+.csug-f{width:100%}
+.csug-f>summary{cursor:pointer;list-style:none;font-size:10.5px;text-transform:none;letter-spacing:0;color:var(--mut)}
+.csug-f>summary::-webkit-details-marker{display:none}
+.csug-f>summary::after{content:" ▾"}.csug-f[open]>summary::after{content:" ▴"}
+.csug-f .csug-tp,.csug-f .csug-ty{margin-top:5px}
+.csug-tp button,.csug-ty button{font-size:10.5px!important;padding:2px 8px!important}

@@ -603,11 +603,11 @@ function chatSug(topic,exclude,type){var F=sugPool(),topics=sugTopics(F);
  var L=F.filter(function(f){return ok(f)&&!sugSeen[f.q]});
  if(L.length<3){F.forEach(function(f){if(ok(f))delete sugSeen[f.q]});L=F.filter(ok);}
  if(!L.length&&sugType){sugType="";L=F.filter(ok);}
- L=L.slice().sort(function(){return Math.random()-.5}).slice(0,exclude?3:5);L.forEach(function(f){sugSeen[f.q]=1});
+ L=L.slice().sort(function(){return Math.random()-.5}).slice(0,3);L.forEach(function(f){sugSeen[f.q]=1});
  var sg=document.createElement("div");sg.className="csug";var cnt=function(y){return F.filter(function(f){return (!sugTopic||f.t===sugTopic)&&(!y||f.y===y)}).length};
- var head='<div class="csug-h"><span>'+(exclude?"Câu hỏi liên quan":"Gợi ý câu hỏi")+(sugTopic?' · '+esc(sugTopic):'')+'</span>'
-  +(exclude?'':'<span class="csug-tp">'+['<button data-t="" class="'+(!sugTopic?"on":"")+'">Tất cả</button>'].concat(topics.map(function(t){return '<button data-t="'+esc(t)+'" class="'+(sugTopic===t?"on":"")+'">'+esc(t)+'</button>'})).join("")+'</span>')
-  +'<span class="csug-ty">'+['<button data-y="" class="'+(!sugType?"on":"")+'">Mọi dạng</button>'].concat(SUGY.filter(function(y){return cnt(y)}).map(function(y){return '<button data-y="'+esc(y)+'" class="'+(sugType===y?"on":"")+'">'+SUGYI[y]+' '+esc(y)+' <i>'+cnt(y)+'</i></button>'})).join("")+'</span></div>';
+ var head='<div class="csug-h"><span>'+(exclude?"Câu hỏi liên quan":"Gợi ý câu hỏi")+(sugTopic?' · '+esc(sugTopic):'')
+  +'</span><details class="csug-f"'+(!exclude&&(sugTopic||sugType)?' open':'')+'><summary>Lọc theo chủ đề, dạng câu hỏi</summary>'+(exclude?'':'<span class="csug-tp">'+['<button data-t="" class="'+(!sugTopic?"on":"")+'">Tất cả</button>'].concat(topics.map(function(t){return '<button data-t="'+esc(t)+'" class="'+(sugTopic===t?"on":"")+'">'+esc(t)+'</button>'})).join("")+'</span>')
+  +'<span class="csug-ty">'+['<button data-y="" class="'+(!sugType?"on":"")+'">Mọi dạng</button>'].concat(SUGY.filter(function(y){return cnt(y)}).map(function(y){return '<button data-y="'+esc(y)+'" class="'+(sugType===y?"on":"")+'">'+SUGYI[y]+' '+esc(y)+' <i>'+cnt(y)+'</i></button>'})).join("")+'</span></details></div>';
  sg.innerHTML=head+L.map(function(f){return '<button class="csug-q" data-q="'+esc(f.q)+'">'+(f.y?'<i>'+SUGYI[f.y]+'</i> ':'')+esc(f.q)+'</button>'}).join("")+'<span class="csug-act"><button class="csug-more">↻ Gợi ý khác</button><button class="csug-mx">▦ Ma trận '+F.length+' câu hỏi</button></span>';
  sugBind(sg,exclude);
  $("cbody").appendChild(sg);$("cbody").scrollTop=1e9;}
