@@ -41,6 +41,30 @@ SOURCES = [
 ]
 INCLUDE = r"xây dựng|kiến trúc|quy hoạch|nhà ở|đô thị|bất động sản|phòng cháy|chữa cháy|PCCC|vật liệu|công trình|hạ tầng kỹ thuật|quy chuẩn|tiêu chuẩn|QCVN|TCVN|cây xanh|công viên|chiếu sáng|thoát nước|cấp nước|đất đai|di sản|di tích|nội thất|cảnh quan|thiết kế|giấy phép"
 EXCLUDE = r"hàng hải|đường thủy|hàng không|đăng kiểm|thuyền viên|tàu biển|cảng biển|cảng hàng không|xe cơ giới|mô tô|thi đua|khen thưởng|tuyển dụng|nhân sự|ngân sách|công điện|mưa lớn|bão|nạo vét|đường sắt|Văn bản hợp nhất|VBHN|UBND|HĐND|Ủy ban nhân dân tỉnh"
+# --- Bộ lọc liên quan (chặt) ---
+# Cơ quan "lõi" của ngành: Bộ Xây dựng, Chính phủ, Thủ tướng, Quốc hội, Sở Xây dựng
+CORE = re.compile(r"BXD|NĐ-CP|NQ-CP|QĐ-TTg|CT-TTg|QH1\d|UBTVQH|SXD", re.I)
+# Từ khóa chuyên ngành rõ ràng — bắt buộc với văn bản của bộ, ngành khác và với TCVN/QCVN không phải của BXD
+STRONG = r"kiến trúc|quy hoạch (?:đô thị|xây dựng|chung|phân khu|chi tiết|nông thôn)|phòng cháy|chữa cháy|PCCC|an toàn cháy|công trình xây dựng|nhà ở|chung cư|giấy phép xây dựng|cấp phép xây dựng|di tích|di sản|vật liệu xây dựng|thiết kế xây dựng|thiết kế công trình|đô thị|bất động sản|đất đai|kết cấu|nền móng|chiếu sáng|cấp thoát nước|thoát nước|hạ tầng kỹ thuật|cây xanh|công viên"
+# "xây dựng" theo nghĩa "soạn thảo / lập" — không phải ngành xây dựng
+GENERIC = re.compile(r"xây dựng(?:,| và)?(?: [^ ,]+){0,3}? (?:văn bản|thông tư|luật|nghị định|nghị quyết|dự thảo|cơ sở dữ liệu|dữ liệu|kế hoạch|chương trình|đội ngũ|hương ước|quy ước|nông thôn mới|chính sách|đề án|báo cáo|chiến lược|nhiệm vụ|lực lượng|Đảng|chính quyền|pháp luật)", re.I)
+NOISE = r"kiến trúc dữ liệu|kiến trúc số|kiến trúc Chính phủ|kiến trúc tổng thể|lái xe|xe quá|tải trọng|khổ giới hạn|sát hạch|vận tải|biên chế|vị trí việc làm|chuyển đổi vị trí công tác|Ban Chỉ đạo|công chứng|thực phẩm|sữa|bánh|dầu thực vật|xăng dầu|khí thiên nhiên|thuốc trừ sâu|mống mắt|quân sự|khoán chi|trợ cấp|lưu trữ|khoa học quân sự"
+
+def relevant(kind, code, t):
+    """Trả về True nếu văn bản đáng đề xuất cho KTS."""
+    if re.search(NOISE, t, re.I): return False
+    clean = GENERIC.sub(" ", t)
+    if not re.search(INCLUDE, clean, re.I): return False
+    has_year = re.search(r"(?:19|20)\d\d", code)
+    core = bool(CORE.search(code))
+    if not has_year:
+        # Quyết định / Công văn / Nghị quyết CP / Chỉ thị vốn không ghi năm trong số hiệu: chỉ nhận của cơ quan lõi.
+        # Luật, Nghị định, Thông tư không có năm = văn bản rất cũ (vd 60/CP) → bỏ.
+        return kind in ("Công văn", "Quyết định", "Nghị quyết", "Chỉ thị") and core
+    if kind in ("TCVN", "QCVN"):
+        return (kind == "QCVN" and "BXD" in code) or bool(re.search(STRONG, clean, re.I))
+    return (core and bool(re.search(INCLUDE, clean, re.I))) or bool(re.search(STRONG, clean, re.I))
+
 DOC = re.compile(r"(Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Chỉ thị|Công văn)\s+(?:số\s+)?([0-9][0-9A-Za-zĐđ\.\-]*(?:/[0-9A-Za-zĐđ\.\-]+)+)")
 STD = re.compile(r"\b(QCVN|TCVN)\s+([0-9][0-9\-\.]*:\d{4}(?:/[A-ZĐ]+)?)")
 BARE = re.compile(r"(?<![\w/])(\d{1,5}/(?:(?:19|20)\d\d/)?(NĐ-CP|NQ-CP|QĐ-TTg|QĐ-BXD|TT-BXD|TT-BCA|TT-BKHCN|TT-BTNMT|TT-BNNMT|TT-BVHTTDL|TTLT-[A-ZĐ\-]+|QH1[5-9]|UBTVQH1[5-9]))(?![\w])")
@@ -157,13 +181,15 @@ def main():
             if not m: continue
             code = f"{m.group(1)} {m.group(2)}".strip().rstrip(".")
             k = norm(code)
-            if k in have or k in seen or k in ignore: continue
+            num = norm(m.group(2))
+            if k in have or k in seen or k in ignore or num in seen: continue
+            if not relevant(m.group(1), code, t): continue
             yrs = re.findall(r"(?:19|20)\d\d", code)
             if yrs and int(yrs[0]) < TODAY.year - 1: continue           # văn bản cũ được nhắc lại trong tin tức
             d = parse_date(t[m.end():m.end() + 40]) or parse_date(pub) or parse_date(t)
             if d and (TODAY - d).days > DAYS: continue
             if not d and kind == "html": continue          # trang danh mục: bắt buộc có ngày để tránh lấy văn bản cũ
-            seen.add(k)
+            seen.add(k); seen.add(num)
             # trích yếu: phần sau "về việc"/"về"/"quy định" nếu có
             head = t.split(" || ")[0]
             n = re.split(r"\b(?:về việc|về|ban hành)\b", head[m.end():] if m.end() < len(head) else head, maxsplit=1)
