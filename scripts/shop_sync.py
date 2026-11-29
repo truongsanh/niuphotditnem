@@ -122,6 +122,8 @@ def main():
     print(f"SHOP_ITEMS={len(items)}")
     by_code = {code(a.get("link")): a for a in aff}
     changed = False
+    if sorted(ignore) != sorted(d.get("shopIgnore", [])):      # để web (đọc gian hàng trực tiếp) cũng bỏ qua các mục này
+        d["shopIgnore"] = sorted(ignore); changed = True
     # 1) ghi itemId cho sản phẩm đã có (để nhận ra link trùng của cùng 1 sản phẩm)
     for it in items:
         a = by_code.get(code(it.get("link")))
