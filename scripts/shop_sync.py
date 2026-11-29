@@ -38,9 +38,12 @@ CATS = [
 ]
 
 
+RUN_UUID = str(uuid.uuid4())   # dùng chung 1 uuid cho cả lượt đọc (API phân trang theo phiên)
+
+
 def get_page(offset, limit=20):
     body = json.dumps({"operationName": "StorefrontProductListQuery", "query": QUERY, "variables": {
-        "urlSuffix": STORE, "affiliateMeta": AFF_META, "cid": "vn", "language": "vi", "uuId": str(uuid.uuid4()),
+        "urlSuffix": STORE, "affiliateMeta": AFF_META, "cid": "vn", "language": "vi", "uuId": RUN_UUID,
         "deviceId": "", "page": {"offset": str(offset), "limit": str(limit)}, "sortType": "ITEM_POPULAR"}}).encode()
     req = urllib.request.Request(API, data=body, method="POST", headers={
         "Content-Type": "application/json;charset=utf-8", "Accept": "application/json, text/plain, */*",
@@ -71,6 +74,10 @@ def fetch_all():
         if not L or not new or (total and off >= total):
             break
     return items
+
+
+def norm(t):
+    return re.sub(r"\W+", "", (t or "").lower())
 
 
 def code(link):
@@ -120,17 +127,23 @@ def main():
         a = by_code.get(code(it.get("link")))
         if a is not None and it.get("itemId") and a.get("sid") != str(it["itemId"]):
             a["sid"] = str(it["itemId"]); changed = True
+        if a is not None and it.get("linkName") and a.get("goc") != it["linkName"]:
+            a["goc"] = it["linkName"]; changed = True          # tên gốc trên Shopee, để nhận ra sản phẩm đăng trùng
     known_sid = {a.get("sid") for a in aff if a.get("sid")}
+    known_name = {norm(a.get("goc")) for a in aff if a.get("goc")}
     added = []
     for it in items:
         c, sid = code(it.get("link")), str(it.get("itemId") or "")
         if not c or not str(it.get("link", "")).startswith("https://") or c in by_code or c in ignore or (sid and sid in known_sid):
             continue
+        if norm(it.get("linkName")) in known_name:            # cùng tên = cùng sản phẩm đăng 2 lần
+            continue
         name = short_name(it.get("linkName") or "")
         if not name:
             continue
         a = {"nhom": "chung", "bo": BO, "loai": classify(it.get("linkName") or name), "ten": name, "mota": "",
-             "link": it["link"], "sid": sid, "auto": 1}
+             "link": it["link"], "sid": sid, "goc": it.get("linkName") or "", "auto": 1}
+        known_name.add(norm(a["goc"]))
         aff.append(a); added.append(a); by_code[c] = a
         if sid: known_sid.add(sid)
     live = {code(i.get("link")) for i in items} | {str(i.get("itemId")) for i in items}
