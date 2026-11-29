@@ -299,3 +299,44 @@ body.chat-open .tabs{display:none}
 .ab-alt2 p b{color:var(--ink)}
 
 .b-tinh{background:var(--info-bg);color:var(--info);border-color:transparent;font-weight:600}
+/* Nguyên lý: phần chi tiết bấm để mở */
+.ly-more{margin:8px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
+.ly-more>summary{cursor:pointer;list-style:none;padding:8px 12px;font-weight:600;font-size:13.5px;color:var(--acc);display:flex;align-items:center;gap:6px;user-select:none}
+.ly-more>summary::-webkit-details-marker{display:none}
+.ly-more>summary::before{content:"▸";transition:transform .2s;display:inline-block}
+.ly-more[open]>summary::before{transform:rotate(90deg)}
+.ly-more .lm-c,.ly-more[open] .lm-o{display:none}.ly-more[open] .lm-c{display:inline}
+.ly-d{padding:0 14px 6px;font-size:14px;line-height:1.6}
+.ly-d h5{margin:12px 0 4px;font-size:14px;color:var(--ink,inherit)}
+.ly-d ul{margin:2px 0 6px;padding-left:20px}.ly-d li{margin:2px 0}.ly-d p{margin:4px 0}
+.rel{display:flex;flex-direction:column;gap:6px;padding:8px 12px 10px;border-top:1px dashed var(--line)}
+.rel>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rel span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-right:4px}
+.rel a{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:inherit;background:var(--bg,#f7f7f5)}
+.rel a:hover{border-color:var(--acc);color:var(--acc)}
+.rel a.b-hl{border-color:rgba(30,140,80,.45)}.rel a.b-sap{border-color:rgba(200,140,20,.5)}.rel a.b-thay{border-color:rgba(210,90,30,.5)}
+.rel a.rel-x{padding:3px 7px;margin-left:-3px}
+.card.entry.flash{animation:enFlash 1.6s ease}
+@keyframes enFlash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+/* Trợ lý AI: ma trận câu hỏi + liên kết xem thêm */
+.csug-ty{display:flex;gap:4px;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.csug-ty button{padding:3px 9px!important;font-size:11.5px!important;border-radius:8px!important;color:var(--mut)}
+.csug-ty button i{font-style:normal;opacity:.7;font-size:10.5px}
+.csug-ty button.on{background:var(--ink)!important;color:var(--surface)!important;border-color:var(--ink)!important}
+.csug .csug-q i{font-style:normal}
+.csug-tp{max-height:62px;overflow-y:auto}
+.csug-act{display:flex;gap:6px;flex-wrap:wrap}
+.csug .csug-mx{border-style:dashed!important;color:var(--acc);font-size:12px!important}
+.smx{width:100%;overflow-x:auto;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.smx table{border-collapse:collapse;width:100%;font-size:12px}
+.smx th,.smx td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.smx thead th{position:sticky;top:0;background:var(--surface,#fff);font-weight:600;font-size:13px}
+.smx thead th small{display:block;font-size:9.5px;font-weight:500;color:var(--mut)}
+.smx tbody th{text-align:left;font-weight:500;white-space:nowrap}.smx tbody th a{color:inherit;text-decoration:none}
+.smx td button{border:0!important;background:var(--acc-soft)!important;color:var(--acc)!important;border-radius:6px!important;padding:2px 8px!important;font-weight:700;min-width:30px;text-align:center!important}
+.smx td button:hover{background:var(--acc)!important;color:var(--acc-ink)!important}
+.smx td.z{color:var(--line)}
+.refs .refs-h{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);width:100%}
+.refs a.rx{font-size:11.5px;opacity:.85;border-style:dashed}
+.refs .rf,.rel .rf{display:inline-flex;gap:3px;align-items:center;max-width:100%}
+.cm .refs .rf a{white-space:normal}

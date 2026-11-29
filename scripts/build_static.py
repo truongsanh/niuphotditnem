@@ -79,6 +79,22 @@ def page(path, title, desc, body, app_link, crumbs):
 """
 
 
+def fmt_d(t):
+    """Giống fmtD() trong app.js: '## ' tiêu đề, '- ' gạch đầu dòng, **đậm**."""
+    out, in_l = [], False
+    bold = lambda x: re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", e(x))
+    for l in str(t or "").split("\n"):
+        l = l.strip()
+        if not l: continue
+        if l.startswith("- "):
+            if not in_l: out.append("<ul>"); in_l = True
+            out.append(f"<li>{bold(l[2:])}</li>"); continue
+        if in_l: out.append("</ul>"); in_l = False
+        out.append(f"<h3 style=\"font-size:15px;margin:12px 0 4px\">{bold(l[3:])}</h3>" if l.startswith("## ") else f"<p>{bold(l)}</p>")
+    if in_l: out.append("</ul>")
+    return "".join(out)
+
+
 def badge(text, cls=""):
     return f'<span class="bd {cls}">{e(text)}</span>'
 
@@ -167,7 +183,8 @@ def main():
             body += f'<div class="sec-h"><h2 style="font-size:20px">{e(kn)}</h2><span>{len(L)}</span></div>'
             for x in L:
                 tag = badge("Đã đối chiếu · " + x["rv"], "b-ok") if x.get("rv") else ""
-                body += f'<div class="card entry {e(k)}"><h3 style="font-size:17px;margin:0 0 6px">{e(x["t"])}</h3><div class="badges">{tag}</div><p>{e(x["x"])}</p><div class="src">Nguồn / đối chiếu: {e(x.get("s") or "chưa ghi")}</div></div>'
+                more = f'<details class="ly-more"><summary><span class="lm-o">Xem chi tiết nguyên lý</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">{fmt_d(x["d"])}</div></details>' if x.get("d") else ""
+                body += f'<div class="card entry {e(k)}"><h3 style="font-size:17px;margin:0 0 6px">{e(x["t"])}</h3><div class="badges">{tag}</div><p>{e(x["x"])}</p>{more}<div class="src">Nguồn / đối chiếu: {e(x.get("s") or "chưa ghi")}</div></div>'
         if regs:
             body += f'<div class="sec-h"><h2 style="font-size:20px">Văn bản, quy chuẩn áp dụng</h2><span>{len(regs)}</span></div><ul class="st-list card">' + "".join(reg_li(r) for r in regs[:60]) + "</ul>"
             if len(regs) > 60: body += f'<p class="note">… và {len(regs) - 60} văn bản khác trong cẩm nang.</p>'

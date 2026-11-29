@@ -65,14 +65,27 @@ def main():
         if e.get("k") not in KIND: err(f"{tag}: loại '{e.get('k')}' không hợp lệ")
         if e.get("rv") is not None and (not isinstance(e["rv"], str) or not e["rv"].strip()): err(f"{tag}: 'rv' (người đối chiếu) phải là chữ, ví dụ \"ThS. KTS. Nguyễn Văn A – 12/2026\"")
     reg_ids = {r["id"] for r in d["regs"]}
+    ent_ids = {e["id"] for e in d["entries"]}
+    for e in d["entries"]:
+        tag = f"mục tra cứu {e.get('id')}"
+        if e.get("d") is not None and not isinstance(e["d"], str): err(f"{tag}: 'd' (nội dung chi tiết) phải là chữ")
+        for x in e.get("rf") or []:
+            if x not in reg_ids: warn(f"{tag}: văn bản liên quan '{x}' không còn trong danh mục")
+        for x in e.get("bk") or []:
+            if x not in ent_ids: warn(f"{tag}: sách liên quan '{x}' không còn")
     for s in d["steps"]:
         for x in s.get("docs", []):
             if x not in reg_ids: warn(f"quy trình bước {s.get('n')}: văn bản '{x}' không còn trong danh mục")
     for i, a in enumerate(d["aff"]):
         if not a.get("ten"): err(f"sản phẩm #{i}: thiếu tên")
         if not str(a.get("link", "")).startswith("https://"): err(f"sản phẩm #{i} ({a.get('ten')}): link phải là https://")
+    FY = {"", "Nguyên lý", "Quy chuẩn", "Thủ tục", "Tài liệu", "Địa phương"}
+    step_ids = {"s%s" % s.get("n") for s in d["steps"]}
     for f in d["faq"]:
         if not f.get("q"): err("câu hỏi gợi ý thiếu 'q'")
+        if f.get("y", "") not in FY: warn(f"câu hỏi gợi ý '{f.get('q', '')[:40]}': dạng '{f.get('y')}' lạ")
+        for x in f.get("r") or []:
+            if x not in reg_ids and x not in ent_ids and x not in step_ids: warn(f"câu hỏi gợi ý '{f.get('q', '')[:40]}': tài liệu '{x}' không tồn tại")
     report(d)
 
 
