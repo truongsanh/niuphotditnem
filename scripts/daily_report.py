@@ -45,7 +45,10 @@ def get(url):
 
 
 CF_TOKEN = (os.environ.get("CF_ANALYTICS_TOKEN") or os.environ.get("CF_TOKEN") or "").strip()
-CF_ACC = (os.environ.get("CF_ACCOUNT") or "").strip() or "17857943c1eb6bf8a77b8e42ac9f5fea"
+import re as _re
+_acc = "".join((os.environ.get("CF_ACCOUNT") or "").split())
+# giống deploy.yml: secret Account ID từng bị dán sai -> chỉ dùng khi đúng dạng 32 ký tự hex, nếu không dùng ID của tài khoản
+CF_ACC_LIST = [a for a in dict.fromkeys([_acc if _re.fullmatch(r"[0-9a-f]{32}", _acc) else "", "17857943c1eb6bf8a77b8e42ac9f5fea"]) if a]
 HOST = "niuphotditnem.pages.dev"
 DEV = {"desktop": "máy tính", "mobile": "điện thoại", "tablet": "máy tính bảng"}
 PAGE = {"home": "Trang chủ", "group": "Nhóm công trình", "regs": "Văn bản", "steps": "Quy trình", "doan": "Đồ án",
@@ -58,6 +61,8 @@ def cf_gql(q, v):
                                  headers={"Authorization": "Bearer " + CF_TOKEN, "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
         j = json.loads(r.read().decode())
+    if j.get("errors") and "not authorized" in str(j["errors"]) and v.get("acc") != CF_ACC_LIST[-1] and len(CF_ACC_LIST) > 1:
+        return cf_gql(q, {**v, "acc": CF_ACC_LIST[-1]})          # thử ID tài khoản dự phòng
     if j.get("errors"):
         raise RuntimeError("; ".join(e.get("message", "") for e in j["errors"])[:160])
     return j["data"]["viewer"]["accounts"][0]
@@ -69,6 +74,26 @@ Q = """query($acc:String!,$f:AccountRumPageloadEventsAdaptiveGroupsFilter_InputO
  ctry:rumPageloadEventsAdaptiveGroups(limit:5,filter:$f,orderBy:[sum_visits_DESC]){count sum{visits} dimensions{countryName}}
  dev:rumPageloadEventsAdaptiveGroups(limit:4,filter:$f,orderBy:[sum_visits_DESC]){count sum{visits} dimensions{deviceType}}
  ref:rumPageloadEventsAdaptiveGroups(limit:4,filter:$f,orderBy:[sum_visits_DESC]){sum{visits} dimensions{refererHost}}}}}"""
+
+
+def cf_diag():
+    """Khóa còn hiệu lực không, có thấy tài khoản nào không – để biết lỗi do khóa hay do mã tài khoản."""
+    try:
+        req = urllib.request.Request("https://api.cloudflare.com/client/v4/user/tokens/verify", headers={"Authorization": "Bearer " + CF_TOKEN})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            st = json.loads(r.read().decode()).get("result", {}).get("status", "?")
+    except Exception as e:
+        st = f"không kiểm tra được ({getattr(e, 'code', '')})"
+    try:
+        req = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql", method="POST", headers={"Authorization": "Bearer " + CF_TOKEN, "Content-Type": "application/json"},
+                                     data=json.dumps({"query": "{viewer{accounts(filter:{accountTag:\"" + CF_ACC_LIST[-1] + "\"}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{datetime_geq:\"" + (NOW - dt.timedelta(days=1)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\"}){count}}}}"}).encode())
+        with urllib.request.urlopen(req, timeout=20) as r:
+            j = json.loads(r.read().decode())
+        acc = "đọc được tài khoản" if not j.get("errors") else "không có quyền đọc Analytics của tài khoản " + CF_ACC_LIST[-1][:6] + "…"
+    except Exception as e:
+        acc = f"lỗi {getattr(e, 'code', '')}"
+    using = "khóa riêng CLOUDFLARE_ANALYTICS_TOKEN" if os.environ.get("CF_ANALYTICS_TOKEN") else "khóa đăng web"
+    return f"dùng {using}; khóa {st}; {acc}"
 
 
 def page_name(p):
@@ -87,8 +112,8 @@ def analytics():
         f = lambda s: {"AND": [{"datetime_geq": s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
                                {"datetime_leq": NOW.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
                                {"requestHost": HOST}, {"bot": 0}]}
-        d = cf_gql(Q, {"acc": CF_ACC, "f": f(START)})
-        w = cf_gql(Q, {"acc": CF_ACC, "f": f(START - dt.timedelta(days=6))})
+        d = cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(START)})
+        w = cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(START - dt.timedelta(days=6))})
         tv = lambda a: ((a["tot"] or [{}])[0].get("count", 0), (a["tot"] or [{}])[0].get("sum", {}).get("visits", 0))
         dv, dvis = tv(d); wv, wvis = tv(w)
         out.append(f"📈 Truy cập hôm nay: {dvis} lượt truy cập (≈ số người) · {dv} lượt xem trang")
@@ -111,6 +136,7 @@ def analytics():
         low = msg.lower()
         hint = " – khóa Cloudflare cần thêm quyền Account Analytics: Read" if (getattr(e, "code", 0) in (401, 403) or "authoriz" in low or "permission" in low or "authentication" in low) else ""
         out.append(f"📈 Truy cập: không đọc được số liệu Cloudflare ({cut(msg, 120)}){hint}")
+        out.append("   Chẩn đoán: " + cf_diag())
     return out
 
 
