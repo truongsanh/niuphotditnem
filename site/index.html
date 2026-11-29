@@ -392,6 +392,19 @@ function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
  m.querySelector(".ab-tools").onclick=function(e){e.preventDefault();view="tools";toolCat=null;render();window.scrollTo(0,0);};
  Array.prototype.forEach.call(m.querySelectorAll(".ab-nav a"),function(a){a.onclick=function(e){e.preventDefault();var t=document.querySelector(a.getAttribute("href"));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-90,behavior:"smooth"});};});
  Array.prototype.forEach.call(m.querySelectorAll(".ab-cp"),function(cp){cp.onclick=function(){try{navigator.clipboard.writeText(cp.getAttribute("data-v"));cp.textContent="Đã chép ✓";}catch(e){}};});
+ var dl=m.querySelector(".ab-dl");if(dl)dl.onclick=qrSave;
+}
+/* Tải ảnh QR: trên web thường dùng link download; trong Claude dùng quyền "downloads" (link download bị chặn) */
+var dlNS;if(typeof claude!=="undefined"&&claude.use){try{claude.use("downloads").then(function(n){dlNS=n},function(){dlNS=null});}catch(e){dlNS=null;}}
+async function qrSave(e){
+ if(typeof claude==="undefined"||!claude.use)return; // web thường: để link tự tải
+ e.preventDefault();var a=e.currentTarget,old=a.textContent;
+ var ns=dlNS;if(ns===undefined){try{ns=await claude.use("downloads");}catch(x){ns=null;}}
+ if(!ns){window.open(a.href,"_blank","noopener");return;} // không có quyền tải: mở ảnh để bấm giữ / lưu ảnh
+ try{a.textContent="Đang chuẩn bị ảnh…";var b=await (await fetch(a.href)).blob();
+  await ns.save({filename:"QR-ung-ho-Niu-phot-Dit-Nem.jpg",data:b});a.textContent="Đã tải ảnh QR ✓";}
+ catch(x){var c=x&&x.code;a.textContent=c==="declined"?old:c==="host_unavailable"?"Ứng dụng này chưa lưu được tệp – hãy mở trên trình duyệt":"Chưa tải được – bấm giữ vào ảnh QR để lưu";}
+ setTimeout(function(){a.textContent=old},4000);
 }
 function steps(m){
  var byId={};D.regs.forEach(function(r){byId[r.id]=r});
