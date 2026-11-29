@@ -1,0 +1,171 @@
+# -*- coding: utf-8 -*-
+"""Robot đồng bộ "Sách & dụng cụ" từ gian hàng Shopee Affiliate (collshp.com/noron_store).
+
+- Đọc toàn bộ sản phẩm trong gian hàng (link s.shopee.vn lấy thẳng từ gian hàng = link tiếp thị của chủ gian hàng).
+- Sản phẩm MỚI (chưa có trên web) -> tự phân loại theo từ khóa, rút gọn tên, thêm vào site/data.json (mục aff).
+- KHÔNG tự xóa gì: sản phẩm đã gỡ khỏi gian hàng chỉ được báo qua Telegram để admin quyết định.
+- Muốn robot bỏ qua một sản phẩm: thêm link (hoặc mã ngắn sau s.shopee.vn/) vào scripts/shop_bo_qua.txt.
+
+Kết quả in ra: CHANGED=1/0, ALERT=1 (khi không đọc được gian hàng). Tin Telegram ghi vào shop_tg.txt.
+"""
+import json, os, re, sys, uuid, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "site", "data.json")
+IGNORE = os.path.join(ROOT, "scripts", "shop_bo_qua.txt")
+TG = os.path.join(ROOT, "shop_tg.txt")
+STORE = os.environ.get("SHOP_SUFFIX", "noron_store")
+AFF_META = {"affiliateId": "17398410260", "userId": "54839841"}
+BO = "Dụng cụ, sách & vật liệu khác"   # mục chứa hàng từ gian hàng (khác bộ CSKT 1)
+API = "https://collshp.com/api/v3/gql/graphql?q=StorefrontProductListQuery"
+QUERY = """query StorefrontProductListQuery($urlSuffix: String, $keyword: String, $sortType: SortType, $groupId: Long, $linkId: Long, $page: LinktreelandingpagePaginationInput, $listType: MyCollectionListType, $affiliateMeta: AffiliateMetaInput, $buyerId: Long, $uuId: String, $deviceId: String, $cid: String, $language: String) {
+  storefrontProductList(urlSuffix: $urlSuffix, keyword: $keyword, sortType: $sortType, groupId: $groupId, linkId: $linkId, page: $page, listType: $listType, affiliateMeta: $affiliateMeta, buyerId: $buyerId, uuId: $uuId, deviceId: $deviceId, cid: $cid, language: $language) {
+    itemList { linkId link linkName image linkType itemId }
+    pagination { offset limit hasMore totalCount }
+  }
+}"""
+
+# Thứ tự quan trọng: nhóm đứng trước được ưu tiên
+CATS = [
+    ("Luyện thi vẽ (khối V, H)", r"tượng|thạch cao|khối (?:trụ|hộp|chóp|cầu|tròn|mắt|mũi|thập)|ngũ quan|vạt mảng|phạt mảng|phát mảng|que đo|dây dọi|luyện thi"),
+    ("Túi – phụ kiện", r"\btúi\b|ống nhựa đựng|ống đựng|cặp đựng|balo|ba lô|giá đỡ|lưới.*treo|hộp đựng bút"),
+    ("Sách", r"(?:^|\W)sách\b|artbook|giáo trình|book\b|neufert"),
+    ("Mô hình kiến trúc", r"mô hình|sa bàn|fomex|formex|foam|balsa|mica|bìa kính|bột cỏ|cây xanh mini|tiểu cảnh|diorama|figure|\bkeo\b|dao (?:rọc|cắt)|lưỡi dao|que kem|que tre|tăm tre|thanh gỗ|cột nhựa"),
+    ("Bút – chì – gôm", r"bút|chì|gôm|\btẩy\b|di chì|tán chì|găng tay vẽ|than vẽ"),
+    ("Thước – bảng", r"thước|bảng vẽ|bảng t\b|bảng hắt|bảng kê|bảng led|compa|ê ke|eke|bộ hình học"),
+    ("Giấy", r"giấy|canson|sổ vẽ|sketchbook"),
+    ("Màu – cọ", r"màu|mực|\bcọ\b|cõ vẽ|palet|khay pha|bút lông"),
+]
+
+
+def get_page(offset, limit=20):
+    body = json.dumps({"operationName": "StorefrontProductListQuery", "query": QUERY, "variables": {
+        "urlSuffix": STORE, "affiliateMeta": AFF_META, "cid": "vn", "language": "vi", "uuId": str(uuid.uuid4()),
+        "deviceId": "", "page": {"offset": str(offset), "limit": str(limit)}, "sortType": "ITEM_POPULAR"}}).encode()
+    req = urllib.request.Request(API, data=body, method="POST", headers={
+        "Content-Type": "application/json;charset=utf-8", "Accept": "application/json, text/plain, */*",
+        "Origin": "https://collshp.com", "Referer": f"https://collshp.com/{STORE}?view=storefront",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    if j.get("errors"):
+        raise RuntimeError(str(j["errors"])[:200])
+    return j["data"]["storefrontProductList"]
+
+
+def fetch_all():
+    if os.environ.get("SHOP_INPUT"):          # chạy thử offline
+        return json.load(open(os.environ["SHOP_INPUT"], encoding="utf-8"))
+    items, seen, off, total = [], set(), 0, None
+    while off < 2000:                       # API phân trang 20 sp/lần (limit lớn hơn trả về sai)
+        s = get_page(off)
+        L = s.get("itemList") or []
+        pg = s.get("pagination") or {}
+        if total is None:
+            try: total = int(pg.get("totalCount") or 0)
+            except ValueError: total = 0
+        new = [i for i in L if i.get("link") not in seen]
+        for i in new: seen.add(i.get("link"))
+        items += new
+        off += 20
+        if not L or not new or (total and off >= total):
+            break
+    return items
+
+
+def code(link):
+    return (link or "").rstrip("/").split("/")[-1]
+
+
+def short_name(n):
+    n = re.sub(r"\[[^\]]*\]|\{[^}]*\}|\([^)]*(?:mua|tặng|giao|combo)[^)]*\)", " ", n, flags=re.I)
+    n = re.sub(r"^[\s:;\-–|]+", "", n)
+    n = re.sub(r"\s+-\s+(?:Họa ?cụ|Hoạ ?cụ|Shop|Store|BAOBIONLINE|BEYOU|Rafaleen)[^-]*$", "", n, flags=re.I)
+    n = re.sub(r"\s+", " ", n).strip(" -–|,.")
+    if len(n) > 72:
+        cut = n[:72]
+        for sep in [" – ", " - ", ", ", " | "]:
+            if sep in cut[25:]:
+                cut = cut[:cut.rindex(sep)]
+                break
+        else:
+            cut = cut[:cut.rindex(" ")]
+        n = cut.strip(" -–|,.")
+    return n[:1].upper() + n[1:]
+
+
+def classify(name):
+    for cat, pat in CATS:
+        if re.search(pat, name, re.I):
+            return cat
+    return "Khác"
+
+
+def main():
+    d = json.load(open(DATA, encoding="utf-8"))
+    aff = d.setdefault("aff", [])
+    ignore = set()
+    if os.path.exists(IGNORE):
+        ignore = {code(l.strip()) for l in open(IGNORE, encoding="utf-8") if l.strip() and not l.startswith("#")}
+    try:
+        items = fetch_all()
+    except Exception as e:
+        open(TG, "w", encoding="utf-8").write(f"⚠️ Robot Sách & dụng cụ: không đọc được gian hàng {STORE} ({e}).")
+        print("ALERT=1"); print("CHANGED=0"); return
+    print(f"SHOP_ITEMS={len(items)}")
+    by_code = {code(a.get("link")): a for a in aff}
+    changed = False
+    # 1) ghi itemId cho sản phẩm đã có (để nhận ra link trùng của cùng 1 sản phẩm)
+    for it in items:
+        a = by_code.get(code(it.get("link")))
+        if a is not None and it.get("itemId") and a.get("sid") != str(it["itemId"]):
+            a["sid"] = str(it["itemId"]); changed = True
+    known_sid = {a.get("sid") for a in aff if a.get("sid")}
+    added = []
+    for it in items:
+        c, sid = code(it.get("link")), str(it.get("itemId") or "")
+        if not c or not str(it.get("link", "")).startswith("https://") or c in by_code or c in ignore or (sid and sid in known_sid):
+            continue
+        name = short_name(it.get("linkName") or "")
+        if not name:
+            continue
+        a = {"nhom": "chung", "bo": BO, "loai": classify(it.get("linkName") or name), "ten": name, "mota": "",
+             "link": it["link"], "sid": sid, "auto": 1}
+        aff.append(a); added.append(a); by_code[c] = a
+        if sid: known_sid.add(sid)
+    live = {code(i.get("link")) for i in items} | {str(i.get("itemId")) for i in items}
+    gone = []
+    mine = [a for a in aff if a.get("bo") == BO]
+    if mine and len(items) < 0.5 * len(mine):              # gian hàng trả về thiếu bất thường -> không kết luận "đã gỡ"
+        print("WARN: gian hàng trả về ít bất thường, bỏ qua kiểm tra sản phẩm đã gỡ")
+        aff_check = []
+    else:
+        aff_check = aff
+    for a in aff_check:
+        if a.get("bo") != BO: continue
+        missing = code(a.get("link")) not in live and (a.get("sid") or "") not in live
+        if missing and not a.get("vang"):
+            a["vang"] = 1; gone.append(a); changed = True        # chỉ đánh dấu + báo 1 lần, KHÔNG xóa
+        elif not missing and a.get("vang"):
+            a.pop("vang"); changed = True
+    if added or changed:
+        json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    msg = []
+    if added:
+        msg.append(f"🛍 Sách & dụng cụ: đã tự thêm {len(added)} sản phẩm mới từ gian hàng lên web")
+        msg += [f"• [{a['loai']}] {a['ten']}\n  {a['link']}" for a in added[:20]]
+        if len(added) > 20: msg.append(f"… và {len(added) - 20} sản phẩm khác")
+    if gone:
+        msg.append(("\n" if msg else "") + f"ℹ️ {len(gone)} sản phẩm trên web không còn trong gian hàng (robot KHÔNG tự xóa, nhắn Claude nếu muốn gỡ):")
+        msg += [f"• {a['ten']}" for a in gone[:10]]
+    if added and not gone:
+        msg.append("\nTên được rút gọn và phân loại tự động; muốn sửa thì nhắn Claude.")
+    if msg:
+        open(TG, "w", encoding="utf-8").write("\n".join(msg)[:3900])
+    print(f"ADDED={len(added)} GONE={len(gone)}")
+    print("CHANGED=1" if (added or changed) else "CHANGED=0")
+    print("NOTIFY=1" if msg else "NOTIFY=0")
+
+
+if __name__ == "__main__":
+    main()
