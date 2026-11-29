@@ -30,7 +30,8 @@ async function overLimit(request) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   const cache = caches.default, now = Math.floor(Date.now() / 1000);
   for (const L of LIMITS) {
-    const slot = Math.floor(now / L.win), key = new Request(`https://rl.local/${L.win}/${slot}/${encodeURIComponent(ip)}`);
+    // khóa phải nằm trên chính tên miền của web thì bộ nhớ đệm Cloudflare mới lưu
+    const slot = Math.floor(now / L.win), key = new Request(new URL(`/__rl/${L.win}/${slot}/${encodeURIComponent(ip)}`, request.url).toString());
     const hit = await cache.match(key); const n = hit ? parseInt(await hit.text(), 10) || 0 : 0;
     if (n >= L.max) return { msg: L.msg, retry: (slot + 1) * L.win - now };
     await cache.put(key, new Response(String(n + 1), { headers: { "cache-control": `max-age=${L.win}` } }));
