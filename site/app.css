@@ -354,3 +354,9 @@ body.chat-open .tabs{display:none}
 .csug-f>summary::after{content:" ▾"}.csug-f[open]>summary::after{content:" ▴"}
 .csug-f .csug-tp,.csug-f .csug-ty{margin-top:5px}
 .csug-tp button,.csug-ty button{font-size:10.5px!important;padding:2px 8px!important}
+/* Nút mở bộ lọc gợi ý: nổi bật để người dùng biết bấm */
+.csug-f>summary{display:inline-flex;align-items:center;gap:4px;font-size:12px!important;font-weight:600;color:var(--acc)!important;background:var(--acc-soft);border:1px solid var(--acc);border-radius:999px;padding:4px 12px;margin:2px 0}
+.csug-f>summary:hover{background:var(--acc);color:var(--acc-ink)!important}
+.csug-f:not([open])>summary{animation:fltPulse 2.4s ease-in-out 3}
+@keyframes fltPulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px var(--acc-soft)}}
+@media (prefers-reduced-motion:reduce){.csug-f>summary{animation:none!important}}
