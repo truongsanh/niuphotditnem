@@ -177,6 +177,15 @@ def parse_date(s):
     try: return datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
     except ValueError: return None
 
+def spec_link(link, base):
+    """Chỉ giữ link trỏ tới chính văn bản; bỏ link trang danh mục nguồn (bấm vào chỉ thấy danh sách chung)."""
+    if not link or not link.startswith("https://"): return ""
+    norm_u = lambda u: u.split("#")[0].rstrip("/")
+    if norm_u(link) == norm_u(base) or any(norm_u(link) == norm_u(s[1]) for s in SOURCES): return ""
+    if re.search(r"vanban\.chinhphu\.vn/he-thong-van-ban/?(\?.*)?$", link): return ""
+    return link
+
+
 def classify(text):
     cd = next((v for k, v in CD if re.search(k, text, re.I)), "xay-dung")
     g = []
@@ -235,7 +244,7 @@ def main():
             cq = "Bộ Xây dựng" if "BXD" in code else "Chính phủ" if "NĐ-CP" in code or "NQ-CP" in code else "Quốc hội" if m.group(1) == "Luật" else "Bộ KH&CN công bố" if m.group(1) == "TCVN" else ""
             r = {"id": "r-auto-" + k[:40], "c": code, "n": n, "g": g, "st": st, "ef": ef,
                  "note": f"[Robot phát hiện {TODAY:%d/%m/%Y}, admin đã duyệt] Phân loại tự động theo từ khóa." + (f" Ban hành {d:%d/%m/%Y}." if d else ""),
-                 "loai": LOAI.get(m.group(1), "tt"), "cd": cd, "url": link, "cq": cq, "auto": f"{TODAY:%d/%m/%Y}"}
+                 "loai": LOAI.get(m.group(1), "tt"), "cd": cd, "url": spec_link(link, base), "cq": cq, "auto": f"{TODAY:%d/%m/%Y}"}
             if y: r["y"] = y
             added.append(r)
     print(f"SOURCES_OK={ok}/{len(SOURCES) if not os.environ.get('SCAN_INPUT') else ok}")

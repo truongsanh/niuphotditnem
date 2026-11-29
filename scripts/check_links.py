@@ -4,7 +4,7 @@
 Đọc link từ site/data.json (văn bản, mục tra cứu, sản phẩm), các link cố định trong site/app.js,
 link tra cứu Thư viện Pháp luật (thử vài số hiệu) và các trang tĩnh trong sitemap.
 In báo cáo; ghi links_tg.txt (tin Telegram) khi có link hỏng; ghi links_report.json để sửa dữ liệu.
-Chạy: python3 scripts/check_links.py"""
+Chạy: python3 scripts/check_links.py  (hoặc CHI_KIEM="link1 link2" để chỉ thử vài link)"""
 import concurrent.futures as cf, json, os, re, ssl, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +44,12 @@ def fetch(url):
 
 
 def main():
+    only = [u for u in (os.environ.get("CHI_KIEM", "") or "").split() if u.startswith("http")]
+    if only:                                                    # chỉ thử các địa chỉ được nhập (dò link thay thế)
+        with cf.ThreadPoolExecutor(8) as ex:
+            for u, (st, code, final, note) in zip(only, ex.map(fetch, only)):
+                print(f"[{st.upper()}] {u}\n  mã {code} · cuối: {final}" + (f" · {note}" if note else ""))
+        return
     d = json.load(open(os.path.join(ROOT, "site", "data.json"), encoding="utf-8"))
     js = open(os.path.join(ROOT, "site", "app.js"), encoding="utf-8").read()
     items = []                                                  # (link, nơi dùng)

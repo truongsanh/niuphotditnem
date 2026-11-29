@@ -2,7 +2,12 @@ name: Kiểm tra link hỏng
 # Mở thử mọi link ra ngoài của web (văn bản, tài liệu PDF, sản phẩm Shopee, trang tĩnh) và in báo cáo.
 # Chạy tay: tab Actions -> "Kiểm tra link hỏng" -> Run workflow.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      chi_kiem:
+        description: "Chỉ thử các link này (cách nhau bằng dấu cách). Để trống = kiểm tra toàn bộ web."
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -11,4 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Kiểm tra link
+        env:
+          CHI_KIEM: ${{ inputs.chi_kiem }}
         run: python3 scripts/check_links.py
