@@ -189,6 +189,14 @@ body.chat-open .afx{display:none}
 .tl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tl-tx span{color:var(--mut);font-size:12.5px}
 .tl-row .tl-go{flex:none;padding:6px 10px;font-size:12px}.tl-note{font-size:12px;margin-top:10px}
 @media(max-width:600px){.tl-row{align-items:flex-start}.tl-row .tl-go{margin-top:2px}}
+#foot{cursor:pointer;transition:background .15s}#foot:hover{background:rgba(255,255,255,.025)}.foot-more{margin-top:8px;color:var(--acc);font-weight:600}
+.ab-nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:6px 0 4px;background:var(--bg,#121313)}.ab-nav a{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;font-size:13px}.ab-nav a.hot{border-color:#3fbf8a;color:#3fbf8a}
+.ab-sec{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0;background:var(--card,rgba(255,255,255,.02))}.ab-sec h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:18px}.ab-sec h3 span{font-size:20px}.ab-sec p{margin:0;line-height:1.6}
+.ab-ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
+.ab-person{display:flex;gap:14px;align-items:flex-start}.ab-av{width:56px;height:56px;flex:none;border-radius:50%;background:var(--acc);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ab-team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.ab-tm{display:flex;flex-direction:column;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.ab-orgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.ab-org{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px}.ab-org .lg{display:inline-flex;align-self:flex-start;background:#fff;border-radius:8px;padding:6px 8px;margin-bottom:6px}.ab-org .lg img{height:40px;width:auto;display:block}.ab-org a{color:var(--acc);font-size:13px;text-decoration:none}.ab-org .mut{font-size:12.5px}
+.ab-dn{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:14px;border-radius:12px;background:rgba(63,191,138,.08);border:1px solid rgba(63,191,138,.3)}.ab-qr{width:150px;height:150px;border-radius:10px;background:#fff;padding:6px;object-fit:contain}.ab-bank{display:flex;flex-direction:column;gap:8px}.ab-bank div{display:flex;flex-direction:column}.ab-bank .mut{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}.ab-cp{margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;font-size:11px;cursor:pointer;align-self:flex-start}
 </style>
 </head>
 <body>
@@ -197,7 +205,7 @@ body.chat-open .afx{display:none}
  <div class="tabs" id="nav"></div>
 </div></div>
 <div class="wrap" id="main"></div>
-<footer class="foot"><div class="org"><div class="logos"><span class="lg"><img src="img/dtu.png" alt="Đại học Duy Tân" style="height:34px"></span><span class="lg"><img src="img/khoa-kien-truc.png" alt="Khoa Kiến trúc" style="height:34px"></span></div><div><b>Đại học Duy Tân</b></div><div>Trường Công nghệ &amp; Kỹ thuật · Khoa Kiến trúc</div><div class="tag">Đề tài NCKH · Lưu hành nội bộ</div></div><div class="spon"><div class="tag" style="margin:0 0 6px">Đơn vị tài trợ</div><span class="lg"><img src="img/noron-group.png" alt="Công ty Noron Group" style="height:52px"></span><div><b>Công ty Noron Group</b></div></div><div class="who"><div>Chủ nhiệm đề tài: <b>KTS. Ngô Thế Trường Sanh</b></div><div>Nhóm thành viên hỗ trợ: <b>…</b></div></div></footer>
+<footer class="foot" id="foot" role="link" tabindex="0" title="Giới thiệu dự án & ủng hộ"><div class="org"><div class="logos"><span class="lg"><img src="img/dtu.png" alt="Đại học Duy Tân" style="height:34px"></span><span class="lg"><img src="img/khoa-kien-truc.png" alt="Khoa Kiến trúc" style="height:34px"></span></div><div><b>Đại học Duy Tân</b></div><div>Trường Công nghệ &amp; Kỹ thuật · Khoa Kiến trúc</div><div class="tag">Đề tài NCKH · Lưu hành nội bộ</div></div><div class="spon"><div class="tag" style="margin:0 0 6px">Đơn vị tài trợ</div><span class="lg"><img src="img/noron-group.png" alt="Công ty Noron Group" style="height:52px"></span><div><b>Công ty Noron Group</b></div></div><div class="who"><div>Chủ nhiệm đề tài: <b>KTS. Ngô Thế Trường Sanh</b></div><div>Nhóm thành viên hỗ trợ: <b>…</b></div><div class="foot-more">Giới thiệu & ủng hộ →</div></div></footer>
 <script>
 (function(){
 "use strict";
@@ -270,7 +278,7 @@ function nav(){
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
 function render(){nav();setTimeout(function(){try{affShow()}catch(e){}},0);var m=$("main");
- if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs")return regs(m);if(view==="steps")return steps(m);if(view==="tools")return tools(m);
+ if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs")return regs(m);if(view==="steps")return steps(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
 function searchBox(val,ph){return '<div class="search"><input id="q" value="'+esc(val||"")+'" placeholder="'+esc(ph)+'"><button class="btn p" id="go">Tìm kiếm</button></div>';}
@@ -322,6 +330,22 @@ function tools(m){
  if(tools_.length)h+='<div class="tl-sec">Dụng cụ</div><div class="tl-cards">'+tools_.map(card).join("")+'</div>';
  m.innerHTML=h;
  Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){toolCat=b.getAttribute("data-k");render();window.scrollTo(0,0);};});
+}
+function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
+ var sec=function(ic,t,body){return '<section class="ab-sec"><h3><span>'+ic+'</span>'+t+'</h3>'+body+'</section>'};
+ var h='<div class="tl-bc"><a href="#" class="ab-back">← Trang chủ</a></div><div class="hero2"><h2>Giới thiệu dự án</h2><p class="mut" style="margin:6px 0 4px">Niu phớt Dịt Nem – Cẩm nang tra cứu dữ liệu Kiến trúc online, sản phẩm của đề tài nghiên cứu khoa học sinh viên, Khoa Kiến trúc – Đại học Duy Tân.</p></div>';
+ h+='<div class="ab-nav"><a href="#ab-da">Dự án</a><a href="#ab-me">Chủ nhiệm</a><a href="#ab-team">Nhóm hỗ trợ</a><a href="#ab-dv">Đơn vị</a><a href="#ab-dn" class="hot">Ủng hộ</a></div>';
+ h+='<div id="ab-da">'+sec("🧭","Về dự án",'<p>Web giúp sinh viên và kiến trúc sư tra cứu nhanh nguyên lý thiết kế, quy chuẩn – tiêu chuẩn, văn bản pháp luật và quy trình thủ tục xây dựng tại một nơi.</p><ul class="ab-ul"><li><b>'+D.regs.length+'</b> văn bản, quy chuẩn có ghi nguồn và trạng thái hiệu lực</li><li>Robot tự tìm văn bản mới mỗi ngày từ các trang chính thống, admin duyệt trước khi đăng</li><li>Trợ lý AI trả lời theo dữ liệu của cẩm nang</li><li>Quy trình từ quy hoạch, xin phép đến hoàn công</li></ul>')+'</div>';
+ h+='<div id="ab-me">'+sec("👤","Chủ nhiệm đề tài",'<div class="ab-person"><div class="ab-av">'+esc((me.ten||"KTS").replace(/^KTS\.\s*/,"").split(" ").slice(-1)[0].charAt(0))+'</div><div><b>'+esc(me.ten||"")+'</b><div class="mut">'+esc(me.vai||"")+'</div>'+(me.gt?'<p style="margin:8px 0 0">'+esc(me.gt)+'</p>':'')+(me.lienhe?'<p class="mut" style="margin:6px 0 0">Liên hệ: '+esc(me.lienhe)+'</p>':'')+'</div></div>')+'</div>';
+ h+='<div id="ab-team">'+sec("👥","Nhóm thành viên hỗ trợ",T.length?'<div class="ab-team">'+T.map(function(t){return '<div class="ab-tm"><b>'+esc(t.ten||"")+'</b><span class="mut">'+esc(t.vai||"")+'</span></div>'}).join("")+'</div>':'<p class="mut">Danh sách thành viên đang được cập nhật.</p>')+'</div>';
+ h+='<div id="ab-dv">'+sec("🏛️","Đơn vị thực hiện & tài trợ",'<div class="ab-orgs"><div class="ab-org"><span class="lg"><img src="img/dtu.png" alt="Đại học Duy Tân"></span><b>Đại học Duy Tân</b><span class="mut">Trường Công nghệ & Kỹ thuật – đơn vị chủ quản đề tài</span></div><div class="ab-org"><span class="lg"><img src="img/khoa-kien-truc.png" alt="Khoa Kiến trúc"></span><b>Khoa Kiến trúc</b><span class="mut">Nơi thực hiện đề tài nghiên cứu khoa học sinh viên</span></div><div class="ab-org"><span class="lg"><img src="img/noron-group.png" alt="Noron Group"></span><b>Công ty Noron Group</b><span class="mut">Đơn vị tài trợ · Academy | Architecture | Store</span><a href="https://www.norongroup.com" target="_blank" rel="noopener">norongroup.com ↗</a></div></div>')+'</div>';
+ var hasBank=dn.stk&&dn.nh,qr=/^https?:|^img\//.test(dn.qr||"")?dn.qr:"";
+ h+='<div id="ab-dn">'+sec("💚","Ủng hộ vận hành",'<p>Web miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể ủng hộ một ly cà phê để nhóm duy trì và phát triển. '+esc(dn.ghichu||"")+'</p>'+((hasBank||qr||dn.momo)?'<div class="ab-dn">'+(qr?'<img class="ab-qr" src="'+esc(qr)+'" alt="Mã QR ủng hộ">':'')+'<div class="ab-bank">'+(hasBank?'<div><span class="mut">Ngân hàng</span><b>'+esc(dn.nh)+'</b></div><div><span class="mut">Số tài khoản</span><b class="ab-stk">'+esc(dn.stk)+'</b> <button class="ab-cp" data-v="'+esc(dn.stk)+'">Sao chép</button></div>'+(dn.chu?'<div><span class="mut">Chủ tài khoản</span><b>'+esc(dn.chu)+'</b></div>':''):'')+(dn.momo?'<div><span class="mut">MoMo</span><b>'+esc(dn.momo)+'</b></div>':'')+'<div><span class="mut">Nội dung chuyển khoản</span><b>Ung ho Niu phot Dit Nem</b></div></div></div>':'<p class="mut">Thông tin ủng hộ đang được cập nhật.</p>')+'<p class="mut" style="font-size:12.5px;margin-top:10px">Bạn cũng có thể ủng hộ bằng cách mua dụng cụ qua mục <a href="#" class="ab-tools">Sách & dụng cụ tham khảo</a>.</p>')+'</div>';
+ m.innerHTML=h;
+ m.querySelector(".ab-back").onclick=function(e){e.preventDefault();view="home";render();window.scrollTo(0,0);};
+ m.querySelector(".ab-tools").onclick=function(e){e.preventDefault();view="tools";toolCat=null;render();window.scrollTo(0,0);};
+ Array.prototype.forEach.call(m.querySelectorAll(".ab-nav a"),function(a){a.onclick=function(e){e.preventDefault();var t=document.querySelector(a.getAttribute("href"));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-90,behavior:"smooth"});};});
+ var cp=m.querySelector(".ab-cp");if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(cp.getAttribute("data-v"));cp.textContent="Đã chép";}catch(e){}};
 }
 function steps(m){
  var byId={};D.regs.forEach(function(r){byId[r.id]=r});
@@ -555,6 +579,7 @@ async function initDb(){
 }
 
 
+var ft=document.getElementById("foot");if(ft){var goAb=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("a"))return;view="about";render();window.scrollTo(0,0);};ft.onclick=goAb;ft.onkeydown=function(e){if(e.key==="Enter")goAb(e);};}
 var hl=document.getElementById("home-link");if(hl){var goHome=function(){view="home";curG=null;var q=document.getElementById("q");if(q)q.value="";render();window.scrollTo(0,0);};hl.onclick=goHome;hl.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome();}};}
 var affI=0,affOff=false;
 
