@@ -2,7 +2,12 @@ name: Đồng bộ Sách & dụng cụ từ gian hàng Shopee
 on:
   schedule:
     - cron: "7,37 * * * *"   # mỗi 30 phút
-  workflow_dispatch: {}      # bấm chạy tay trong tab Actions
+  workflow_dispatch:         # bấm chạy tay trong tab Actions
+    inputs:
+      thu_telegram:
+        description: "Gửi tin thử qua Telegram dù không có sản phẩm mới"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: site-data
@@ -16,6 +21,8 @@ jobs:
           python-version: "3.12"
       - name: Đọc gian hàng và thêm sản phẩm mới
         id: s
+        env:
+          THU_TELEGRAM: ${{ inputs.thu_telegram && '1' || '0' }}
         run: |
           out=$(python scripts/shop_sync.py)
           echo "$out"

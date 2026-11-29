@@ -175,6 +175,12 @@ def main():
         msg += [f"• {a['ten']}" for a in gone[:10]]
     if added and not gone:
         msg.append("\nTên được rút gọn và phân loại tự động; muốn sửa thì nhắn Claude.")
+    if not msg and os.environ.get("THU_TELEGRAM") == "1":    # chạy tay với "Gửi tin thử": xem mẫu tin dù không có gì mới
+        last = [a for a in aff if a.get("bo") == BO][-3:]
+        msg.append(f"🧪 TIN THỬ – Robot Sách & dụng cụ đang hoạt động: gian hàng có {len(items)} sản phẩm, web đã có đủ, không có sản phẩm mới.")
+        msg.append("Khi có sản phẩm mới, tin sẽ trông như sau:\n")
+        msg.append(f"🛍 Sách & dụng cụ: đã tự thêm {len(last)} sản phẩm mới từ gian hàng lên web")
+        msg += [f"• [{a['loai']}] {a['ten']}\n  {a['link']}" for a in last]
     if msg:
         open(TG, "w", encoding="utf-8").write("\n".join(msg)[:3900])
     print(f"ADDED={len(added)} GONE={len(gone)}")
