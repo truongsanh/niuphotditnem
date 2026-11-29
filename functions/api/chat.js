@@ -93,7 +93,7 @@ export async function onRequestPost({ request, env }) {
                   if (!p || p === "[DONE]") continue;
                   let t = "";
                   try { const o = JSON.parse(p); t = o.response ?? o.choices?.[0]?.delta?.content ?? ""; } catch { }
-                  if (t) { any = true; ctrl.enqueue(enc.encode("data: " + JSON.stringify(t) + "\n\n")); }
+                  if (t !== "" && t != null) { any = true; ctrl.enqueue(enc.encode("data: " + JSON.stringify(String(t)) + "\n\n")); }
                 }
               }
             } catch (e) { }

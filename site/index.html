@@ -675,7 +675,7 @@ async function askApiStream(q,ctx,onText){
    while((i=buf.indexOf("\n"))>=0){var line=buf.slice(0,i).replace(/\r$/,"");buf=buf.slice(i+1);
     if(line.indexOf("event:")===0){ev=line.slice(6).trim();continue;}
     if(line.indexOf("data:")===0){var d;try{d=JSON.parse(line.slice(5).trim())}catch(e){d=""}
-     if(ev==="model")model=d;else if(!ev&&d){txt+=d;onText(txt);}}
+     if(ev==="model")model=d;else if(!ev&&d!==""&&d!=null){txt+=String(d);onText(txt);}}
     if(line==="")ev="";}}
   clearTimeout(tm);return txt.trim()?{text:txt.trim(),model:model}:null;}catch(e){clearTimeout(tm);return null;}
 }
