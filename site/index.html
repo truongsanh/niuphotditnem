@@ -135,7 +135,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 @media(max-width:340px){.tabs button{font-size:11.5px;padding:6px 2px}}
 @media(hover:none){.tabs button,.btn,.secnav a{min-height:40px}}
 .aff{position:fixed;right:16px;bottom:16px;width:260px;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:12px 14px;z-index:50;font-size:13px}.aff .lb{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.aff .x{border:0;background:none;cursor:pointer;color:var(--mut);font-size:16px;line-height:1}.aff img{width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px}.aff .t{font-weight:600;color:var(--ink2,#222)}.aff .d{color:var(--mut);margin:3px 0 8px}.aff .p{font-weight:600;margin-right:8px}.aff a.go{display:inline-block;padding:5px 10px;border-radius:8px;background:var(--acc,#b4532a);color:#fff;text-decoration:none;font-size:12px}.aff .nx{margin-left:8px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:12px;text-decoration:underline}@media(max-width:700px){.aff{left:12px;right:12px;width:auto;bottom:10px}.aff img{display:none}}
-.foot{max-width:1080px;margin:0 auto;padding:22px 20px 40px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}.foot .who{text-align:right}@media(max-width:600px){.foot .who{text-align:left}}.foot .tag{margin-top:6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.foot b{color:var(--ink2);font-weight:600}
+.foot{max-width:1080px;margin:0 auto;padding:22px 20px 40px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}.foot .who{text-align:right}@media(max-width:600px){.foot .who{text-align:left}}.foot .logos{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.foot .lg{display:inline-flex;background:#fff;border-radius:8px;padding:5px 7px}.foot .lg img{display:block;width:auto}.foot .spon{text-align:center}@media(max-width:600px){.foot{flex-direction:column}.foot .spon{text-align:left}}.foot .tag{margin-top:6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.foot b{color:var(--ink2);font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--ink2)}
 .chk input{accent-color:var(--acc)}
 
@@ -161,11 +161,11 @@ body.chat-open .aff{display:none}
 </head>
 <body>
 <div class="top"><div class="top-in">
- <div class="brand" id="home-link" role="link" tabindex="0" title="Về trang chủ" aria-label="Về trang chủ"><div class="logo">N</div><div><b>Niu phớt Dịt Nem</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc sư online</small></div></div>
+ <div class="brand" id="home-link" role="link" tabindex="0" title="Về trang chủ" aria-label="Về trang chủ"><div class="logo">N</div><div><b>Niu phớt Dịt Nem</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc online</small></div></div>
  <div class="tabs" id="nav"></div>
 </div></div>
 <div class="wrap" id="main"></div>
-<footer class="foot"><div class="org"><div><b>Đại học Duy Tân</b></div><div>Trường Công nghệ &amp; Kỹ thuật</div><div>Khoa Kiến trúc</div><div class="tag">Đề tài NCKH · Lưu hành nội bộ</div></div><div class="who"><div>Chủ nhiệm đề tài: <b>KTS. Ngô Thế Trường Sanh</b></div><div>Sinh viên thực hiện: <b>…</b></div></div></footer>
+<footer class="foot"><div class="org"><div class="logos"><span class="lg"><img src="img/dtu.png" alt="Đại học Duy Tân" style="height:34px"></span><span class="lg"><img src="img/khoa-kien-truc.png" alt="Khoa Kiến trúc" style="height:34px"></span></div><div><b>Đại học Duy Tân</b></div><div>Trường Công nghệ &amp; Kỹ thuật · Khoa Kiến trúc</div><div class="tag">Đề tài NCKH · Lưu hành nội bộ</div></div><div class="spon"><div class="tag" style="margin:0 0 6px">Đơn vị tài trợ</div><span class="lg"><img src="img/noron-group.png" alt="Công ty Noron Group" style="height:52px"></span><div><b>Công ty Noron Group</b></div></div><div class="who"><div>Chủ nhiệm đề tài: <b>KTS. Ngô Thế Trường Sanh</b></div><div>Nhóm thành viên hỗ trợ: <b>…</b></div></div></footer>
 <script>
 (function(){
 "use strict";
@@ -246,7 +246,7 @@ function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
  var h='<div class="hero"><h1>Tra cứu nguyên lý, quy chuẩn và quy tắc thiết kế cho mọi loại công trình</h1><p>Từ nhà ở đến công trình công cộng. Mỗi mục đều ghi nguồn và trạng thái thẩm định, để bạn biết nên tin đến đâu.</p>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'</div>';
- h+='<div class="notice"><i>!</i><div>Tôi là công cụ AI (agent) do người phát hành web tạo nên. Các mục mặc định là tóm tắt do tôi tìm kiếm tự động từ những trang thông tin uy tín của các tổ chức và cơ quan nhà nước và không thay thế văn bản gốc. Bạn cần kiểm tra lại qua đường link liên kết. Quy chuẩn đang thay đổi nhiều trong 2026–2027, hãy luôn đối chiếu bản có hiệu lực tại thời điểm thiết kế.</div></div>';
+ h+='<div class="notice"><i>!</i><div>Nội dung do trợ lý AI của web tự tìm từ các trang uy tín của tổ chức, cơ quan nhà nước, không thay thế văn bản gốc. Hãy kiểm tra qua link liên kết và đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>';
  h+='<div class="sec-h"><h3>Nhóm công trình</h3><span>'+D.groups.length+' nhóm</span></div><div class="grid">';
  D.groups.forEach(function(g){var n=E.filter(function(e){return e.g===g.id}).length,r=D.regs.filter(function(x){return x.g.indexOf(g.id)>=0}).length;
   h+='<button class="gc" data-g="'+esc(g.id)+'"><span class="mono">'+esc(g.icon)+'</span><b>'+esc(g.name)+'</b><small>'+n+' mục · '+r+' quy chuẩn</small><span class="meter"><i style="width:'+Math.round(n/mx*100)+'%"></i></span></button>';});
