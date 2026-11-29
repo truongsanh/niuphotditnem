@@ -50,6 +50,7 @@ _acc = "".join((os.environ.get("CF_ACCOUNT") or "").split())
 # giống deploy.yml: secret Account ID từng bị dán sai -> chỉ dùng khi đúng dạng 32 ký tự hex, nếu không dùng ID của tài khoản
 CF_ACC_LIST = [a for a in dict.fromkeys([_acc if _re.fullmatch(r"[0-9a-f]{32}", _acc) else "", "17857943c1eb6bf8a77b8e42ac9f5fea"]) if a]
 HOST = "niuphotditnem.pages.dev"
+CTRY = {"VN": "Việt Nam", "US": "Mỹ", "SG": "Singapore", "JP": "Nhật", "KR": "Hàn Quốc", "CN": "Trung Quốc", "TW": "Đài Loan", "TH": "Thái Lan", "AU": "Úc", "DE": "Đức", "FR": "Pháp", "GB": "Anh", "CA": "Canada", "IN": "Ấn Độ", "HK": "Hồng Kông", "MY": "Malaysia", "ID": "Indonesia", "LA": "Lào", "KH": "Campuchia", "RU": "Nga", "NL": "Hà Lan"}
 DEV = {"desktop": "máy tính", "mobile": "điện thoại", "tablet": "máy tính bảng"}
 PAGE = {"home": "Trang chủ", "group": "Nhóm công trình", "regs": "Văn bản", "steps": "Quy trình", "doan": "Đồ án",
         "tools": "Sách & dụng cụ", "mine": "Tài liệu của tôi", "contrib": "Đóng góp", "about": "Giới thiệu & ủng hộ", "search": "Tìm kiếm"}
@@ -123,7 +124,7 @@ def analytics():
         if src["pages"]:
             out.append("   Trang xem nhiều" + lab + ": " + " · ".join(f"{page_name(x['dimensions']['requestPath'])} {x['count']}" for x in src["pages"][:5]))
         if src["ctry"]:
-            out.append("   Quốc gia" + lab + ": " + " · ".join(f"{x['dimensions']['countryName'] or '?'} {x['sum']['visits']}" for x in src["ctry"]))
+            out.append("   Quốc gia" + lab + ": " + " · ".join(f"{CTRY.get(x['dimensions']['countryName'], x['dimensions']['countryName'] or '?')} {x['sum']['visits']}" for x in src["ctry"]))
         if src["dev"]:
             out.append("   Thiết bị" + lab + ": " + " · ".join(f"{DEV.get(x['dimensions']['deviceType'], x['dimensions']['deviceType'] or '?')} {x['sum']['visits']}" for x in src["dev"]))
         refs = [x for x in src["ref"] if x["dimensions"]["refererHost"] and x["dimensions"]["refererHost"] != HOST]
