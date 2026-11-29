@@ -187,7 +187,8 @@ def spec_link(link, base):
 
 
 def classify(text):
-    cd = next((v for k, v in CD if re.search(k, text, re.I)), "xay-dung")
+    cd = next((v for k, v in CD if re.search(k, text, re.I)), "phap-ly")
+    cd = {"nha-o": "phap-ly", "dat-dai": "phap-ly", "xay-dung": "phap-ly", "tieu-chuan": "phap-ly"}.get(cd, cd)   # lĩnh vực theo bộ lọc mới (site/app.js var CD)
     g = []
     for k, v in GK:
         if re.search(k, text, re.I) and v not in g: g.append(v)

@@ -6,7 +6,7 @@ var ROLES={khach:["Khách","Chỉ đọc"],thanhvien:["Thành viên","Đọc và
 var KIND={ly:"Nguyên lý",qt:"Quy tắc / quy chuẩn",sl:"Số liệu kích thước",gt:"Giáo trình",da:"Đồ án tham khảo"};
 var ST={hl:["Đang hiệu lực","b-hl"],sap:["Sắp có hiệu lực","b-sap"],thay:["Sắp bị thay thế","b-thay"],kt:["Cần kiểm tra hiệu lực","b-kt"],hh:["Hết hiệu lực","b-hh"],dt:["Dự thảo / chưa ban hành","b-sap"]};
 var LOAI={tcn:"Tiêu chuẩn ngành / quy phạm cũ",luat:"Luật",nq:"Nghị quyết",cv:"Công văn hướng dẫn",nd:"Nghị định",tt:"Thông tư",qd:"Quyết định",qcvn:"QCVN",tcvn:"TCVN"};
-var CD={"xay-dung":"Xây dựng","kien-truc":"Kiến trúc","quy-hoach":"Quy hoạch & đô thị","nha-o":"Nhà ở & bất động sản","dat-dai":"Đất đai","canh-quan":"Cảnh quan & cây xanh","pccc":"Phòng cháy chữa cháy","di-san":"Di sản & bảo tồn","tieu-chuan":"Tiêu chuẩn & quy chuẩn","nang-luong":"Năng lượng & khí hậu","tiep-can":"Tiếp cận","dien":"Điện","ha-tang":"Hạ tầng","khi-hau":"Khí hậu","the-thao":"Thể thao","cong-nghiep":"Công nghiệp","thiet-ke":"Thiết kế công trình","du-lich":"Du lịch & lưu trú","moi-truong":"Môi trường","noi-that":"Nội thất","ban-ve":"Bản vẽ & hồ sơ thiết kế","khao-sat":"Khảo sát & trắc địa","ket-cau":"Kết cấu & nền móng","co-dien":"Cơ điện (điện, nước, chiếu sáng, HVAC)","vat-lieu":"Vật liệu xây dựng","thi-cong":"Thi công & nghiệm thu","hoan-thien":"Hoàn thiện","kiem-dinh":"Kiểm định & thí nghiệm","an-toan":"An toàn lao động","giao-thong":"Giao thông","giao-duc":"Giáo dục","y-te":"Y tế","ton-giao":"Tôn giáo – tín ngưỡng","ngoai-that":"Ngoại thất, quảng cáo & cảnh quan"};
+var CD={"phap-ly":"Pháp lý xây dựng, đất đai, nhà ở","kien-truc":"Kiến trúc & thiết kế công trình","quy-hoach":"Quy hoạch & đô thị","ha-tang":"Hạ tầng kỹ thuật & giao thông","pccc":"Phòng cháy chữa cháy","ket-cau":"Kết cấu & nền móng","khao-sat":"Khảo sát & trắc địa","co-dien":"Cơ điện (điện, nước, chiếu sáng, HVAC)","vat-lieu":"Vật liệu xây dựng","thi-cong":"Thi công, nghiệm thu, kiểm định & an toàn","noi-that":"Nội thất & hoàn thiện","canh-quan":"Cảnh quan & cây xanh","nang-luong":"Năng lượng, khí hậu & môi trường","di-san":"Di sản & bảo tồn"};
 var loaiF="all",cdF="all",qF="",gF="all",yF="all",cqF="all",sortF="y",pageN=40,khoF=false;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
 function $(id){return document.getElementById(id);}
@@ -50,7 +50,7 @@ function snippet(text,q,len){
 /* ---------- thẻ hiển thị ---------- */
 function bd(c,t,n){return '<span class="bd '+c+(n?" b-n":"")+'">'+esc(t)+'</span>';}
 function entryCard(e){
- var st=e.st==="da-duyet"?bd("b-ok",e.rv?"Đã đối chiếu · "+e.rv:"Đã duyệt bởi giảng viên"):e.st==="cho-duyet"?bd("b-cho","Chờ duyệt"):bd("b-ai","AI tổng hợp · chưa duyệt");
+ var st=e.st==="da-duyet"?bd("b-ok",e.rv?"Đã đối chiếu · "+e.rv:"Đã duyệt bởi giảng viên"):e.st==="cho-duyet"?bd("b-cho","Chờ duyệt"):"";
  var extra=(e.k==="sl"&&(e.val||e.unit))?'<p><b>Giá trị:</b> '+esc(e.val)+' '+esc(e.unit)+'</p>':"";
  if(e.link&&/^https?:\/\//i.test(e.link)){extra+=(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(e.link)?'<p><img src="'+esc(e.link)+'" alt="" loading="lazy" style="max-width:100%;border-radius:8px"></p>':"")+'<p><a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+(/google\.[a-z.]+\/search/.test(e.link)?'Tìm tài liệu gốc ↗':'Mở liên kết / tài liệu ↗')+'</a></p>';}
  return '<div class="card entry '+esc(e.k)+'"><h4>'+esc(e.t)+'</h4><div class="badges">'+bd("b-"+e.k,KIND[e.k]||"")+bd("",gname(e.g),1)+st+'</div>'+extra+'<p>'+esc(e.x)+'</p><div class="src">Nguồn / đối chiếu: '+esc(e.s||"chưa ghi")+(e.by?' · Người gửi: '+esc(e.by):'')+'</div></div>';
@@ -69,7 +69,7 @@ function regLinks(r){
 function regCard(r){
  var s=ST[r.st]||ST.kt;
  var ef=r.ef?(/^\d/.test(r.ef)?"Hiệu lực: "+r.ef:r.ef):"";
- return '<div class="card'+(isCore(r)?'':' kho')+'"><h4>'+esc(r.c)+'</h4><p style="margin:2px 0 6px">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(ef?bd("",ef,1):"")+(r.y?bd("","Năm "+r.y,1):"")+'</div>'+(r.note?'<p class="src" style="margin:4px 0">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div>';
+ return '<div class="card'+(isCore(r)?'':' kho')+'"><h4>'+esc(r.c)+'</h4><p style="margin:2px 0 6px">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh","📍 "+r.tinh,1):"")+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(ef?bd("",ef,1):"")+(r.y?bd("","Năm "+r.y,1):"")+'</div>'+(r.note?'<p class="src" style="margin:4px 0">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div>';
 }
 
 /* ---------- điều hướng ---------- */
@@ -222,16 +222,18 @@ var YB=[["2025","2025 – nay"],["2020","2020 – 2024"],["2010","2010 – 2019"
 function regs(m){
  var GN={};D.groups.forEach(function(g){GN[g.id]=g.name});GN.all="Áp dụng chung mọi loại";
  var showKho=khoF||!!qF||statusF!=="all";
- function pass(r,skip){var t=nrm(qF);return (showKho||isCore(r))&&(skip==="st"||statusF==="all"||r.st===statusF)&&(skip==="loai"||loaiF==="all"||r.loai===loaiF)&&(skip==="cd"||cdF==="all"||r.cd===cdF)&&(skip==="g"||gF==="all"||r.g.indexOf(gF)>=0||(gF!=="all"&&r.g.indexOf("all")>=0))&&(skip==="y"||yF==="all"||yBucket(r.y)===yF)&&(skip==="cq"||cqF==="all"||r.cq===cqF)&&(!t||t.split(/\s+/).every(function(w){return nrm(r.c+" "+r.n+" "+(r.note||"")).indexOf(w)>=0}));}
+ function pass(r,skip){var t=nrm(qF);return (showKho||isCore(r))&&(skip==="st"||statusF==="all"||r.st===statusF)&&(skip==="loai"||loaiF==="all"||r.loai===loaiF)&&(skip==="cd"||cdF==="all"||r.cd===cdF)&&(skip==="g"||gF==="all"||r.g.indexOf(gF)>=0||(gF!=="all"&&r.g.indexOf("all")>=0))&&(skip==="y"||yF==="all"||yBucket(r.y)===yF)&&(skip==="cq"||cqF==="all"||(r.tinh||"tq")===cqF)&&(!t||t.split(/\s+/).every(function(w){return nrm(r.c+" "+r.n+" "+(r.note||"")).indexOf(w)>=0}));}
  function sel(id,label,cur,opts,skip,getter){
   var cnt={};D.regs.forEach(function(r){if(pass(r,skip)){var ks=getter(r);(Array.isArray(ks)?ks:[ks]).forEach(function(k){cnt[k]=(cnt[k]||0)+1})}});
-  return '<label class="flt"><span>'+label+'</span><select id="'+id+'"><option value="all">Tất cả</option>'+opts.filter(function(o){return cnt[o[0]]||o[0]===cur}).map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===cur?" selected":"")+'>'+esc(o[1])+' ('+(cnt[o[0]]||0)+')</option>'}).join("")+'</select></label>';
+  var html="",grp=null,buf="";var flush=function(){if(buf)html+=grp?'<optgroup label="'+esc(grp)+'">'+buf+'</optgroup>':buf;buf="";};
+  opts.forEach(function(o){if(o.grp!==undefined){flush();grp=o.grp;return;}if(!(cnt[o[0]]||o[0]===cur))return;buf+='<option value="'+esc(o[0])+'"'+(o[0]===cur?" selected":"")+'>'+esc(o[1])+' ('+(cnt[o[0]]||0)+')</option>';});flush();
+  return '<label class="flt"><span>'+label+'</span><select id="'+id+'"><option value="all">Tất cả</option>'+html+'</select></label>';
  }
  var stO=[["hl","Đang hiệu lực"],["sap","Sắp có hiệu lực"],["thay","Sắp bị thay thế"],["kt","Cần kiểm tra"],["dt","Dự thảo"],["hh","Hết hiệu lực"]];
- var loO=Object.keys(LOAI).map(function(k){return [k,LOAI[k]]});
+ var loO=[{grp:"Văn bản pháp luật"},["luat","Luật"],["nq","Nghị quyết"],["nd","Nghị định"],["tt","Thông tư"],["qd","Quyết định"],["cv","Công văn hướng dẫn"],{grp:"Quy chuẩn"},["qcvn","QCVN – quy chuẩn kỹ thuật quốc gia"],{grp:"Tiêu chuẩn"},["tcvn","TCVN – tiêu chuẩn quốc gia"],["tcn","Tiêu chuẩn ngành / quy phạm cũ"]];
  var cdO=Object.keys(CD).map(function(k){return [k,CD[k]]}).sort(function(a,b){return a[1].localeCompare(b[1],"vi")});
  var gO=D.groups.map(function(g){return [g.id,g.name]});
- var cqs={};D.regs.forEach(function(r){if(r.cq)cqs[r.cq]=1});var cqO=Object.keys(cqs).sort().map(function(k){return [k,k]});
+ var tinhs={};D.regs.forEach(function(r){if(r.tinh)tinhs[r.tinh]=1});var cqO=[["tq","Toàn quốc"],{grp:"Địa phương"}].concat(Object.keys(tinhs).sort(function(a,b){return a.localeCompare(b,"vi")}).map(function(k){return [k,k]}));
  var L=D.regs.filter(function(r){return pass(r)});
  var SO={hl:0,sap:1,thay:2,kt:3,dt:4,hh:5};
  L.sort(sortF==="c"?function(a,b){return a.c.localeCompare(b.c,"vi",{numeric:true})}:sortF==="st"?function(a,b){return (SO[a.st]-SO[b.st])||((b.y||0)-(a.y||0))}:function(a,b){return ((b.y||0)-(a.y||0))||(SO[a.st]-SO[b.st])});
@@ -240,12 +242,12 @@ function regs(m){
  var h='<div class="hero2"><h2>Văn bản pháp luật, quy chuẩn &amp; tiêu chuẩn</h2><p class="mut" style="margin:6px 0 10px">'+D.regs.length+' văn bản: luật, nghị định, thông tư, QCVN, TCVN và tiêu chuẩn ngành về xây dựng, kiến trúc, quy hoạch, nội thất, cảnh quan. Văn bản ghi "Cần kiểm tra" là chưa đối chiếu bản gốc.</p></div>'
  +'<div class="khobar'+(showKho?' on':'')+'"><div><b>'+(showKho?'Đang hiện cả Kho tham khảo':'Đang hiện '+nCore+' văn bản dùng được')+'</b><span>'+(showKho?(khoF?'Gồm '+nKho+' tiêu chuẩn cũ chưa rà soát và văn bản hết hiệu lực (có nhãn "Kho tham khảo").':'Kho tham khảo tự hiện khi bạn tìm hoặc lọc theo trạng thái.'):'Kho tham khảo: '+nKho+' tiêu chuẩn cũ chưa rà soát và văn bản hết hiệu lực – ẩn để danh sách gọn.')+'</span></div>'+(qF||statusF!=="all"?'':'<button class="btn sm" id="khot">'+(khoF?'Ẩn kho tham khảo':'Hiện kho tham khảo')+'</button>')+'</div>'
  +'<div class="fbox"><input id="rq" placeholder="Tìm số hiệu, tên (gõ không dấu cũng được)…" value="'+esc(qF)+'">'
- +'<div class="fgrid">'+sel("gf","Nhóm công trình",gF,gO,"g",function(r){return r.g.indexOf("all")>=0?gO.map(function(o){return o[0]}):r.g})
- +sel("cf","Lĩnh vực / chủ đề",cdF,cdO,"cd",function(r){return r.cd})
+ +'<div class="fgrid">'+sel("qf","Phạm vi",cqF,cqO,"cq",function(r){return r.tinh||"tq"})
  +sel("lf","Loại văn bản",loaiF,loO,"loai",function(r){return r.loai})
+ +sel("cf","Lĩnh vực chuyên môn",cdF,cdO,"cd",function(r){return r.cd})
+ +sel("gf","Nhóm công trình",gF,gO,"g",function(r){return r.g.indexOf("all")>=0?gO.map(function(o){return o[0]}):r.g})
  +sel("sf","Trạng thái",statusF,stO,"st",function(r){return r.st})
  +sel("yf","Năm ban hành",yF,YB,"y",function(r){return yBucket(r.y)})
- +sel("qf","Cơ quan",cqF,cqO,"cq",function(r){return r.cq})
  +'<label class="flt"><span>Sắp xếp</span><select id="of"><option value="y">Mới nhất trước</option><option value="st">Theo trạng thái</option><option value="c">Theo số hiệu</option></select></label></div>'
  +'<div class="fbar"><b>'+L.length+'</b> kết quả'+(any?' · <a href="#" id="fclr">Xóa bộ lọc</a>':'')+'</div></div>'
  +L.slice(0,pageN).map(regCard).join("")+(L.length>pageN?'<div style="text-align:center;margin:14px 0"><button class="btn" id="more">Xem thêm '+Math.min(40,L.length-pageN)+' / còn '+(L.length-pageN)+'</button></div>':'');

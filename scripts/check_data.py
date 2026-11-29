@@ -52,6 +52,8 @@ def main():
         if r.get("url") and not str(r["url"]).startswith("https://"): err(f"{tag}: link phải bắt đầu bằng https://")
         if re.search(r"[Ѐ-ӿ]", r.get("c", "") + r.get("n", "")): warn(f"{tag}: có chữ Kirin lẫn vào")
         if r.get("y") is not None and not isinstance(r["y"], int): err(f"{tag}: năm 'y' phải là số")
+        if r.get("tinh") is not None and (not isinstance(r["tinh"], str) or not r["tinh"].strip()): err(f"{tag}: 'tinh' (tỉnh/thành) phải là chữ")
+        if "UBND" in r.get("c", "") and not r.get("tinh"): warn(f"{tag}: văn bản UBND nên có 'tinh' để lọc theo địa phương")
     ids = set()
     for i, e in enumerate(d["entries"]):
         tag = f"mục tra cứu #{i} ({e.get('t', '?')[:40]})"

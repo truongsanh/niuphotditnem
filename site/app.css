@@ -297,3 +297,5 @@ body.chat-open .tabs{display:none}
 .ab-alt2-go{display:inline-block;padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);color:#fff!important;text-decoration:none;font-weight:600;font-size:14px}
 @media(max-width:600px){.ab-alt2{padding:14px}.ab-alt2>div>b{font-size:17px}.ab-alt2-ic{width:40px;height:40px;font-size:19px}}
 .ab-alt2 p b{color:var(--ink)}
+
+.b-tinh{background:var(--info-bg);color:var(--info);border-color:transparent;font-weight:600}

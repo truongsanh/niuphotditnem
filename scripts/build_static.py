@@ -166,7 +166,7 @@ def main():
             if not L: continue
             body += f'<div class="sec-h"><h2 style="font-size:20px">{e(kn)}</h2><span>{len(L)}</span></div>'
             for x in L:
-                tag = badge("Đã đối chiếu · " + x["rv"], "b-ok") if x.get("rv") else badge("AI tổng hợp · chưa duyệt", "b-ai")
+                tag = badge("Đã đối chiếu · " + x["rv"], "b-ok") if x.get("rv") else ""
                 body += f'<div class="card entry {e(k)}"><h3 style="font-size:17px;margin:0 0 6px">{e(x["t"])}</h3><div class="badges">{tag}</div><p>{e(x["x"])}</p><div class="src">Nguồn / đối chiếu: {e(x.get("s") or "chưa ghi")}</div></div>'
         if regs:
             body += f'<div class="sec-h"><h2 style="font-size:20px">Văn bản, quy chuẩn áp dụng</h2><span>{len(regs)}</span></div><ul class="st-list card">' + "".join(reg_li(r) for r in regs[:60]) + "</ul>"

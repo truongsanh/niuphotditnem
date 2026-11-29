@@ -20,6 +20,8 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 - `scripts/shop_sync.py` – đồng bộ gian hàng Shopee (chạy tay có ô "Gửi tin thử" Telegram).
 - `scripts/daily_report.py` + `.github/workflows/daily-report.yml` – tóm tắt cuối ngày gửi Telegram 17h00 (web, dữ liệu, truy cập Cloudflare Web Analytics, thay đổi trong ngày, PR chờ duyệt, robot). Số liệu truy cập cần secret CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) hoặc thêm quyền đó cho CLOUDFLARE_API_TOKEN.
 - `scripts/build_static.py` – sinh trang tĩnh cho Google lúc đăng web (/nhom/<id>/, /van-ban/<slug>/, /van-ban/, /quy-trinh/, sitemap.xml, robots.txt). Không commit các tệp sinh ra. Chỉ văn bản "dùng được" (isCore) có trang riêng.
+- Bộ lọc văn bản (tab Văn bản): Phạm vi (Toàn quốc / tỉnh – trường `tinh` trong regs, văn bản địa phương bắt buộc có) · Loại văn bản (nhóm Pháp luật / Quy chuẩn / Tiêu chuẩn) · Lĩnh vực chuyên môn (14 mã trong `var CD` app.js – KHÔNG dùng mã loại công trình như nha-o, giao-duc… vì đã có Nhóm công trình) · Nhóm công trình · Trạng thái · Năm. Văn bản địa phương: c = "Quyết định xx/yyyy/QĐ-UBND (Tỉnh)", cq = "UBND tỉnh/TP …", loai = "qd".
+- Mục tra cứu không gắn nhãn "AI tổng hợp" (chủ dự án yêu cầu bỏ); chỉ hiện nhãn xanh khi có `rv`.
 - Kho tham khảo: `isCore()` trong app.js (trùng `is_core()` trong build_static.py) – văn bản cũ chưa rà soát/hết hiệu lực ẩn khỏi danh sách mặc định.
 - Mục tra cứu có trường `rv` (người đối chiếu, ví dụ "ThS. KTS. Nguyễn Văn A – 12/2026") thì hiện nhãn xanh "Đã đối chiếu".
 - `site/_headers` – header bảo mật + bộ nhớ đệm của Cloudflare Pages.
