@@ -197,6 +197,8 @@ body.chat-open .afx{display:none}
 .ab-team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.ab-tm{display:flex;flex-direction:column;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .ab-orgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.ab-org{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px}.ab-org .lg{display:inline-flex;align-self:flex-start;background:#fff;border-radius:8px;padding:6px 8px;margin-bottom:6px}.ab-org .lg img{height:40px;width:auto;display:block}.ab-org a{color:var(--acc);font-size:13px;text-decoration:none}.ab-org .mut{font-size:12.5px}
 .ab-dn{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:14px;border-radius:12px;background:rgba(63,191,138,.08);border:1px solid rgba(63,191,138,.3)}.ab-qr{width:150px;height:150px;border-radius:10px;background:#fff;padding:6px;object-fit:contain}.ab-bank{display:flex;flex-direction:column;gap:8px}.ab-bank div{display:flex;flex-direction:column}.ab-bank .mut{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}.ab-cp{margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;font-size:11px;cursor:pointer;align-self:flex-start}
+.seg{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;margin:0 0 16px;background:var(--surface2,rgba(255,255,255,.02))}.seg button{flex:1;padding:10px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;color:var(--mut)}.seg button.on{background:var(--acc);color:#fff}.seg button i{font-style:normal;font-weight:400;font-size:12px;opacity:.8;margin-left:4px}@media(max-width:600px){.seg button{font-size:13px;padding:9px 6px}.seg button i{display:block;margin:2px 0 0}}
+.tl-ic.da{background:rgba(90,200,170,.14);color:var(--acc);font-size:14px;font-weight:700}.tl-cd.dim .tl-cn{opacity:.5}
 </style>
 </head>
 <body>
@@ -272,13 +274,13 @@ function regCard(r){
 
 /* ---------- điều hướng ---------- */
 function nav(){
- var it=[["home","Khám phá"],["regs","Văn bản"],["steps","Quy trình"],["tools","Sách & dụng cụ tham khảo"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"]];
+ var it=[["home","Khám phá"],["regs","Văn bản & Quy trình"],["doan","Đồ án tham khảo"],["tools","Sách & dụng cụ"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"]];
  if(isAdmin)it.push(["review","Duyệt bài"+(pending.length?" · "+pending.length:"")]);
- $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home");return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'">'+esc(i[1])+'</button>';}).join("");
+ $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home");return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'">'+esc(i[1])+'</button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
 function render(){nav();setTimeout(function(){try{affShow()}catch(e){}},0);var m=$("main");
- if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs")return regs(m);if(view==="steps")return steps(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
+ if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
 function searchBox(val,ph){return '<div class="search"><input id="q" value="'+esc(val||"")+'" placeholder="'+esc(ph)+'"><button class="btn p" id="go">Tìm kiếm</button></div>';}
@@ -330,6 +332,20 @@ function tools(m){
  if(tools_.length)h+='<div class="tl-sec">Dụng cụ</div><div class="tl-cards">'+tools_.map(card).join("")+'</div>';
  m.innerHTML=h;
  Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){toolCat=b.getAttribute("data-k");render();window.scrollTo(0,0);};});
+}
+function segVB(m){m.insertAdjacentHTML("afterbegin",'<div class="seg"><button data-v="regs" class="'+(view==="regs"?"on":"")+'">📜 Văn bản pháp luật <i>'+D.regs.length+'</i></button><button data-v="steps" class="'+(view==="steps"?"on":"")+'">🧭 Quy trình thủ tục <i>'+((D.steps||[]).length)+' bước</i></button></div>');
+ Array.prototype.forEach.call(m.querySelectorAll(".seg button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});}
+var doanG=null;
+function doan(m){var E=allEntries().filter(function(e){return e.k==="da"}),cnt={};E.forEach(function(e){cnt[e.g]=(cnt[e.g]||0)+1});
+ var send='<button class="btn p" id="da-send">+ Gửi đồ án tham khảo</button>';
+ if(doanG){var g=D.groups.filter(function(x){return x.id===doanG})[0];if(!g){doanG=null;return doan(m);}var L=E.filter(function(e){return e.g===g.id});
+  m.innerHTML='<div class="tl-bc"><a href="#" class="tl-back">← Đồ án tham khảo</a></div><div class="hero2"><h2>'+esc(g.name)+' <span class="mut" style="font-weight:400;font-size:16px">('+L.length+' đồ án)</span></h2><div class="types">'+g.types.map(function(t){return '<span>'+esc(t)+'</span>'}).join("")+'</div></div>'+(L.length?L.map(entryCard).join(""):'<div class="card empty">Chưa có đồ án cho nhóm này. Sinh viên gửi ở tab "Đóng góp", chọn loại "Đồ án tham khảo"; giảng viên duyệt xong sẽ hiện ở đây.</div>')+'<div style="margin:14px 0">'+send+'</div>';
+  m.querySelector(".tl-back").onclick=function(e){e.preventDefault();doanG=null;render();window.scrollTo(0,0);};
+ }else{
+  m.innerHTML='<div class="hero2"><h2>Đồ án tham khảo</h2><p class="mut" style="margin:6px 0 10px">Đồ án sinh viên và công trình tham khảo, sắp theo nhóm công trình. Chọn một nhóm để xem chi tiết. Đồ án do sinh viên gửi, giảng viên duyệt trước khi đăng.</p>'+send+'</div><div class="tl-sec">Theo nhóm công trình · '+E.length+' đồ án</div><div class="tl-cards">'+D.groups.map(function(g){var n=cnt[g.id]||0,ab=(g.icon||g.name.split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2)).toUpperCase();return '<button class="tl-cd'+(n?'':' dim')+'" data-g="'+esc(g.id)+'"><span class="tl-ic da">'+esc(ab)+'</span><span class="tl-ct"><b>'+esc(g.name)+'</b><small>'+esc(g.types.slice(0,3).join(", "))+'</small></span><span class="tl-cn">'+n+'</span></button>'}).join("")+'</div>';
+  Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){doanG=b.getAttribute("data-g");render();window.scrollTo(0,0);};});
+ }
+ var sb=$("da-send");if(sb)sb.onclick=function(){view="contrib";render();window.scrollTo(0,0);setTimeout(function(){var k=$("fk");if(k){k.value="da";k.dispatchEvent(new Event("change"));}var gg=$("fg");if(gg&&doanG)gg.value=doanG;},50);};
 }
 function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
  var sec=function(ic,t,body){return '<section class="ab-sec"><h3><span>'+ic+'</span>'+t+'</h3>'+body+'</section>'};
