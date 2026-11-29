@@ -295,7 +295,8 @@ function nav(){
  $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home");return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'">'+esc(i[1])+'</button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
-function render(){nav();affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}},0);var m=$("main");
+function render(){_render();try{pushNav()}catch(e){}}
+function _render(){nav();affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
@@ -586,7 +587,8 @@ function mineSearch(){
 function resultCard(d,q){return '<div class="card"><div class="badges">'+bd("b-ly",d.doc,1)+bd("",d.loc,1)+'</div><p class="snip">'+hl(snippet(d.text,q,520),q)+'</p></div>';}
 
 /* ---------- tìm kiếm chung ---------- */
-function showSearch(){
+function showSearch(){lastSearch=($("q")&&$("q").value.trim())||"";_showSearch();try{pushNav()}catch(e){}}
+function _showSearch(){
  var q=$("q").value.trim();if(!q){view="home";return render();}
  view="search";nav();
  var items=[];
@@ -702,7 +704,7 @@ async function chatSend(q){
  else box.innerHTML="Cẩm nang chưa có dữ liệu khớp câu hỏi này. Bạn thử dùng từ khóa khác (ví dụ số hiệu văn bản, loại công trình), hoặc tra trong tab Văn bản.";
  chatBusy=false;$("csend").disabled=false;try{var fq=sugPool().filter(function(f){return f.q===q})[0];chatSug(fq?fq.t:"",q)}catch(e){}$("cbody").scrollTop=1e9;
 }
-function chatToggle(on){var p=$("cpanel");if(!p)return;p.classList.toggle("on",on);$("cbtn").classList.toggle("hide",on);document.body.classList.toggle("chat-open",on);if(on){if(!chatH.length&&!chatBusy){try{Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.remove()});chatSug()}catch(e){}}setTimeout(function(){$("cq").focus()},50);}}
+function chatToggle(on,fromPop){var p=$("cpanel");if(!p)return;if(!fromPop){try{if(on&&!p.classList.contains("on"))history.pushState({s:(history.state&&history.state.s)||navState(),y:window.scrollY,chat:1},"",location.hash);else if(!on&&history.state&&history.state.chat){history.back();return;}}catch(e){}}p.classList.toggle("on",on);$("cbtn").classList.toggle("hide",on);document.body.classList.toggle("chat-open",on);if(on){if(!chatH.length&&!chatBusy){try{Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.remove()});chatSug()}catch(e){}}setTimeout(function(){$("cq").focus()},50);}}
 var sugSeen={},sugTopic="";
 function sugPool(){var F=(D.faq||[]);return F.length?F:[{t:"",q:"Xin phép xây nhà ở 3 tầng cần những gì?"},{t:"",q:"QCVN 06:2022 còn hiệu lực không?"}];}
 function chatSug(topic,exclude){var F=sugPool(),topics=[];F.forEach(function(f){if(f.t&&topics.indexOf(f.t)<0)topics.push(f.t)});
@@ -739,6 +741,32 @@ function liveShop(){if(location.protocol==="file:")return;
    A.push({nhom:"chung",bo:"Dụng cụ, sách & vật liệu khác",loai:cat,ten:shopName(nm),mota:"",link:it.link,sid:it.sid,goc:nm,live:1});
    codes[c]=1;if(it.sid)sids[it.sid]=1;names[key]=1;n++;});
   if(n&&view==="tools")render();});}
+/* ---------- điều hướng có lịch sử: nút Back quay về đúng trang trước ---------- */
+var navLock=false,lastSearch="";
+function navState(){return {v:view,g:curG||"",t:(typeof toolCat!=="undefined"&&toolCat)||"",d:(typeof doanG!=="undefined"&&doanG)||"",q:view==="search"?lastSearch:"",
+ f:{qF:qF,gF:gF,statusF:statusF,loaiF:loaiF,cdF:cdF,yF:yF,cqF:cqF,sortF:sortF,pageN:pageN}};}
+function navHash(s){var h="#/"+s.v;if(s.v==="group"&&s.g)h+="/"+s.g;else if(s.v==="tools"&&s.t)h+="/"+encodeURIComponent(s.t);else if(s.v==="doan"&&s.d)h+="/"+s.d;else if(s.v==="search"&&s.q)h+="/"+encodeURIComponent(s.q);return h;}
+function navKey(s){return [s.v,s.g,s.t,s.d,s.q].join("|");}
+function pushNav(){if(navLock)return;var s=navState(),cur=history.state;
+ if(cur&&cur.s&&!cur.chat&&navKey(cur.s)===navKey(s)){history.replaceState({s:s,y:window.scrollY},"",navHash(s));return;}
+ if(cur&&cur.s&&!cur.chat){history.replaceState({s:cur.s,y:window.scrollY},"",location.hash);}
+ if(!cur||!cur.s)history.replaceState({s:s,y:0},"",navHash(s));else history.pushState({s:s,y:0},"",navHash(s));}
+function navApply(s,y){navLock=true;try{
+ view=s.v||"home";curG=s.g||null;try{toolCat=s.t||null}catch(e){}try{doanG=s.d||null}catch(e){}
+ if(s.f){qF=s.f.qF;gF=s.f.gF;statusF=s.f.statusF;loaiF=s.f.loaiF;cdF=s.f.cdF;yF=s.f.yF;cqF=s.f.cqF;sortF=s.f.sortF;pageN=s.f.pageN||40;}
+ if(view==="search"&&s.q){view="home";_render();var q=document.getElementById("q");if(q){q.value=s.q;lastSearch=s.q;_showSearch();}else{_render();}}
+ else _render();}catch(e){console.error(e)}navLock=false;
+ setTimeout(function(){window.scrollTo(0,y||0)},30);}
+function navFromHash(){var h=decodeURIComponent((location.hash||"").replace(/^#\/?/,"")),p=h.split("/"),v=p[0]||"home",a=p.slice(1).join("/");
+ var ok={home:1,group:1,regs:1,steps:1,doan:1,tools:1,about:1,contrib:1,mine:1,search:1,review:1};if(!ok[v])v="home";
+ var s=navState();s.v=v;s.g=v==="group"?a:"";s.t=v==="tools"?a:"";s.d=v==="doan"?a:"";s.q=v==="search"?a:"";
+ if(v==="group"&&!(D.groups||[]).some(function(g){return g.id===a}))s.v="home";return s;}
+window.addEventListener("popstate",function(e){var p=document.getElementById("cpanel");
+ if(p&&p.classList.contains("on")){chatToggle(false,true);if(e.state&&e.state.chat)return;}
+ if(e.state&&e.state.chat){chatToggle(true,true);return;}
+ var st=e.state&&e.state.s?e.state:{s:navFromHash(),y:0};navApply(st.s,st.y);});
+try{history.scrollRestoration="manual";}catch(e){}
+var navScrollT=null;window.addEventListener("scroll",function(){clearTimeout(navScrollT);navScrollT=setTimeout(function(){try{var c=history.state;if(c&&c.s)history.replaceState({s:c.s,y:window.scrollY,chat:c.chat},"",location.hash);}catch(e){}},250);},{passive:true});
 function chatInit(){
  var b=document.createElement("button");b.id="cbtn";b.className="cbtn";b.innerHTML='<span class="dot"></span>Trợ lý AI';b.onclick=function(){chatToggle(true)};
  var p=document.createElement("div");p.id="cpanel";p.className="cpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trợ lý AI");
@@ -777,7 +805,7 @@ function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var 
  c.querySelector(".afx-off").onclick=function(e){e.preventDefault();affOff=true;el.remove();};}
 idbAll().then(function(a){MY=a||[];});
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
- D=j;render();try{chatInit();}catch(e){console.error(e)}
+ D=j;try{if(location.hash&&location.hash.length>2){var s0=navFromHash();navApply(s0,0);history.replaceState({s:navState(),y:0},"",location.hash);}else render();}catch(e){render();}try{chatInit();}catch(e){console.error(e)}
  try{liveShop()}catch(e){}
  if(typeof claude!=="undefined"&&claude.use)initDb();
 }).catch(function(){$("main").innerHTML='<div class="card">Không tải được dữ liệu.</div>';});
