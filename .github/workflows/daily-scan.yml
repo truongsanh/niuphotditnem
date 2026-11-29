@@ -34,13 +34,17 @@ jobs:
           body-path: pr_body.md
           add-paths: site/data.json
       - name: Báo qua Telegram
-        if: (steps.scan.outputs.changed == '1' || steps.scan.outputs.alert == '1') && env.TG_TOKEN != ''
+        if: steps.scan.outputs.changed == '1' || steps.scan.outputs.alert == '1'
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
           PR_URL: ${{ steps.pr.outputs.pull-request-url }}
         run: |
-          [ -n "$PR_URL" ] && printf '\n\n👉 Duyệt và đăng lên web: %s' "$PR_URL" >> tg.txt
-          curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text@tg.txt" \
-            --data-urlencode "disable_web_page_preview=true" > /dev/null
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          if ! printf '%s' "$TOKEN" | grep -Eq '^[0-9]+:[A-Za-z0-9_-]+$'; then echo "::error::TELEGRAM_BOT_TOKEN sai định dạng (phải dạng 123456789:AAH...). Dán lại trong Settings > Secrets."; exit 1; fi
+          if ! printf '%s' "$CHAT" | grep -Eq '^-?[0-9]+$'; then echo "::error::TELEGRAM_CHAT_ID sai định dạng (phải là dãy số, có thể có dấu - ở đầu)."; exit 1; fi
+          if [ -n "$PR_URL" ]; then printf '\n\n👉 Duyệt và đăng lên web: %s' "$PR_URL" >> tg.txt; fi
+          resp=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@tg.txt" \
+            --data-urlencode "disable_web_page_preview=true")
+          echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }
