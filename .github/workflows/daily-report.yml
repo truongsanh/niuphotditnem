@@ -27,7 +27,10 @@ jobs:
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
-          resp=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@report_tg.txt" \
-            --data-urlencode "disable_web_page_preview=true")
+          send(){ curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" --data-urlencode "chat_id=${CHAT}" "$@" --data-urlencode "disable_web_page_preview=true"; }
+          resp=$(send --data-urlencode "text@report_tg.html" --data-urlencode "parse_mode=HTML")
+          if ! echo "$resp" | grep -q '"ok":true'; then
+            echo "::warning::Telegram không nhận định dạng HTML ($(echo "$resp" | head -c 200)) – gửi bản chữ thường"
+            resp=$(send --data-urlencode "text@report_tg.txt")
+          fi
           echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }
