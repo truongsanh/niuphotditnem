@@ -20,6 +20,11 @@ def git(*a):
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
+def up_to_date(live, web_head):
+    """Web đang chạy bản dựng từ commit chứa lần đổi web gần nhất (commit đó hoặc mới hơn)."""
+    return bool(live) and subprocess.run(["git", "merge-base", "--is-ancestor", web_head, live], cwd=ROOT, capture_output=True).returncode == 0
+
+
 def data_at(rev):
     try:
         return json.loads(subprocess.run(["git", "show", f"{rev}:site/data.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
@@ -123,6 +128,7 @@ def lst(title, items, fmt, limit=8):
 
 def main():
     head = git("rev-parse", "HEAD")
+    web_head = git("log", "-1", "--format=%H", "--", "site", "functions", "wrangler.toml") or head   # lần đổi gần nhất của chính web
     base = git("rev-list", "-1", "--before=" + START.isoformat(), "HEAD") or git("rev-list", "--max-parents=0", "HEAD").split("\n")[0]
     now_d, old_d = data_at("HEAD"), data_at(base) or {}
     m = [f"📊 Tóm tắt cuối ngày – Niu phớt Dịt Nem – {NOW:%d/%m/%Y}", ""]
@@ -133,7 +139,7 @@ def main():
         _, ver = get(SITE + "/version.txt?t=" + str(int(NOW.timestamp())))
         ok = code == 200 and "Niu phớt Dịt Nem" in html
         m.append("🌐 Web: " + ("đang chạy bình thường" if ok else f"⚠️ trả về mã {code}") +
-                 (", đúng bản mới nhất ✅" if ver.strip() == head else f" – ⚠️ chưa phải bản mới nhất (web {ver.strip()[:7]}, kho {head[:7]})"))
+                 (", đúng bản mới nhất ✅" if up_to_date(ver.strip(), web_head) else f" – ⚠️ chưa phải bản mới nhất (web {ver.strip()[:7]}, kho {web_head[:7]})"))
     except Exception as e:
         m.append(f"🌐 Web: ⚠️ không mở được ({cut(e, 80)})")
 
