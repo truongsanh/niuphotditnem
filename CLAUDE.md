@@ -18,7 +18,7 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 - `scripts/contrib_sync.py`, `tools/duyet_bai_apps_script.gs` – bài đóng góp qua Google Form/Sheet, đăng bài có Duyệt=Có.
 - `.github/workflows/claude-scan-telegram.yml` – báo Telegram khi tác vụ Claude 5:53 sáng mở PR từ nhánh `claude/quet-*`.
 - `scripts/shop_sync.py` – đồng bộ gian hàng Shopee (chạy tay có ô "Gửi tin thử" Telegram).
-- `scripts/daily_report.py` + `.github/workflows/daily-report.yml` – tóm tắt cuối ngày gửi Telegram 17h00 (web, dữ liệu, thay đổi trong ngày, PR chờ duyệt, robot).
+- `scripts/daily_report.py` + `.github/workflows/daily-report.yml` – tóm tắt cuối ngày gửi Telegram 17h00 (web, dữ liệu, truy cập Cloudflare Web Analytics, thay đổi trong ngày, PR chờ duyệt, robot). Số liệu truy cập cần secret CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) hoặc thêm quyền đó cho CLOUDFLARE_API_TOKEN.
 - `scripts/check_data.py` – kiểm tra data.json (trạng thái, nhóm, link https, id trùng…); chủ đề hợp lệ lấy từ `var CD` trong index.html.
 - `functions/api/chat.js` có giới hạn lượt hỏi theo IP (8/phút, 40/giờ, 120/ngày) và chỉ nhận yêu cầu từ chính trang web.
 - Giao diện điện thoại (≤700px): thanh điều hướng cố định ở đáy (icon `NAVI`); 3 nút nổi một hàng ngay trên thanh: Ủng hộ + Gợi ý dụng cụ (tròn, chỉ biểu tượng) bên trái, Trợ lý AI bên phải; tự ẩn khi đang cuộn. Chủ dự án muốn GIỮ 2 nút nổi này (không chuyển xuống cuối trang).

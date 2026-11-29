@@ -2,7 +2,7 @@
 """Tóm tắt cuối ngày (17h00) gửi Telegram: tình trạng web, dữ liệu, thay đổi trong ngày, việc chờ duyệt, robot.
 So sánh site/data.json đầu ngày (giờ Việt Nam) với hiện tại. Ghi tin vào report_tg.txt.
 Cần lịch sử git đầy đủ (actions/checkout với fetch-depth: 0). GITHUB_TOKEN + GITHUB_REPOSITORY để đọc PR và robot."""
-import collections, datetime as dt, json, os, subprocess, urllib.request
+import collections, datetime as dt, json, os, subprocess, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VN = dt.timezone(dt.timedelta(hours=7))
@@ -39,6 +39,76 @@ def get(url):
         return r.status, r.read().decode("utf-8", "replace")
 
 
+CF_TOKEN = (os.environ.get("CF_ANALYTICS_TOKEN") or os.environ.get("CF_TOKEN") or "").strip()
+CF_ACC = (os.environ.get("CF_ACCOUNT") or "").strip() or "17857943c1eb6bf8a77b8e42ac9f5fea"
+HOST = "niuphotditnem.pages.dev"
+DEV = {"desktop": "máy tính", "mobile": "điện thoại", "tablet": "máy tính bảng"}
+PAGE = {"home": "Trang chủ", "group": "Nhóm công trình", "regs": "Văn bản", "steps": "Quy trình", "doan": "Đồ án",
+        "tools": "Sách & dụng cụ", "mine": "Tài liệu của tôi", "contrib": "Đóng góp", "about": "Giới thiệu & ủng hộ", "search": "Tìm kiếm"}
+
+
+def cf_gql(q, v):
+    req = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql", method="POST",
+                                 data=json.dumps({"query": q, "variables": v}).encode(),
+                                 headers={"Authorization": "Bearer " + CF_TOKEN, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.loads(r.read().decode())
+    if j.get("errors"):
+        raise RuntimeError("; ".join(e.get("message", "") for e in j["errors"])[:160])
+    return j["data"]["viewer"]["accounts"][0]
+
+
+Q = """query($acc:String!,$f:AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject){viewer{accounts(filter:{accountTag:$acc}){
+ tot:rumPageloadEventsAdaptiveGroups(limit:1,filter:$f){count sum{visits}}
+ pages:rumPageloadEventsAdaptiveGroups(limit:6,filter:$f,orderBy:[count_DESC]){count dimensions{requestPath}}
+ ctry:rumPageloadEventsAdaptiveGroups(limit:5,filter:$f,orderBy:[sum_visits_DESC]){count sum{visits} dimensions{countryName}}
+ dev:rumPageloadEventsAdaptiveGroups(limit:4,filter:$f,orderBy:[sum_visits_DESC]){count sum{visits} dimensions{deviceType}}
+ ref:rumPageloadEventsAdaptiveGroups(limit:4,filter:$f,orderBy:[sum_visits_DESC]){sum{visits} dimensions{refererHost}}}}}"""
+
+
+def page_name(p):
+    p = (p or "/").strip()
+    k = p.strip("/#").split("/")[0] or "home"
+    rest = "/".join(p.strip("/#").split("/")[1:])
+    return PAGE.get(k, p) + (f" – {urllib.parse.unquote(rest)}" if rest else "")
+
+
+def analytics():
+    """Số liệu Cloudflare Web Analytics hôm nay (từ 0h giờ VN) và 7 ngày qua."""
+    if not CF_TOKEN:
+        return ["📈 Truy cập: chưa có khóa Cloudflare để đọc số liệu."]
+    out = []
+    try:
+        f = lambda s: {"AND": [{"datetime_geq": s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                               {"datetime_leq": NOW.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                               {"requestHost": HOST}, {"bot": 0}]}
+        d = cf_gql(Q, {"acc": CF_ACC, "f": f(START)})
+        w = cf_gql(Q, {"acc": CF_ACC, "f": f(START - dt.timedelta(days=6))})
+        tv = lambda a: ((a["tot"] or [{}])[0].get("count", 0), (a["tot"] or [{}])[0].get("sum", {}).get("visits", 0))
+        dv, dvis = tv(d); wv, wvis = tv(w)
+        out.append(f"📈 Truy cập hôm nay: {dvis} lượt truy cập (≈ số người) · {dv} lượt xem trang")
+        out.append(f"   7 ngày qua: {wvis} lượt truy cập · {wv} lượt xem trang")
+        src = d if dvis else w
+        lab = "" if dvis else " (7 ngày, vì hôm nay chưa có)"
+        if src["pages"]:
+            out.append("   Trang xem nhiều" + lab + ": " + " · ".join(f"{page_name(x['dimensions']['requestPath'])} {x['count']}" for x in src["pages"][:5]))
+        if src["ctry"]:
+            out.append("   Quốc gia" + lab + ": " + " · ".join(f"{x['dimensions']['countryName'] or '?'} {x['sum']['visits']}" for x in src["ctry"]))
+        if src["dev"]:
+            out.append("   Thiết bị" + lab + ": " + " · ".join(f"{DEV.get(x['dimensions']['deviceType'], x['dimensions']['deviceType'] or '?')} {x['sum']['visits']}" for x in src["dev"]))
+        refs = [x for x in src["ref"] if x["dimensions"]["refererHost"] and x["dimensions"]["refererHost"] != HOST]
+        if refs:
+            out.append("   Đến từ" + lab + ": " + " · ".join(f"{x['dimensions']['refererHost']} {x['sum']['visits']}" for x in refs))
+        if not wvis:
+            out.append("   (Chưa có số liệu: kiểm tra Web Analytics đã bật trong Cloudflare chưa.)")
+    except Exception as e:
+        msg = str(e)
+        low = msg.lower()
+        hint = " – khóa Cloudflare cần thêm quyền Account Analytics: Read" if (getattr(e, "code", 0) in (401, 403) or "authoriz" in low or "permission" in low or "authentication" in low) else ""
+        out.append(f"📈 Truy cập: không đọc được số liệu Cloudflare ({cut(msg, 120)}){hint}")
+    return out
+
+
 def cut(s, n=70):
     s = " ".join(str(s or "").split())
     return s if len(s) <= n else s[:n - 1].rstrip() + "…"
@@ -71,6 +141,7 @@ def main():
     R = now_d["regs"]; c = collections.Counter(r["st"] for r in R)
     m.append(f"📚 Dữ liệu: {len(R)} văn bản · {len(now_d['entries'])} mục tra cứu · {len(now_d['aff'])} sản phẩm · {len(now_d.get('faq', []))} câu hỏi gợi ý")
     m.append("   Văn bản: " + " · ".join(f"{c[k]} {v}" for k, v in ST.items() if c[k]))
+    m += analytics()
     m.append("")
 
     # 3) thay đổi trong ngày

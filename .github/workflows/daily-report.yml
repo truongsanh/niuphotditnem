@@ -17,6 +17,9 @@ jobs:
       - name: Lập bản tóm tắt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}   # nếu không có, dùng khóa đăng web (cần thêm quyền Analytics: Read)
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python3 scripts/daily_report.py
       - name: Gửi Telegram
         env:
