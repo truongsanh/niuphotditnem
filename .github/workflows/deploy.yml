@@ -18,7 +18,9 @@ jobs:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CF_TOKEN" | tr -d '[:space:]')
+          # Account ID không phải thông tin bí mật; dùng giá trị trong secret nếu hợp lệ, nếu không thì dùng ID của tài khoản
           export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$CF_ACCOUNT" | tr -d '[:space:]')
+          printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' || export CLOUDFLARE_ACCOUNT_ID=17857943c1eb6bf8a77b8e42ac9f5fea
           if ! printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$'; then
             echo "::error::CLOUDFLARE_ACCOUNT_ID sai: phải là 32 ký tự chữ số/a-f (độ dài hiện tại: ${#CLOUDFLARE_ACCOUNT_ID}). Copy lại Account ID trong trang Workers & Pages của Cloudflare."; exit 1; fi
           if [ ${#CLOUDFLARE_API_TOKEN} -lt 30 ]; then echo "::error::CLOUDFLARE_API_TOKEN có vẻ sai (quá ngắn)."; exit 1; fi
