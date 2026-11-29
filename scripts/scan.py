@@ -8,21 +8,57 @@ import json, os, re, sys, datetime, html, urllib.request, xml.etree.ElementTree 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "site", "data.json")
 IGNORE = os.path.join(ROOT, "scripts", "bo_qua.txt")
-DAYS = int(os.environ.get("SCAN_DAYS", "10"))
+DAYS = int(os.environ.get("SCAN_DAYS", "30"))
 VN = datetime.timezone(datetime.timedelta(hours=7))
 TODAY = datetime.datetime.now(VN).date()
 
 # Nguồn: (tên, url, kiểu)  — sửa/thêm tùy ý
+import urllib.parse
+def gnews(q):
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:14d", "hl": "vi", "gl": "VN", "ceid": "VN:vi"})
+
+# Nguồn: (tên, url, kiểu). kiểu: rss | html (trang danh sách văn bản). Thêm/bớt tùy ý.
 SOURCES = [
-    ("Bộ Xây dựng – RSS Giới thiệu văn bản mới", "http://moc.gov.vn/rss/1196/gioi-thieu-van-ban-moi.rss", "rss"),
+    # Cổng chính thức
+    ("Bộ Xây dựng – RSS văn bản mới", "http://moc.gov.vn/rss/1196/gioi-thieu-van-ban-moi.rss", "rss"),
     ("Bộ Xây dựng – Văn bản", "https://moc.gov.vn/vn/pages/vanbanphapluat.aspx", "html"),
-    ("Bộ Xây dựng – Văn bản QPPL", "https://moc.gov.vn/pl/pages/Vanban.aspx", "html"),
+    ("Cổng Chính phủ – Hệ thống văn bản", "https://vanban.chinhphu.vn/he-thong-van-ban", "html"),
+    ("Cổng Chính phủ – Văn bản QPPL", "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1", "html"),
     ("CSDL quốc gia VBPL – Bộ Xây dựng", "https://vbpl.vn/boxaydung/Pages/Home.aspx", "html"),
+    # Trang pháp luật lớn
+    ("LuatVietnam – Xây dựng (mới nhất)", "https://luatvietnam.vn/xay-dung-19-f1.html", "html"),
+    ("LuatVietnam – Đất đai, nhà ở", "https://luatvietnam.vn/dat-dai-nha-o-11-f1.html", "html"),
+    ("Thư viện Pháp luật – Xây dựng, đô thị", "https://thuvienphapluat.vn/page/searchlegal.aspx?type=0&lan=1&match=True&area=0&bdate=&edate=&field=27&org=0&sort=1", "html"),
+    # Tìm kiếm rộng qua Google News (gồm Thư viện Pháp luật, LuatVietnam, Báo Xây dựng, Chính phủ…)
+    ("Google News – Thư viện Pháp luật / xây dựng", gnews('site:thuvienphapluat.vn ("Bộ Xây dựng" OR "xây dựng" OR "quy hoạch" OR "nhà ở") (thông tư OR "nghị định" OR "quyết định")'), "rss"),
+    ("Google News – Thư viện Pháp luật / PCCC, TCVN", gnews('site:thuvienphapluat.vn ("phòng cháy" OR TCVN OR QCVN)'), "rss"),
+    ("Google News – LuatVietnam / xây dựng", gnews('site:luatvietnam.vn ("xây dựng" OR "quy hoạch" OR "nhà ở" OR "phòng cháy")'), "rss"),
+    ("Google News – Báo Xây dựng", gnews('site:baoxaydung.vn (thông tư OR "nghị định" OR QCVN OR TCVN)'), "rss"),
+    ("Google News – Chính phủ", gnews('site:chinhphu.vn ("nghị định" OR "thông tư") ("xây dựng" OR "quy hoạch" OR "nhà ở" OR "phòng cháy")'), "rss"),
+    ("Google News – Thông tư Bộ Xây dựng", gnews('"TT-BXD"'), "rss"),
+    ("Google News – Nghị định xây dựng", gnews('"NĐ-CP" ("xây dựng" OR "quy hoạch" OR "nhà ở" OR "kiến trúc" OR "phòng cháy")'), "rss"),
+    ("Google News – Quy chuẩn, tiêu chuẩn", gnews('("QCVN" OR "TCVN") ("xây dựng" OR "công trình" OR "kiến trúc")'), "rss"),
 ]
 INCLUDE = r"xây dựng|kiến trúc|quy hoạch|nhà ở|đô thị|bất động sản|phòng cháy|chữa cháy|PCCC|vật liệu|công trình|hạ tầng kỹ thuật|quy chuẩn|tiêu chuẩn|QCVN|TCVN|cây xanh|công viên|chiếu sáng|thoát nước|cấp nước|đất đai|di sản|di tích|nội thất|cảnh quan|thiết kế|giấy phép"
-EXCLUDE = r"hàng hải|đường thủy|hàng không|đăng kiểm|thuyền viên|tàu biển|cảng biển|cảng hàng không|xe cơ giới|mô tô|thi đua|khen thưởng|tuyển dụng|nhân sự|ngân sách|công điện|mưa lớn|bão|nạo vét|đường sắt|Văn bản hợp nhất|VBHN"
+EXCLUDE = r"hàng hải|đường thủy|hàng không|đăng kiểm|thuyền viên|tàu biển|cảng biển|cảng hàng không|xe cơ giới|mô tô|thi đua|khen thưởng|tuyển dụng|nhân sự|ngân sách|công điện|mưa lớn|bão|nạo vét|đường sắt|Văn bản hợp nhất|VBHN|UBND|HĐND|Ủy ban nhân dân tỉnh"
 DOC = re.compile(r"(Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Chỉ thị|Công văn)\s+(?:số\s+)?([0-9][0-9A-Za-zĐđ\.\-]*(?:/[0-9A-Za-zĐđ\.\-]+)+)")
 STD = re.compile(r"\b(QCVN|TCVN)\s+([0-9][0-9\-\.]*:\d{4}(?:/[A-ZĐ]+)?)")
+BARE = re.compile(r"(?<![\w/])(\d{1,5}/(?:(?:19|20)\d\d/)?(NĐ-CP|NQ-CP|QĐ-TTg|QĐ-BXD|TT-BXD|TT-BCA|TT-BKHCN|TT-BTNMT|TT-BNNMT|TT-BVHTTDL|TTLT-[A-ZĐ\-]+|QH1[5-9]|UBTVQH1[5-9]))(?![\w])")
+BARE_T = {"NĐ-CP": "Nghị định", "NQ-CP": "Nghị quyết", "QĐ-TTg": "Quyết định", "QĐ-BXD": "Quyết định", "QH15": "Luật", "QH16": "Luật"}
+class _M:
+    def __init__(s, kind, num, a, b): s._g = (None, kind, num); s._a, s._b = a, b
+    def group(s, i): return s._g[i]
+    def start(s): return s._a
+    def end(s): return s._b
+def find_code(t):
+    m = DOC.search(t) or STD.search(t)
+    if m: return m
+    b = BARE.search(t)
+    if not b: return None
+    suf = b.group(2)
+    kind = BARE_T.get(suf) or ("Thông tư" if suf.startswith("TT") else "Nghị quyết" if "UBTVQH" in suf else "Luật" if suf.startswith("QH") else "Quyết định")
+    return _M(kind, b.group(1), b.start(), b.end())
+
 DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 LOAI = {"Luật": "luat", "Nghị quyết": "nq", "Nghị định": "nd", "Thông tư": "tt", "Quyết định": "qd", "Chỉ thị": "qd", "Công văn": "cv", "QCVN": "qcvn", "TCVN": "tcvn"}
 CD = [(r"phòng cháy|chữa cháy|PCCC|an toàn cháy", "pccc"), (r"cây xanh|công viên|cảnh quan", "canh-quan"), (r"quy hoạch|đô thị|phân loại đô thị", "quy-hoach"), (r"kiến trúc", "kien-truc"),
@@ -55,14 +91,29 @@ def items_from(kind, text, base):
             out.append((html.unescape(t), (it.findtext("link") or base).strip(), it.findtext("pubDate") or ""))
     else:
         text = re.sub(r"(?is)<(script|style).*?</\1>", " ", text)
-        # mỗi thẻ <a> có href + chữ → một dòng; thêm cả các khối chữ
-        for m in re.finditer(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', text):
-            t = html.unescape(re.sub(r"<[^>]+>", " ", m.group(2)))
-            if len(t) > 25:
-                href = m.group(1)
-                if href.startswith("/"):
-                    href = re.match(r"https?://[^/]+", base).group(0) + href
-                out.append((re.sub(r"\s+", " ", t).strip(), href, ""))
+        root = re.match(r"https?://[^/]+", base).group(0)
+        # mỗi văn bản: lấy cửa sổ chữ quanh số hiệu (để có ngày ban hành) + link gần nhất trước nó
+        links = [(m.start(), m.group(1)) for m in re.finditer(r'(?is)<a[^>]+href="([^"#]+)"', text)]
+        plain_parts, pos_map, last = [], [], 0
+        for m in re.finditer(r"<[^>]+>", text):
+            plain_parts.append(text[last:m.start()]); pos_map.append((sum(len(x) for x in plain_parts), m.start())); plain_parts.append(" "); last = m.end()
+        plain_parts.append(text[last:])
+        plain = html.unescape(re.sub(r"[ \t\r\n]+", " ", "".join(plain_parts)))
+        ms = sorted(list(DOC.finditer(plain)) + list(STD.finditer(plain)) + list(BARE.finditer(plain)), key=lambda x: x.start())
+        starts = [x.start() for x in ms]
+        for idx, m in enumerate(ms):
+            nxt = next((st for st in starts[idx + 1:] if st >= m.end()), len(plain))   # cắt ở văn bản kế tiếp
+            win = plain[m.start(): min(nxt, m.end() + 320)]
+            out.append((win.strip(), base, ""))
+        # link chi tiết: nếu trong HTML có thẻ <a> chứa số hiệu thì dùng link đó
+        for i, (t, b, p) in enumerate(out):
+            mm = find_code(t)
+            if not mm: continue
+            code = re.escape(mm.group(2))
+            a = re.search(r'(?is)<a[^>]+href="([^"#]+)"[^>]*>[^<]*' + code, text)
+            if a:
+                href = a.group(1)
+                out[i] = (t, href if href.startswith("http") else root + ("" if href.startswith("/") else "/") + href, p)
     return out
 
 def parse_date(s):
@@ -102,11 +153,13 @@ def main():
         for t, link, pub in lst:
             if not re.search(INCLUDE, t, re.I) or re.search(EXCLUDE, t, re.I):
                 continue
-            m = DOC.search(t) or STD.search(t)
+            m = find_code(t)
             if not m: continue
             code = f"{m.group(1)} {m.group(2)}".strip().rstrip(".")
             k = norm(code)
             if k in have or k in seen or k in ignore: continue
+            yrs = re.findall(r"(?:19|20)\d\d", code)
+            if yrs and int(yrs[0]) < TODAY.year - 1: continue           # văn bản cũ được nhắc lại trong tin tức
             d = parse_date(t[m.end():m.end() + 40]) or parse_date(pub) or parse_date(t)
             if d and (TODAY - d).days > DAYS: continue
             if not d and kind == "html": continue          # trang danh mục: bắt buộc có ngày để tránh lấy văn bản cũ
