@@ -1,0 +1,59 @@
+name: Duyệt bài đóng góp (Google Form → web)
+on:
+  schedule:
+    - cron: "22,52 * * * *"   # mỗi 30 phút
+  workflow_dispatch: {}      # bấm chạy tay trong tab Actions
+permissions:
+  contents: write
+concurrency: site-data
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Đọc bài đã duyệt
+        id: s
+        env:
+          CONTRIB_URL: ${{ secrets.CONTRIB_URL }}
+        run: |
+          out=$(python scripts/contrib_sync.py)
+          echo "$out"
+          echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"
+          (echo "$out" | grep -q "NOTIFY=1" || echo "$out" | grep -q "ALERT=1") && echo "notify=1" >> "$GITHUB_OUTPUT" || echo "notify=0" >> "$GITHUB_OUTPUT"
+      - name: Lưu vào kho
+        if: steps.s.outputs.changed == '1'
+        run: |
+          git config user.name "robot-duyet-bai"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data.json
+          git commit -m "Robot: đăng bài đóng góp đã duyệt $(TZ=Asia/Ho_Chi_Minh date +%d/%m/%Y)"
+          git pull --rebase -q origin main && git push
+      - uses: actions/setup-node@v4
+        if: steps.s.outputs.changed == '1'
+        with:
+          node-version: "22"
+      - name: Đăng lên web
+        if: steps.s.outputs.changed == '1'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CF_TOKEN" | tr -d '[:space:]')
+          export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$CF_ACCOUNT" | tr -d '[:space:]')
+          printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' || export CLOUDFLARE_ACCOUNT_ID=17857943c1eb6bf8a77b8e42ac9f5fea
+          npx --yes wrangler@4 pages deploy site --project-name=niuphotditnem --branch=main --commit-message="contrib-sync-${GITHUB_SHA::7}" --commit-dirty=true
+      - name: Báo qua Telegram
+        if: steps.s.outputs.notify == '1'
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          [ -f contrib_tg.txt ] || exit 0
+          resp=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@contrib_tg.txt" \
+            --data-urlencode "disable_web_page_preview=true")
+          echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }

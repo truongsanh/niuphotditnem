@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}      # bấm chạy tay trong tab Actions
 permissions:
   contents: write
-concurrency: shop-sync
+concurrency: site-data
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -28,7 +28,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data.json
           git commit -m "Robot: cập nhật Sách & dụng cụ từ gian hàng $(TZ=Asia/Ho_Chi_Minh date +%d/%m/%Y)"
-          git push
+          git pull --rebase -q origin main && git push
       - uses: actions/setup-node@v4
         if: steps.s.outputs.changed == '1'
         with:
