@@ -161,7 +161,7 @@ def main():
     web_head = git("log", "-1", "--format=%H", "--", "site", "functions", "wrangler.toml") or head   # lần đổi gần nhất của chính web
     base = git("rev-list", "-1", "--before=" + START.isoformat(), "HEAD") or git("rev-list", "--max-parents=0", "HEAD").split("\n")[0]
     now_d, old_d = data_at("HEAD"), data_at(base) or {}
-    out = [f"📊 <b>NIU PHỚT DỊT NEM</b>\n<i>Tóm tắt cuối ngày · {NOW:%d/%m/%Y} · {NOW:%H:%M}</i>"]
+    out = [f"📊 <b>NIU PHỚT DỊT NEM</b>\n<i>{"Báo cáo theo yêu cầu" if os.environ.get("REPORT_KIND") == "theo-yeu-cau" else "Tóm tắt cuối ngày"} · {NOW:%d/%m/%Y} · {NOW:%H:%M}</i>"]
     warn = []
 
     # ---- tình trạng web

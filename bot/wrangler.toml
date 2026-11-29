@@ -1,0 +1,14 @@
+# Bot hẹn giờ + Telegram cho Niu phớt Dịt Nem (Cloudflare Worker riêng, không phải trang web). Đăng bằng .github/workflows/bot-deploy.yml
+name = "niuphotditnem-bot"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[triggers]
+# giờ UTC (Việt Nam = UTC+7). Phải khớp hàm jobsFor() trong worker.js
+crons = [
+  "8,23,38,53 * * * *",   # phút 8,38: Shopee · phút 23,53: duyệt bài đóng góp
+  "54 22 * * *",          # 5:54 sáng: quét văn bản mới
+  "1 10 * * *",           # 17:01: tóm tắt cuối ngày
+  "17 1 * * 1",           # 8:17 sáng thứ Hai: kiểm tra link
+]

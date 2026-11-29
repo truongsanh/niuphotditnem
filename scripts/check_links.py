@@ -91,6 +91,8 @@ def main():
     for u in ssl_bad: print(f"\n[LƯU Ý] {u}: {res[u][3]}")
     json.dump(report, open(os.path.join(ROOT, "links_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     bad = [x for x in report if x["trang_thai"] in ("hỏng", "nghi hỏng")]
+    if not bad and os.environ.get("LUON_BAO") == "1":           # chạy do bấm nút trên Telegram: luôn báo kết quả
+        open(os.path.join(ROOT, "links_tg.txt"), "w", encoding="utf-8").write(f"✅ Kiểm tra link: cả {len(uses)} link đều mở được ({len(groups.get('chặn robot', []))} trang chặn máy tự động, người dùng vẫn mở bình thường).")
     if bad:
         msg = [f"🔗 Kiểm tra link: {len(bad)} link hỏng / {len(uses)} link"] + [f"• {cut(x['link'], 70)}\n  ({x['ghi_chu']}; ở {x['dung_o'][0]})" for x in bad[:15]]
         if len(bad) > 15: msg.append(f"… và {len(bad) - 15} link khác")

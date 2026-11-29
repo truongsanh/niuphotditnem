@@ -10,6 +10,10 @@ on:
         description: "Chỉ thử các link này (cách nhau bằng dấu cách). Để trống = kiểm tra toàn bộ web."
         required: false
         default: ""
+      luon_bao:
+        description: "Luôn gửi kết quả qua Telegram (kể cả khi không có link hỏng)"
+        required: false
+        default: "0"
 permissions:
   contents: read
 jobs:
@@ -20,6 +24,7 @@ jobs:
       - name: Kiểm tra link
         env:
           CHI_KIEM: ${{ inputs.chi_kiem }}
+          LUON_BAO: ${{ inputs.luon_bao }}
         run: python3 scripts/check_links.py
       - name: Báo Telegram nếu có link hỏng
         if: hashFiles('links_tg.txt') != ''

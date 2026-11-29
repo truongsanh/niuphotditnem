@@ -26,6 +26,7 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 - `scripts/check_data.py` – kiểm tra data.json (trạng thái, nhóm, link https, id trùng…); chủ đề hợp lệ lấy từ `var CD` trong index.html.
 - `functions/api/chat.js` có giới hạn lượt hỏi theo IP (8/phút, 40/giờ, 120/ngày) và chỉ nhận yêu cầu từ chính trang web.
 - Giao diện điện thoại (≤700px): thanh điều hướng cố định ở đáy (icon `NAVI`); 3 nút nổi một hàng ngay trên thanh: Ủng hộ + Gợi ý dụng cụ (tròn, chỉ biểu tượng) bên trái, Trợ lý AI bên phải; tự ẩn khi đang cuộn. Chủ dự án muốn GIỮ 2 nút nổi này (không chuyển xuống cuối trang).
+- `bot/` – Cloudflare Worker `niuphotditnem-bot` (đăng bằng `.github/workflows/bot-deploy.yml`): (1) **đồng hồ hẹn giờ thay GitHub** – lịch `schedule:` của GitHub Actions KHÔNG chạy với repo này (đã kiểm chứng 29/11/2026), nên Worker gọi workflow_dispatch theo cron trong `bot/wrangler.toml` (Shopee phút 8/38, duyệt bài 23/53, quét văn bản 5:54, tóm tắt 17:01, kiểm tra link 8:17 thứ Hai); (2) **nút bấm Telegram** (📊 Báo cáo ngay, 🔗 Kiểm tra link, 🛍 Cập nhật Shopee, 📜 Quét văn bản) chỉ nhận lệnh từ TELEGRAM_CHAT_ID. Cần secret CLOUDFLARE_WORKERS_TOKEN + GH_DISPATCH_TOKEN. Thêm robot mới thì thêm cron vào wrangler.toml và jobsFor() trong worker.js.
 - Hướng dẫn cài đặt cho người: `HUONG_DAN.md`.
 
 ## Chạy thử

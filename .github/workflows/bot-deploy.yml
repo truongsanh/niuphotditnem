@@ -1,0 +1,65 @@
+name: Đăng bot Telegram + hẹn giờ (Cloudflare Worker)
+# Đăng bot/worker.js lên Cloudflare Workers, cài khóa bí mật, nối Telegram (webhook + nút bấm).
+# Cần 2 secret do chủ dự án tạo: CLOUDFLARE_WORKERS_TOKEN (mẫu "Edit Cloudflare Workers") và GH_DISPATCH_TOKEN (quyền Actions: Read and write trên repo này).
+on:
+  push:
+    branches: [main]
+    paths: ["bot/**", ".github/workflows/bot-deploy.yml"]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: bot-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Kiểm tra khóa
+        env:
+          CFW: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          GHD: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: |
+          [ -n "$CFW" ] || { echo "::error::Thiếu secret CLOUDFLARE_WORKERS_TOKEN (Cloudflare → API Tokens → mẫu 'Edit Cloudflare Workers')."; exit 1; }
+          [ -n "$GHD" ] || { echo "::error::Thiếu secret GH_DISPATCH_TOKEN (GitHub → Fine-grained token, repo niuphotditnem, quyền Actions: Read and write)."; exit 1; }
+      - name: Đăng Worker và cài khóa bí mật
+        working-directory: bot
+        env:
+          CFW: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GHD: ${{ secrets.GH_DISPATCH_TOKEN }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CFW" | tr -d '[:space:]')
+          export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$CF_ACCOUNT" | tr -d '[:space:]')
+          printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' || export CLOUDFLARE_ACCOUNT_ID=17857943c1eb6bf8a77b8e42ac9f5fea
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          SECRET=$(printf '%s-niuphot-webhook' "$TOKEN" | sha256sum | cut -c1-48)
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://niuphotditnem-bot\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          [ -n "$URL" ] || { echo "::error::Không thấy địa chỉ workers.dev. Nếu log báo cần đăng ký subdomain: vào Cloudflare → Workers & Pages → mở trang Workers một lần để tạo subdomain *.workers.dev, rồi chạy lại."; exit 1; }
+          echo "WORKER_URL=$URL" >> "$GITHUB_ENV"
+          printf '%s' "$TOKEN" | npx --yes wrangler@4 secret put TG_TOKEN
+          printf '%s' "$CHAT" | npx --yes wrangler@4 secret put TG_CHAT
+          printf '%s' "$SECRET" | npx --yes wrangler@4 secret put TG_SECRET
+          printf '%s' "$GHD" | tr -d '[:space:]' | npx --yes wrangler@4 secret put GH_TOKEN
+      - name: Nối Telegram (webhook, lệnh, nút bấm)
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          SECRET=$(printf '%s-niuphot-webhook' "$TOKEN" | sha256sum | cut -c1-48)
+          API="https://api.telegram.org/bot${TOKEN}"
+          curl -s "$API/setWebhook" --data-urlencode "url=${WORKER_URL}/tg" --data-urlencode "secret_token=${SECRET}" \
+            --data-urlencode 'allowed_updates=["message"]' --data-urlencode "drop_pending_updates=true" | tee /dev/stderr | grep -q '"ok":true'
+          curl -s "$API/setMyCommands" -H 'content-type: application/json' -d '{"commands":[
+            {"command":"baocao","description":"📊 Báo cáo tổng hợp ngay"},
+            {"command":"kiemtralink","description":"🔗 Kiểm tra link trên web"},
+            {"command":"shopee","description":"🛍 Cập nhật sản phẩm Shopee"},
+            {"command":"quetvanban","description":"📜 Quét văn bản mới"}]}' | grep -q '"ok":true'
+          curl -s "$API/sendMessage" -H 'content-type: application/json' -d "{\"chat_id\":\"${CHAT}\",\"text\":\"🤖 Bot Niu phớt Dịt Nem đã sẵn sàng.\\n\\nBấm các nút bên dưới để nhận báo cáo hoặc chạy robot ngay. Báo cáo tự động vẫn gửi như cũ.\",\"reply_markup\":{\"keyboard\":[[\"📊 Báo cáo ngay\"],[\"🔗 Kiểm tra link\",\"🛍 Cập nhật Shopee\"],[\"📜 Quét văn bản\"]],\"resize_keyboard\":true,\"is_persistent\":true}}" | grep -q '"ok":true'
+          echo "Bot đã nối Telegram: ${WORKER_URL}"
