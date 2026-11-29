@@ -85,3 +85,11 @@ Hai lớp này bổ sung cho nhau: robot GitHub báo nhanh qua Telegram, còn Cl
 ## Sửa web thủ công
 
 Sửa file trong `site/`, rồi commit lên nhánh `main`. Web tự đăng lại, không cần kéo file zip.
+
+## Trợ lý AI (khung chat góc phải màn hình)
+
+- **Cách trả lời:** trợ lý tìm trong dữ liệu của cẩm nang (văn bản, mục tra cứu, quy trình) trước, rồi nhờ AI viết câu trả lời dựa trên đúng các tài liệu đó, kèm nút dẫn tới mục liên quan.
+- **Bản trên Cloudflare dùng Workers AI** (file `functions/api/chat.js`), gói miễn phí 10.000 neurons mỗi ngày. Không cần khóa API: quyền dùng AI khai báo sẵn trong `wrangler.toml` (`[ai] binding = "AI"`).
+- **Điều kiện để AI chạy:** web phải được đăng bằng GitHub Actions (`deploy.yml`). Cách kéo thả file zip trên trang Cloudflare không chạy được thư mục `functions/`, nên khi đó trợ lý chỉ ở chế độ tra cứu (liệt kê các mục liên quan, không có AI viết câu trả lời).
+- **Khi hết hạn mức miễn phí trong ngày:** trợ lý tự chuyển về chế độ tra cứu, sang ngày hôm sau lại chạy bình thường.
+- **Đổi mô hình AI:** đặt biến môi trường `AI_MODEL` trong phần cài đặt dự án Pages trên Cloudflare. Mặc định dùng `@cf/google/gemma-4-26b-a4b-it`, dự phòng `@cf/zai-org/glm-4.7-flash`.

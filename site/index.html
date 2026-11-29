@@ -138,6 +138,24 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .foot{max-width:1080px;margin:0 auto;padding:22px 20px 40px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}.foot .who{text-align:right}@media(max-width:600px){.foot .who{text-align:left}}.foot .tag{margin-top:6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.foot b{color:var(--ink2);font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--ink2)}
 .chk input{accent-color:var(--acc)}
+
+.cbtn{position:fixed;right:16px;bottom:16px;z-index:60;border:0;border-radius:999px;background:var(--acc,#1d5c4a);color:#fff;padding:12px 16px;font:600 14px/1 inherit;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer;display:flex;gap:8px;align-items:center}
+.cbtn .dot{width:8px;height:8px;border-radius:50%;background:#7ee2a8}
+.cpanel{position:fixed;right:16px;bottom:16px;z-index:61;width:380px;max-width:calc(100vw - 32px);height:min(620px,calc(100vh - 32px));background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);display:none;flex-direction:column;overflow:hidden}
+.cpanel.on{display:flex}.cbtn.hide{display:none}
+.chd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.chd b{font-size:15px}.chd small{display:block;color:var(--mut);font-size:11.5px;font-weight:400}.chd button{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+.cbody{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.cm{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.cm.u{align-self:flex-end;background:var(--acc,#1d5c4a);color:#fff;border-bottom-right-radius:4px}
+.cm.a{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--line);border-bottom-left-radius:4px}
+.cm .refs{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;white-space:normal}.cm .refs a{font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:inherit}
+.cm .via{display:block;margin-top:6px;font-size:11px;color:var(--mut);white-space:normal}
+.csug{display:flex;flex-wrap:wrap;gap:6px}.csug button{border:1px solid var(--line);background:var(--surface,#fff);border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.cin{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface,#fff)}.cin textarea{flex:1;resize:none;height:42px!important;min-height:0!important;max-height:120px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;background:var(--bg)}.cin button{border:0;border-radius:12px;background:var(--acc,#1d5c4a);color:#fff;padding:0 14px;height:42px;font:600 14px inherit;cursor:pointer}.cin button:disabled{opacity:.5}
+.cnote{font-size:10.5px;color:var(--mut);text-align:center;padding:0 10px 8px;background:var(--surface,#fff)}
+body.chat-open .aff{display:none}
+.aff{bottom:76px!important}
+@media(max-width:700px){.cpanel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:100%;border-radius:0}.cbtn{right:12px;bottom:12px;padding:12px 14px}.aff{bottom:70px!important}}
 </style>
 </head>
 <body>
@@ -486,6 +504,79 @@ async function initDb(){
 
 var hl=document.getElementById("home-link");if(hl){var goHome=function(){view="home";curG=null;var q=document.getElementById("q");if(q)q.value="";render();window.scrollTo(0,0);};hl.onclick=goHome;hl.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome();}};}
 var affI=0,affOff=false;
+
+/* ---------- Trợ lý AI ---------- */
+var chatH=[],chatBusy=false,sampleFn,apiOK=null;
+var CHAT_SYS="Bạn là trợ lý AI của web \"Niu phớt Dịt Nem – Cẩm nang tra cứu dữ liệu Kiến trúc sư online\" (đề tài NCKH, Khoa Kiến trúc, Đại học Duy Tân), hỗ trợ sinh viên kiến trúc. Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng, có thể gạch đầu dòng. Ưu tiên dùng TÀI LIỆU TRONG CẨM NANG được cung cấp; khi nêu văn bản phải ghi đúng số hiệu và trạng thái hiệu lực như trong tài liệu (hl=đang hiệu lực, sap=sắp có hiệu lực, thay=sắp bị thay thế, kt=cần kiểm tra, dt=dự thảo, hh=hết hiệu lực). Không bịa số hiệu, điều khoản hay con số. Nếu tài liệu không đủ, nói rõ cẩm nang chưa có dữ liệu và có thể trả lời theo kiến thức chung nhưng ghi rõ là chưa đối chiếu. Với nội dung pháp lý hoặc kỹ thuật quan trọng, nhắc người dùng đối chiếu văn bản gốc. Không dùng định dạng bảng.";
+function chatCtx(q){
+ var items=[];
+ allEntries().forEach(function(e){items.push({kind:"e",ref:e,text:(e.t||"")+" "+(e.k||"")+" "+(e.x||"")});});
+ D.regs.forEach(function(r){items.push({kind:"r",ref:r,text:r.c+" "+r.n+" "+(r.note||"")+" "+(CD[r.cd]||"")});});
+ (D.steps||[]).forEach(function(st){items.push({kind:"s",ref:st,text:st.t+" "+st.x+" quy trình thủ tục"});});
+ var QW={"khong":1,"con":1,"hieu":1,"luc":1,"gi":1,"nao":1,"nhung":1,"can":1,"bao":1,"nhieu":1,"sao":1,"hoi":1,"toi":1,"minh":1,"ban":1,"giup":1,"cho":1,"biet":1,"la":1,"ve":1,"thi":1,"phai":1,"lam":1,"gom":1};
+ var qc=fold(q).split(/[^a-z0-9:\/\.\-]+/).filter(function(w){return w&&!QW[w]}).join(" ")||q;
+ var hits=bm25(items,qc,0.3);
+ var codes=(q.match(/\d[\d\-\.]*[:\/]\d{2,4}/g)||[]).map(fold);
+ if(codes.length){var ex=items.filter(function(it){return it.kind==="r"&&codes.some(function(c){return new RegExp("(^|[^0-9])"+c.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")).test(fold(it.ref.c))})}).map(function(it){return {d:it,s:1e6}});
+  ex.sort(function(a,b){return a.d.ref.c.length-b.d.ref.c.length});hits=ex.concat(hits.filter(function(h){return ex.every(function(e){return e.d!==h.d})}));}
+ hits=hits.slice(0,7);
+ var ctx=hits.map(function(h,i){var d=h.d,r=d.ref;
+  if(d.kind==="r")return "["+(i+1)+"] VĂN BẢN "+r.c+" – "+r.n+" | trạng thái: "+r.st+(r.ef?" | "+r.ef:"")+(r.note?" | ghi chú: "+r.note:"");
+  if(d.kind==="s")return "["+(i+1)+"] QUY TRÌNH bước "+r.n+": "+r.t+" – "+r.x;
+  return "["+(i+1)+"] MỤC "+(r.t||"")+": "+String(r.x||"").slice(0,900);}).join("\n");
+ return {hits:hits,ctx:ctx.slice(0,7000)};
+}
+function chatRefs(hits){
+ if(!hits.length)return "";
+ return '<div class="refs">'+hits.slice(0,5).map(function(h,i){var d=h.d,r=d.ref,lab=d.kind==="r"?r.c:d.kind==="s"?"Quy trình bước "+r.n:(r.t||"Mục");
+  return '<a href="#" data-k="'+d.kind+'" data-i="'+esc(d.kind==="r"?r.c:d.kind==="e"?(r.g||""):"")+'">'+esc(String(lab).slice(0,48))+'</a>';}).join("")+'</div>';
+}
+function mdLite(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4}\s*/gm,"");}
+function chatAdd(role,html){var b=$("cbody"),d=document.createElement("div");d.className="cm "+role;d.innerHTML=html;b.appendChild(d);b.scrollTop=b.scrollHeight;return d;}
+function chatRefClick(e){var a=e.target.closest("a[data-k]");if(!a)return;e.preventDefault();var k=a.getAttribute("data-k"),v=a.getAttribute("data-i");
+ if(k==="r"){qF=v;statusF=loaiF=cdF=gF=yF=cqF="all";pageN=40;view="regs";}else if(k==="s"){view="steps";}else{var g=D.groups.filter(function(x){return x.id===v})[0];if(g){curG=g.id;view="group";}}
+ if(window.innerWidth<=700)chatToggle(false);render();window.scrollTo(0,0);}
+async function getSample(){if(sampleFn!==undefined)return sampleFn;sampleFn=null;try{if(typeof claude!=="undefined"&&claude.use)sampleFn=await claude.use("sample");}catch(e){sampleFn=null;}return sampleFn;}
+async function askApi(q,ctx){
+ if(apiOK===false||location.protocol==="file:")return null;
+ var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},45000);
+ try{var r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:q,ctx:ctx,history:chatH.slice(-6)}),signal:ctl.signal});
+  clearTimeout(tm);var ct=r.headers.get("content-type")||"";
+  if(!r.ok||ct.indexOf("json")<0){if(r.status===404||ct.indexOf("json")<0)apiOK=false;return null;}
+  var j=await r.json();apiOK=true;return j.answer||null;}catch(e){clearTimeout(tm);return null;}
+}
+async function chatSend(q){
+ q=(q||"").trim();if(!q||chatBusy)return;chatBusy=true;$("csend").disabled=true;
+ var sg=document.querySelector(".csug");if(sg)sg.remove();
+ chatAdd("u",esc(q));var box=chatAdd("a",'<span class="mut">Đang tra cứu cẩm nang…</span>');
+ var c=chatCtx(q),refs=chatRefs(c.hits),answer=null,via="";
+ var userMsg="TÀI LIỆU TRONG CẨM NANG:\n"+(c.ctx||"(không tìm thấy mục liên quan)")+"\n\nCÂU HỎI: "+q;
+ try{
+  var sp=await getSample();
+  if(sp){var msgs=[{role:"user",content:CHAT_SYS+"\n\n(Bắt đầu hội thoại)"},{role:"assistant",content:"Đã hiểu."}].concat(chatH.slice(-6)).concat([{role:"user",content:userMsg}]);
+   var res=await sp(msgs,{cache:false,modelTier:"quick",onText:function(o){box.innerHTML=mdLite(o.text||"");$("cbody").scrollTop=1e9;}});
+   answer=res&&res.text;via="Claude";}
+ }catch(e){answer=null;if(e&&e.code==="not_granted")sampleFn=null;}
+ if(!answer){box.innerHTML='<span class="mut">Đang hỏi trợ lý AI…</span>';answer=await askApi(q,c.ctx);if(answer)via="Workers AI";}
+ if(answer){box.innerHTML=mdLite(answer)+refs+'<span class="via">Trả lời bởi AI ('+via+') dựa trên dữ liệu cẩm nang, có thể sai. Hãy đối chiếu văn bản gốc.</span>';
+  chatH.push({role:"user",content:q});chatH.push({role:"assistant",content:answer.slice(0,1500)});}
+ else if(c.hits.length){box.innerHTML="Mình tìm thấy các mục liên quan trong cẩm nang:\n\n"+c.hits.slice(0,5).map(function(h){var d=h.d,r=d.ref;return d.kind==="r"?"• <b>"+esc(r.c)+"</b> – "+esc(r.n)+" ("+esc((ST[r.st]||ST.kt)[0])+")":d.kind==="s"?"• Quy trình bước "+r.n+": <b>"+esc(r.t)+"</b>":"• <b>"+esc(r.t||"")+"</b>: "+esc(String(r.x||"").slice(0,160))+"…";}).join("\n")+refs+'<span class="via">Chế độ tra cứu (AI chưa bật trên bản web này). Bấm vào mục để xem chi tiết.</span>';}
+ else box.innerHTML="Cẩm nang chưa có dữ liệu khớp câu hỏi này. Bạn thử dùng từ khóa khác (ví dụ số hiệu văn bản, loại công trình), hoặc tra trong tab Văn bản.";
+ $("cbody").scrollTop=1e9;chatBusy=false;$("csend").disabled=false;
+}
+function chatToggle(on){var p=$("cpanel");if(!p)return;p.classList.toggle("on",on);$("cbtn").classList.toggle("hide",on);document.body.classList.toggle("chat-open",on);if(on)setTimeout(function(){$("cq").focus()},50);}
+function chatInit(){
+ var b=document.createElement("button");b.id="cbtn";b.className="cbtn";b.innerHTML='<span class="dot"></span>Trợ lý AI';b.onclick=function(){chatToggle(true)};
+ var p=document.createElement("div");p.id="cpanel";p.className="cpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trợ lý AI");
+ p.innerHTML='<div class="chd"><div><b>Trợ lý AI Niu phớt</b><small>Hỏi về quy chuẩn, tiêu chuẩn, thủ tục, thiết kế</small></div><button id="cx" aria-label="Đóng">×</button></div><div class="cbody" id="cbody"></div><div class="cin"><textarea id="cq" placeholder="Nhập câu hỏi…" rows="1"></textarea><button id="csend">Gửi</button></div><div class="cnote">AI có thể sai. Thông tin pháp lý cần đối chiếu văn bản gốc.</div>';
+ document.body.appendChild(b);document.body.appendChild(p);
+ chatAdd("a","Chào bạn 👋 Mình là trợ lý AI của cẩm nang. Mình tra trong "+D.regs.length+" văn bản và các mục tra cứu của web rồi trả lời bạn. Bạn muốn hỏi gì?");
+ var sg=document.createElement("div");sg.className="csug";["Xin phép xây nhà ở 3 tầng cần những gì?","Tiêu chuẩn thiết kế trường mầm non?","QCVN 06:2022 còn hiệu lực không?","Hồ sơ hoàn công gồm những gì?"].forEach(function(t){var x=document.createElement("button");x.textContent=t;x.onclick=function(){chatSend(t)};sg.appendChild(x);});$("cbody").appendChild(sg);
+ $("cx").onclick=function(){chatToggle(false)};$("csend").onclick=function(){var v=$("cq").value;$("cq").value="";chatSend(v);};
+ $("cq").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("csend").click();}};
+ $("cbody").addEventListener("click",chatRefClick);
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")chatToggle(false);});
+}
 function affShow(){var el=document.getElementById("aff");if(!D||!D.aff||!D.aff.length||affOff){if(el)el.remove();return;}
  var L=D.aff.filter(function(a){return /^https?:\/\//.test(a.link||"")});if(!L.length)return;
  var g=view==="group"?curG:null,P=L.filter(function(a){return g&&a.nhom===g}),O=L.filter(function(a){return !a.nhom||a.nhom==="chung"}),pool=P.length?P.concat(O):O.length?O:L;
@@ -494,7 +585,7 @@ function affShow(){var el=document.getElementById("aff");if(!D||!D.aff||!D.aff.l
  el.querySelector(".x").onclick=function(){affOff=true;el.remove();};var nx=el.querySelector(".nx");if(nx)nx.onclick=function(){affI++;affShow();};}
 idbAll().then(function(a){MY=a||[];});
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
- D=j;render();
+ D=j;render();try{chatInit();}catch(e){console.error(e)}
  if(typeof claude!=="undefined"&&claude.use)initDb();
 }).catch(function(){$("main").innerHTML='<div class="card">Không tải được dữ liệu.</div>';});
 })();

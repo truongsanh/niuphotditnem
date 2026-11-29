@@ -2,7 +2,7 @@ name: Đăng web lên Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths: ["site/**", "functions/**", "wrangler.toml"]
   workflow_dispatch: {}
 jobs:
   deploy:
