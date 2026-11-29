@@ -1,7 +1,9 @@
 name: Kiểm tra link hỏng
-# Mở thử mọi link ra ngoài của web (văn bản, tài liệu PDF, sản phẩm Shopee, trang tĩnh) và in báo cáo.
-# Chạy tay: tab Actions -> "Kiểm tra link hỏng" -> Run workflow.
+# Mở thử mọi link ra ngoài của web (văn bản, tài liệu PDF, sản phẩm Shopee, trang tĩnh).
+# Tự chạy 8:17 sáng thứ Hai; có link hỏng -> báo Telegram. Chạy tay: tab Actions -> "Kiểm tra link hỏng" -> Run workflow.
 on:
+  schedule:
+    - cron: "17 1 * * 1"     # 8:17 sáng thứ Hai giờ Việt Nam
   workflow_dispatch:
     inputs:
       chi_kiem:
@@ -19,3 +21,13 @@ jobs:
         env:
           CHI_KIEM: ${{ inputs.chi_kiem }}
         run: python3 scripts/check_links.py
+      - name: Báo Telegram nếu có link hỏng
+        if: hashFiles('links_tg.txt') != ''
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          resp=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text@links_tg.txt" --data-urlencode "disable_web_page_preview=true")
+          echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }
