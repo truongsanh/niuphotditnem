@@ -239,7 +239,7 @@ function yBucket(y){if(!y)return "none";if(y<1990)return "<1990";if(y<2000)retur
 var YB=[["2025","2025 – nay"],["2020","2020 – 2024"],["2010","2010 – 2019"],["2000","2000 – 2009"],["1990","1990 – 1999"],["<1990","Trước 1990"],["none","Không rõ năm"]];
 function regs(m){
  var GN={};D.groups.forEach(function(g){GN[g.id]=g.name});GN.all="Áp dụng chung mọi loại";
- var showKho=khoF||!!qF||statusF!=="all";
+ var showKho=!!qF||statusF!=="all";
  function pass(r,skip){var t=nrm(qF);return (showKho||isCore(r))&&(skip==="st"||statusF==="all"||r.st===statusF)&&(skip==="loai"||loaiF==="all"||r.loai===loaiF)&&(skip==="cd"||cdF==="all"||r.cd===cdF)&&(skip==="g"||gF==="all"||r.g.indexOf(gF)>=0||(gF!=="all"&&r.g.indexOf("all")>=0))&&(skip==="y"||yF==="all"||yBucket(r.y)===yF)&&(skip==="cq"||cqF==="all"||(r.tinh||"tq")===cqF)&&(!t||t.split(/\s+/).every(function(w){return nrm(r.c+" "+r.n+" "+(r.note||"")).indexOf(w)>=0}));}
  function sel(id,label,cur,opts,skip,getter){
   var cnt={};D.regs.forEach(function(r){if(pass(r,skip)){var ks=getter(r);(Array.isArray(ks)?ks:[ks]).forEach(function(k){cnt[k]=(cnt[k]||0)+1})}});
@@ -258,7 +258,7 @@ function regs(m){
  var any=statusF!=="all"||loaiF!=="all"||cdF!=="all"||gF!=="all"||yF!=="all"||cqF!=="all"||qF;
  var nKho=D.regs.filter(function(r){return !isCore(r)}).length,nCore=D.regs.length-nKho;
  var h='<div class="hero2"><h2>Văn bản pháp luật, quy chuẩn &amp; tiêu chuẩn</h2><p class="mut" style="margin:6px 0 10px">'+D.regs.length+' văn bản: luật, nghị định, thông tư, QCVN, TCVN và tiêu chuẩn ngành về xây dựng, kiến trúc, quy hoạch, nội thất, cảnh quan. Văn bản ghi "Cần kiểm tra" là chưa đối chiếu bản gốc.</p></div>'
- +'<div class="khobar'+(showKho?' on':'')+'"><div><b>'+(showKho?'Đang hiện cả Kho tham khảo':'Đang hiện '+nCore+' văn bản dùng được')+'</b><span>'+(showKho?(khoF?'Gồm '+nKho+' tiêu chuẩn cũ chưa rà soát và văn bản hết hiệu lực (có nhãn "Kho tham khảo").':'Kho tham khảo tự hiện khi bạn tìm hoặc lọc theo trạng thái.'):'Kho tham khảo: '+nKho+' tiêu chuẩn cũ chưa rà soát và văn bản hết hiệu lực – ẩn để danh sách gọn.')+'</span></div>'+(qF||statusF!=="all"?'':'<button class="btn sm" id="khot">'+(khoF?'Ẩn kho tham khảo':'Hiện kho tham khảo')+'</button>')+'</div>'
+ +'<div class="khobar'+(showKho?' on':'')+'"><b>'+(showKho?'Đang tìm trong toàn bộ '+D.regs.length+' văn bản (gồm cả văn bản cũ, hết hiệu lực)':'Đang hiện '+nCore+'/'+D.regs.length+' văn bản có hiệu lực')+'</b></div>'
  +'<div class="fbox"><input id="rq" placeholder="Tìm số hiệu, tên (gõ không dấu cũng được)…" value="'+esc(qF)+'">'
  +'<div class="fgrid">'+sel("qf","Phạm vi",cqF,cqO,"cq",function(r){return r.tinh||"tq"})
  +sel("lf","Loại văn bản",loaiF,loO,"loai",function(r){return r.loai})
@@ -273,7 +273,6 @@ function regs(m){
  function on(id,fn){$(id).onchange=function(){fn(this.value);pageN=40;render();};}
  on("sf",function(v){statusF=v});on("lf",function(v){loaiF=v});on("cf",function(v){cdF=v});on("gf",function(v){gF=v});on("yf",function(v){yF=v});on("qf",function(v){cqF=v});on("of",function(v){sortF=v});
  if($("fclr"))$("fclr").onclick=function(e){e.preventDefault();statusF=loaiF=cdF=gF=yF=cqF="all";qF="";khoF=false;pageN=40;render();};
- if($("khot"))$("khot").onclick=function(){khoF=!khoF;pageN=40;render();};
  if($("more"))$("more").onclick=function(){var y=window.scrollY;pageN+=40;render();window.scrollTo(0,y);};
  var tmr;$("rq").oninput=function(){var v=this.value,p=this.selectionStart;clearTimeout(tmr);tmr=setTimeout(function(){qF=v;pageN=40;render();var e=$("rq");if(e){e.focus();e.setSelectionRange(p,p);}},250);};
 }
