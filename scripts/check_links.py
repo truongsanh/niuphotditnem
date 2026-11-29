@@ -40,6 +40,8 @@ def fetch(url):
             last = e
             if "CERTIFICATE" in str(e).upper(): continue
             break
+    if "reset" in str(last).lower() or "timed out" in str(last).lower():   # trang ngắt kết nối khi bị mở dồn dập (vd. Shopee)
+        return "chặn robot", 0, url, "trang ngắt kết nối khi máy mở dồn dập – thường vẫn mở được bằng trình duyệt"
     return "hỏng", 0, url, f"không kết nối được ({str(last)[:80]})"
 
 
