@@ -2,8 +2,7 @@ name: Kiểm tra link hỏng
 # Mở thử mọi link ra ngoài của web (văn bản, tài liệu PDF, sản phẩm Shopee, trang tĩnh).
 # Tự chạy 8:17 sáng thứ Hai; có link hỏng -> báo Telegram. Chạy tay: tab Actions -> "Kiểm tra link hỏng" -> Run workflow.
 on:
-  schedule:
-    - cron: "17 1 * * 1"     # 8:17 sáng thứ Hai giờ Việt Nam
+  # Hẹn giờ do bot Cloudflare (bot/wrangler.toml) gọi qua workflow_dispatch – lịch schedule của GitHub không chạy với repo này.
   workflow_dispatch:
     inputs:
       chi_kiem:

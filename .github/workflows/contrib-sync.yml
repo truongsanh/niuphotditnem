@@ -1,7 +1,6 @@
 name: Duyệt bài đóng góp (Google Form → web)
 on:
-  schedule:
-    - cron: "23,53 * * * *"   # mỗi 30 phút
+  # Hẹn giờ do bot Cloudflare (bot/wrangler.toml) gọi qua workflow_dispatch – lịch schedule của GitHub không chạy với repo này.
   workflow_dispatch: {}      # bấm chạy tay trong tab Actions
 permissions:
   contents: write

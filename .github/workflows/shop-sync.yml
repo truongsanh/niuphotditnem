@@ -1,7 +1,6 @@
 name: Đồng bộ Sách & dụng cụ từ gian hàng Shopee
 on:
-  schedule:
-    - cron: "8,38 * * * *"   # mỗi 30 phút
+  # Hẹn giờ do bot Cloudflare (bot/wrangler.toml) gọi qua workflow_dispatch – lịch schedule của GitHub không chạy với repo này.
   workflow_dispatch:         # bấm chạy tay trong tab Actions
     inputs:
       thu_telegram:

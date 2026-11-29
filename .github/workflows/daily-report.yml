@@ -1,7 +1,6 @@
 name: Tóm tắt cuối ngày (Telegram 17h00)
 on:
-  schedule:
-    - cron: "1 10 * * *"     # 17:00 giờ Việt Nam (GitHub có thể trễ vài phút)
+  # Hẹn giờ do bot Cloudflare (bot/wrangler.toml) gọi qua workflow_dispatch – lịch schedule của GitHub không chạy với repo này.
   workflow_dispatch:         # bấm chạy tay hoặc bấm "📊 Báo cáo ngay" trên Telegram
     inputs:
       kieu:
