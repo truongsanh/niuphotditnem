@@ -101,6 +101,15 @@ def norm(s):
     return re.sub(r"[^0-9a-z]", "", s)
 
 def get(url):
+    import time, urllib.error
+    if "news.google.com" in url: time.sleep(4)            # giãn cách để Google không chặn (503)
+    for i in range(3):
+        try: return _get(url)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and i < 2: time.sleep(20 * (i + 1)); continue
+            raise
+
+def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.5"})
     with urllib.request.urlopen(req, timeout=40) as r:
