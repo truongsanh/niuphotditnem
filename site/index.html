@@ -237,17 +237,27 @@ body.afx-open .dnp{opacity:0;pointer-events:none}
 /* ---------- Điện thoại: thanh điều hướng ở đáy + dải gợi ý trong trang (thay 3 nút nổi) ---------- */
 .ni,.ns{display:none}.mstrip{display:none}
 @media(max-width:700px){
-body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:58;width:100%;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:5px 2px 4px;font-size:11px;font-weight:500;line-height:1.1;border-radius:12px;white-space:nowrap;color:var(--mut)}
 .tabs button.on{background:var(--acc-soft);color:var(--acc);box-shadow:none;font-weight:600}
 .tabs .ni{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs .nl{display:none}.tabs .ns{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.afx,.dnp{display:none!important}
-.cbtn{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;padding:12px 15px}
+/* 3 nút nổi xếp một hàng ngay trên thanh điều hướng: 2 nút tròn nhỏ bên trái, Trợ lý AI bên phải */
+.cbtn{bottom:calc(74px + env(safe-area-inset-bottom));right:12px;padding:0 15px;height:44px}
+.dnp{left:12px!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;width:44px;height:44px;padding:0!important;justify-content:center;gap:0}
+.dnp .dnp-tx{display:none}.dnp .dnp-ic{width:34px;height:34px;font-size:16px}
+.afx{left:64px!important;bottom:calc(74px + env(safe-area-inset-bottom))!important}
+.afx-pill{width:44px;height:44px;max-width:none!important;padding:0!important;justify-content:center;gap:0}
+.afx-pill .afx-tk,.afx-pill .afx-ch{display:none}.afx-pill .afx-ic{width:34px;height:34px;font-size:16px}
+.afx-card{left:-52px!important;width:min(300px,calc(100vw - 24px))!important}
+.afx-pill::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ee4d2d;border:2px solid var(--surface)}
+.afx-pill{position:relative}
+.dnp,.afx-pill{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 4px 14px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dnp,.afx,.cbtn{transition:opacity .2s,transform .2s}
+body.fab-hide:not(.afx-open) .dnp,body.fab-hide:not(.afx-open) .afx,body.fab-hide .cbtn{opacity:0;transform:translateY(10px);pointer-events:none}
+body{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
 .foot{padding-bottom:24px}
-.mstrip{display:block;max-width:1080px;margin:0 auto;padding:0 12px 18px}
 .ms-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .ms-tx{flex:1;min-width:0;display:flex;flex-direction:column}.ms-tx small{font-size:11px;color:var(--mut)}.ms-tx b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-go{flex:none;padding:7px 11px;border-radius:9px;background:linear-gradient(135deg,#ff7a45,#ee4d2d);color:#fff!important;text-decoration:none;font-weight:600;font-size:12.5px}
@@ -882,6 +892,7 @@ function affShow(){var el=document.getElementById("aff"),pool=affPool();
   document.addEventListener("click",function(e){if(affOpen&&!el.contains(e.target)){affOpen=false;affPaint();}});
   if(!affT)affT=setInterval(function(){if(!affOpen&&!document.hidden&&document.getElementById("aff")){affI++;affPaint(true);}},5000);}
  affPaint();}
+var fabT=null;window.addEventListener("scroll",function(){if(window.innerWidth>700)return;document.body.classList.add("fab-hide");clearTimeout(fabT);fabT=setTimeout(function(){document.body.classList.remove("fab-hide")},650);},{passive:true});
 function mstripPaint(){var s=document.getElementById("mstrip");if(!s)return;var pool=affPool(),h="";
  if(pool.length&&view!=="tools"){var n=pool.length,a=pool[((affI%n)+n)%n];
   h+='<div class="ms-card"><span class="afx-ic">🛍</span><div class="ms-tx"><small>Gợi ý dụng cụ · link tiếp thị</small><b>'+esc(a.ten||"")+'</b></div><a class="ms-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">Xem ↗</a></div>';}

@@ -1,0 +1,134 @@
+# -*- coding: utf-8 -*-
+"""Tóm tắt cuối ngày (17h00) gửi Telegram: tình trạng web, dữ liệu, thay đổi trong ngày, việc chờ duyệt, robot.
+So sánh site/data.json đầu ngày (giờ Việt Nam) với hiện tại. Ghi tin vào report_tg.txt.
+Cần lịch sử git đầy đủ (actions/checkout với fetch-depth: 0). GITHUB_TOKEN + GITHUB_REPOSITORY để đọc PR và robot."""
+import collections, datetime as dt, json, os, subprocess, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VN = dt.timezone(dt.timedelta(hours=7))
+NOW = dt.datetime.now(VN)
+START = NOW.replace(hour=0, minute=0, second=0, microsecond=0)
+SITE = "https://niuphotditnem.pages.dev"
+REPO = os.environ.get("GITHUB_REPOSITORY", "truongsanh/niuphotditnem")
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
+ST = {"hl": "đang hiệu lực", "sap": "sắp hiệu lực", "thay": "sắp bị thay", "kt": "cần kiểm tra", "dt": "dự thảo", "hh": "hết hiệu lực"}
+WF = {"deploy.yml": "Đăng web", "shop-sync.yml": "Robot Shopee", "contrib-sync.yml": "Robot duyệt bài đóng góp",
+      "daily-scan.yml": "Robot quét văn bản", "claude-scan-telegram.yml": "Báo văn bản của Claude"}
+
+
+def git(*a):
+    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def data_at(rev):
+    try:
+        return json.loads(subprocess.run(["git", "show", f"{rev}:site/data.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    except Exception:
+        return None
+
+
+def gh(path):
+    req = urllib.request.Request("https://api.github.com/repos/" + REPO + path, headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "niuphotditnem-report", **({"Authorization": "Bearer " + TOKEN} if TOKEN else {})})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode())
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "niuphotditnem-report"}), timeout=20) as r:
+        return r.status, r.read().decode("utf-8", "replace")
+
+
+def cut(s, n=70):
+    s = " ".join(str(s or "").split())
+    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+
+
+def lst(title, items, fmt, limit=8):
+    if not items: return []
+    out = [f"• {title} ({len(items)}):"] + ["   – " + fmt(x) for x in items[:limit]]
+    if len(items) > limit: out.append(f"   … và {len(items) - limit} mục khác")
+    return out
+
+
+def main():
+    head = git("rev-parse", "HEAD")
+    base = git("rev-list", "-1", "--before=" + START.isoformat(), "HEAD") or git("rev-list", "--max-parents=0", "HEAD").split("\n")[0]
+    now_d, old_d = data_at("HEAD"), data_at(base) or {}
+    m = [f"📊 Tóm tắt cuối ngày – Niu phớt Dịt Nem – {NOW:%d/%m/%Y}", ""]
+
+    # 1) web có đang chạy đúng bản mới nhất không
+    try:
+        code, html = get(SITE + "/")
+        _, ver = get(SITE + "/version.txt?t=" + str(int(NOW.timestamp())))
+        ok = code == 200 and "Niu phớt Dịt Nem" in html
+        m.append("🌐 Web: " + ("đang chạy bình thường" if ok else f"⚠️ trả về mã {code}") +
+                 (", đúng bản mới nhất ✅" if ver.strip() == head else f" – ⚠️ chưa phải bản mới nhất (web {ver.strip()[:7]}, kho {head[:7]})"))
+    except Exception as e:
+        m.append(f"🌐 Web: ⚠️ không mở được ({cut(e, 80)})")
+
+    # 2) tổng quan dữ liệu
+    R = now_d["regs"]; c = collections.Counter(r["st"] for r in R)
+    m.append(f"📚 Dữ liệu: {len(R)} văn bản · {len(now_d['entries'])} mục tra cứu · {len(now_d['aff'])} sản phẩm · {len(now_d.get('faq', []))} câu hỏi gợi ý")
+    m.append("   Văn bản: " + " · ".join(f"{c[k]} {v}" for k, v in ST.items() if c[k]))
+    m.append("")
+
+    # 3) thay đổi trong ngày
+    oR = {r["id"]: r for r in old_d.get("regs", [])}
+    new_r = [r for r in R if r["id"] not in oR]
+    chg_r = [(oR[r["id"]], r) for r in R if r["id"] in oR and oR[r["id"]].get("st") != r.get("st")]
+    oE = {e["id"] for e in old_d.get("entries", [])}
+    new_e = [e for e in now_d["entries"] if e["id"] not in oE]
+    oA = {a.get("link") for a in old_d.get("aff", [])}
+    new_a = [a for a in now_d["aff"] if a.get("link") not in oA]
+    gone_a = [a for a in now_d["aff"] if a.get("vang") and not any(o.get("link") == a.get("link") and o.get("vang") for o in old_d.get("aff", []))]
+    commits = [l for l in git("log", f"--since={START.isoformat()}", "--format=%s", "HEAD").split("\n") if l]
+    day = []
+    day += lst("Văn bản mới", new_r, lambda r: f"{r['c']} – {cut(r['n'], 60)} ({ST.get(r['st'], r['st'])})")
+    day += lst("Văn bản đổi trạng thái", chg_r, lambda p: f"{p[1]['c']}: {ST.get(p[0].get('st'), '?')} → {ST.get(p[1]['st'], '?')}")
+    day += lst("Mục tra cứu / bài đóng góp mới", new_e, lambda e: cut(e.get("t"), 70))
+    day += lst("Sản phẩm mới trong Sách & dụng cụ", new_a, lambda a: f"[{a.get('loai', '')}] {cut(a.get('ten'), 60)}")
+    day += lst("Sản phẩm không còn trong gian hàng (chưa gỡ khỏi web)", gone_a, lambda a: cut(a.get("ten"), 60))
+    m.append(f"🆕 Hôm nay ({len(commits)} lần cập nhật kho):")
+    m += day or ["• Không có thay đổi dữ liệu."]
+    m.append("")
+
+    # 4) việc chờ duyệt + 5) robot trong ngày
+    try:
+        prs = [p for p in gh("/pulls?state=open&per_page=30")]
+        if prs:
+            m.append(f"⏳ Chờ bạn duyệt ({len(prs)} Pull Request):")
+            m += [f"   – {cut(p['title'], 70)}\n     {p['html_url']}" for p in prs[:6]]
+        else:
+            m.append("⏳ Không có đề xuất nào chờ duyệt.")
+    except Exception as e:
+        m.append(f"⏳ Không đọc được danh sách chờ duyệt ({cut(e, 60)})")
+    try:
+        since = START.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        runs = gh(f"/actions/runs?created=%3E%3D{since}&per_page=100").get("workflow_runs", [])
+        by = collections.defaultdict(lambda: collections.Counter())
+        for r in runs:
+            name = WF.get(os.path.basename(r.get("path", "")), r.get("name"))
+            if name == "Tóm tắt cuối ngày": continue
+            by[name]["lịch" if r.get("event") == "schedule" else "tay/khác"] += 1
+            by[name]["lỗi" if r.get("conclusion") == "failure" else ("ok" if r.get("conclusion") == "success" else "khác")] += 1
+        if by:
+            m.append("🤖 Robot hôm nay:")
+            for name, k in sorted(by.items(), key=lambda x: x[0] or ""):
+                tot = k["lịch"] + k["tay/khác"]
+                m.append(f"   – {name}: {tot} lần ({k['lịch']} tự chạy theo lịch)" + (f" · ❌ {k['lỗi']} lỗi" if k["lỗi"] else " · ✅"))
+            if not any(k["lịch"] for k in by.values()):
+                m.append("   ⚠️ Chưa robot nào tự chạy theo lịch hôm nay – nhắn Claude kiểm tra.")
+        else:
+            m.append("🤖 Hôm nay không có robot nào chạy.")
+    except Exception as e:
+        m.append(f"🤖 Không đọc được lịch sử robot ({cut(e, 60)})")
+    m += ["", SITE]
+    txt = "\n".join(m)
+    if len(txt) > 4000: txt = txt[:3990] + "\n…"
+    open(os.path.join(ROOT, "report_tg.txt"), "w", encoding="utf-8").write(txt)
+    print(txt)
+
+
+if __name__ == "__main__":
+    main()
