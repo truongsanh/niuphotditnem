@@ -1,7 +1,7 @@
 name: Tóm tắt cuối ngày (Telegram 17h00)
 on:
   schedule:
-    - cron: "0 10 * * *"     # 17:00 giờ Việt Nam (GitHub có thể trễ vài phút)
+    - cron: "1 10 * * *"     # 17:00 giờ Việt Nam (GitHub có thể trễ vài phút)
   workflow_dispatch: {}      # bấm chạy tay để nhận bản tóm tắt ngay
 permissions:
   contents: read
