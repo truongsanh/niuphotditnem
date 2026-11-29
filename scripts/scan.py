@@ -48,7 +48,7 @@ CORE = re.compile(r"BXD|NĐ-CP|NQ-CP|QĐ-TTg|CT-TTg|QH1\d|UBTVQH|SXD", re.I)
 STRONG = r"kiến trúc|quy hoạch (?:đô thị|xây dựng|chung|phân khu|chi tiết|nông thôn)|phòng cháy|chữa cháy|PCCC|an toàn cháy|công trình xây dựng|nhà ở|chung cư|giấy phép xây dựng|cấp phép xây dựng|di tích|di sản|vật liệu xây dựng|thiết kế xây dựng|thiết kế công trình|đô thị|bất động sản|đất đai|kết cấu|nền móng|chiếu sáng|cấp thoát nước|thoát nước|hạ tầng kỹ thuật|cây xanh|công viên"
 # "xây dựng" theo nghĩa "soạn thảo / lập" — không phải ngành xây dựng
 GENERIC = re.compile(r"xây dựng(?:,| và)?(?: [^ ,]+){0,3}? (?:văn bản|thông tư|luật|nghị định|nghị quyết|dự thảo|cơ sở dữ liệu|dữ liệu|kế hoạch|chương trình|đội ngũ|hương ước|quy ước|nông thôn mới|chính sách|đề án|báo cáo|chiến lược|nhiệm vụ|lực lượng|Đảng|chính quyền|pháp luật)", re.I)
-NOISE = r"kiến trúc dữ liệu|kiến trúc số|kiến trúc Chính phủ|kiến trúc tổng thể|lái xe|xe quá|tải trọng|khổ giới hạn|sát hạch|vận tải|biên chế|vị trí việc làm|chuyển đổi vị trí công tác|Ban Chỉ đạo|công chứng|thực phẩm|sữa|bánh|dầu thực vật|xăng dầu|khí thiên nhiên|thuốc trừ sâu|mống mắt|quân sự|khoán chi|trợ cấp|lưu trữ|khoa học quân sự"
+NOISE = r"giá ca máy|giá nhân công|đơn giá|chỉ số giá|giá vật liệu xây dựng|giá xây dựng công trình|suất vốn đầu tư|định mức dự toán|kiến trúc dữ liệu|kiến trúc số|kiến trúc Chính phủ|kiến trúc tổng thể|lái xe|xe quá|tải trọng|khổ giới hạn|sát hạch|vận tải|biên chế|vị trí việc làm|chuyển đổi vị trí công tác|Ban Chỉ đạo|công chứng|thực phẩm|sữa|bánh|dầu thực vật|xăng dầu|khí thiên nhiên|thuốc trừ sâu|mống mắt|quân sự|khoán chi|trợ cấp|lưu trữ|khoa học quân sự"
 
 def clean_n(n, num):
     n = re.split(r"Tài liệu đính kèm|Tổng quan VB|Lược đồ|Tiếng Anh|Tải về", n)[0]

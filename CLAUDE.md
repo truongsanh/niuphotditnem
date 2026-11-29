@@ -4,7 +4,7 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 
 ## Hai bản web
 - **Bản public (cho mọi người):** https://niuphotditnem.pages.dev – Cloudflare Pages, tự đăng lại khi nhánh `main` thay đổi trong `site/`, `functions/` hoặc `wrangler.toml` (`.github/workflows/deploy.yml`, mất 1–2 phút). Kiểm tra bản đang chạy: `curl https://niuphotditnem.pages.dev/version.txt` phải ra mã commit mới nhất của `main`.
-- **Bản nội bộ trên Claude (chỉ chủ dự án dùng để làm việc với Claude):** https://claude.ai/artifact/HCXsnrMbZbEjLwgG2LZR4m – không chia sẻ công khai. Cập nhật bằng Artifact tool, `url` như trên, `file_path` = `site/index.html`, `files` = `{"data.json": "site/data.json"}` (thêm ảnh trong `site/img/` nếu đổi). Bỏ qua `capabilities` khi đăng lại để giữ nguyên quyền đã khai báo (db pending/approved, sample, user, downloads).
+- **Bản nội bộ trên Claude (chỉ chủ dự án dùng để làm việc với Claude):** https://claude.ai/artifact/HCXsnrMbZbEjLwgG2LZR4m – không chia sẻ công khai. Cập nhật bằng Artifact tool, `url` như trên, `file_path` = `site/index.html`, `files` = `{"app.css": "site/app.css", "app.js": "site/app.js", "data.json": "site/data.json"}` (thêm ảnh trong `site/img/` nếu đổi; không gửi `_headers`). Bỏ qua `capabilities` khi đăng lại để giữ nguyên quyền đã khai báo (db pending/approved, sample, user, downloads).
 
 ## Quyền
 - Chủ dự án đã cho toàn quyền: sửa, commit và **đẩy thẳng lên `main`** để web public cập nhật, rồi cập nhật luôn bản Claude cho khớp.
@@ -12,13 +12,17 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 - Sau khi đẩy lên `main`: kiểm tra lần chạy "Đăng web lên Cloudflare Pages" thành công và `version.txt` khớp commit.
 
 ## Cấu trúc
-- `site/index.html` – toàn bộ giao diện + JS (một tệp). `site/data.json` – dữ liệu: `groups`, `entries`, `regs` (văn bản pháp luật), `steps`, `aff` (link Shopee), `faq`, `about`.
+- `site/index.html` – khung trang; giao diện ở `site/app.css`, mã ở `site/app.js` (`__BUILD__` được thay bằng mã commit lúc đăng web). `site/data.json` – dữ liệu: `groups`, `entries`, `regs` (văn bản pháp luật), `steps`, `aff` (link Shopee), `faq`, `about`.
 - Mã dùng chung cho cả hai bản: tính năng chỉ có trên Claude đi qua `claude.use(...)`; tính năng chỉ có trên Cloudflare đi qua `/api/*` (`functions/api/chat.js` – Workers AI, `functions/api/shop.js`). Luôn để trang chạy được khi thiếu một trong hai.
 - `scripts/scan.py` – robot quét văn bản Bộ Xây dựng 05:53 hằng ngày (GitHub Actions), mở PR chờ duyệt + báo Telegram. `scripts/bo_qua.txt` – số hiệu không đề xuất lại.
 - `scripts/contrib_sync.py`, `tools/duyet_bai_apps_script.gs` – bài đóng góp qua Google Form/Sheet, đăng bài có Duyệt=Có.
 - `.github/workflows/claude-scan-telegram.yml` – báo Telegram khi tác vụ Claude 5:53 sáng mở PR từ nhánh `claude/quet-*`.
 - `scripts/shop_sync.py` – đồng bộ gian hàng Shopee (chạy tay có ô "Gửi tin thử" Telegram).
 - `scripts/daily_report.py` + `.github/workflows/daily-report.yml` – tóm tắt cuối ngày gửi Telegram 17h00 (web, dữ liệu, truy cập Cloudflare Web Analytics, thay đổi trong ngày, PR chờ duyệt, robot). Số liệu truy cập cần secret CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) hoặc thêm quyền đó cho CLOUDFLARE_API_TOKEN.
+- `scripts/build_static.py` – sinh trang tĩnh cho Google lúc đăng web (/nhom/<id>/, /van-ban/<slug>/, /van-ban/, /quy-trinh/, sitemap.xml, robots.txt). Không commit các tệp sinh ra. Chỉ văn bản "dùng được" (isCore) có trang riêng.
+- Kho tham khảo: `isCore()` trong app.js (trùng `is_core()` trong build_static.py) – văn bản cũ chưa rà soát/hết hiệu lực ẩn khỏi danh sách mặc định.
+- Mục tra cứu có trường `rv` (người đối chiếu, ví dụ "ThS. KTS. Nguyễn Văn A – 12/2026") thì hiện nhãn xanh "Đã đối chiếu".
+- `site/_headers` – header bảo mật + bộ nhớ đệm của Cloudflare Pages.
 - `scripts/check_data.py` – kiểm tra data.json (trạng thái, nhóm, link https, id trùng…); chủ đề hợp lệ lấy từ `var CD` trong index.html.
 - `functions/api/chat.js` có giới hạn lượt hỏi theo IP (8/phút, 40/giờ, 120/ngày) và chỉ nhận yêu cầu từ chính trang web.
 - Giao diện điện thoại (≤700px): thanh điều hướng cố định ở đáy (icon `NAVI`); 3 nút nổi một hàng ngay trên thanh: Ủng hộ + Gợi ý dụng cụ (tròn, chỉ biểu tượng) bên trái, Trợ lý AI bên phải; tự ẩn khi đang cuộn. Chủ dự án muốn GIỮ 2 nút nổi này (không chuyển xuống cuối trang).

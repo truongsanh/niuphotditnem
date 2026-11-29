@@ -25,8 +25,9 @@ def main():
     for k, t in [("groups", list), ("entries", list), ("regs", list), ("steps", list), ("aff", list), ("faq", list), ("about", dict)]:
         if not isinstance(d.get(k), t): err(f"thiếu mục '{k}' hoặc sai kiểu")
     if errs: report(); return
-    # danh sách chủ đề hợp lệ lấy từ chính giao diện, để hai nơi luôn khớp nhau
-    html = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
+    # danh sách chủ đề hợp lệ lấy từ chính giao diện (site/app.js), để hai nơi luôn khớp nhau
+    js = os.path.join(ROOT, "site", "app.js")
+    html = open(js if os.path.exists(js) else os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
     m = re.search(r"var CD=\{(.*?)\};", html)
     CD = set(re.findall(r'"([a-z-]+)":', m.group(1))) if m else set()
     G = set()
@@ -60,6 +61,7 @@ def main():
         ids.add(e.get("id"))
         if e.get("g") not in G: err(f"{tag}: nhóm '{e.get('g')}' không tồn tại")
         if e.get("k") not in KIND: err(f"{tag}: loại '{e.get('k')}' không hợp lệ")
+        if e.get("rv") is not None and (not isinstance(e["rv"], str) or not e["rv"].strip()): err(f"{tag}: 'rv' (người đối chiếu) phải là chữ, ví dụ \"ThS. KTS. Nguyễn Văn A – 12/2026\"")
     reg_ids = {r["id"] for r in d["regs"]}
     for s in d["steps"]:
         for x in s.get("docs", []):

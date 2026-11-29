@@ -5,3 +5,9 @@ shop_tg.txt
 contrib_tg.txt
 report_tg.txt
 report_tg.html
+# trang tĩnh sinh lúc đăng web (scripts/build_static.py)
+site/nhom/
+site/van-ban/
+site/quy-trinh/
+site/sitemap.xml
+site/robots.txt

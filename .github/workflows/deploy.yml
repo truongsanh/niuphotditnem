@@ -2,7 +2,7 @@ name: Đăng web lên Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "functions/**", "wrangler.toml", "scripts/check_data.py"]
+    paths: ["site/**", "functions/**", "wrangler.toml", "scripts/check_data.py", "scripts/build_static.py"]
   workflow_dispatch: {}
 jobs:
   deploy:
@@ -26,5 +26,6 @@ jobs:
           if ! printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$'; then
             echo "::error::CLOUDFLARE_ACCOUNT_ID sai: phải là 32 ký tự chữ số/a-f (độ dài hiện tại: ${#CLOUDFLARE_ACCOUNT_ID}). Copy lại Account ID trong trang Workers & Pages của Cloudflare."; exit 1; fi
           if [ ${#CLOUDFLARE_API_TOKEN} -lt 30 ]; then echo "::error::CLOUDFLARE_API_TOKEN có vẻ sai (quá ngắn)."; exit 1; fi
-          B=$(git rev-parse HEAD); echo "$B" > site/version.txt; sed -i "s/__BUILD__/$B/" site/index.html
+          B=$(git rev-parse HEAD); echo "$B" > site/version.txt; sed -i "s/__BUILD__/$B/g" site/index.html site/app.js
+          python3 scripts/build_static.py   # trang tĩnh cho Google + sitemap.xml + robots.txt
           npx --yes wrangler@4 pages deploy site --project-name=niuphotditnem --branch=main --commit-message="deploy-${GITHUB_SHA::7}" --commit-dirty=true

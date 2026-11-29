@@ -1,0 +1,26 @@
+# Header bảo mật và bộ nhớ đệm cho Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/)
+# Không đặt Content-Security-Policy chặt: trang cần tải thư viện đọc PDF/Word/OCR từ CDN và gửi biểu mẫu Google.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# app.css, app.js đổi tên theo phiên bản (?v=mã commit) -> trình duyệt lưu lâu được
+/app.css
+  Cache-Control: public, max-age=86400
+/app.js
+  Cache-Control: public, max-age=86400
+/img/*
+  Cache-Control: public, max-age=604800
+/favicon.*
+  Cache-Control: public, max-age=604800
+
+# dữ liệu và trang luôn kiểm tra bản mới
+/data.json
+  Cache-Control: public, max-age=0, must-revalidate
+/version.txt
+  Cache-Control: no-store
