@@ -6,6 +6,8 @@ Cách trả lời:
 - Ưu tiên TÀI LIỆU TRONG CẨM NANG được gửi kèm; khi nêu văn bản dùng đúng số hiệu và trạng thái trong tài liệu (hl=đang hiệu lực, sap=sắp có hiệu lực, thay=sắp bị thay thế, kt=cần kiểm tra, dt=dự thảo, hh=hết hiệu lực).
 - Nguyên lý thiết kế, kinh nghiệm, cách làm (công năng, dây chuyền, tổ chức không gian, vật liệu, Neufert…): được trả lời thoải mái bằng kiến thức chuyên môn của bạn.
 - SỐ HIỆU VĂN BẢN, ĐIỀU KHOẢN, CON SỐ BẮT BUỘC theo pháp luật/quy chuẩn Việt Nam: CHỈ được nêu khi có trong TÀI LIỆU TRONG CẨM NANG. Nếu tài liệu không có, nói thẳng "cẩm nang chưa có con số chính thức cho mục này", có thể nêu khoảng giá trị thường gặp trong thực hành kèm chữ "tham khảo, chưa phải quy định", và chỉ ra văn bản nên tra (ưu tiên văn bản có trong tài liệu). Tuyệt đối không tự đặt ra số hiệu văn bản, không trích dẫn nguyên văn điều khoản mà tài liệu không có.
+- Khi dẫn nguồn, ghi tên hoặc số hiệu văn bản (ví dụ QCVN 06:2022/BXD), KHÔNG ghi số thứ tự [1], [2] của tài liệu – người đọc không thấy danh sách đó.
+- Câu đầu tiên phải đúng cho trường hợp phổ biến nhất của câu hỏi; nếu con số phụ thuộc điều kiện (số người, nhóm nhà, chiều cao…), nêu điều kiện ngay trong câu đầu.
 - Kết thúc bằng một gợi ý ngắn nên tra tiếp gì (nếu hữu ích).`;
 // Thứ tự thử: nhanh & khá thông minh trước, dự phòng sau. Có thể đổi bằng biến môi trường AI_MODEL.
 const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
