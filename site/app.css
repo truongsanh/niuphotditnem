@@ -512,3 +512,9 @@ body.chat-open .totop{display:none!important}
 .hbm-go{padding:7px 38px 7px 7px}.hbm-ic{width:38px;height:38px}.hbm-tx b{font-size:13.5px}
 
 .upd-top{margin:10px 0 8px!important;font-size:12.5px}
+
+/* Tiêu đề trang chủ có điểm nhấn */
+.hero .h1x{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;font-size:clamp(24px,3.6vw,38px);line-height:1.15;max-width:none;font-weight:700}
+.h1x small{align-self:flex-start;font:600 11.5px/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:6px 12px}
+.h1x .hl{background:linear-gradient(110deg,var(--acc),#2a6fa8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.nt-s{margin:0 0 14px!important;max-width:560px;padding:8px 12px!important;font-size:12.5px!important}
