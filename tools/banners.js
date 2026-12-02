@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const OUT = path.join(__dirname, "..", "site", "img", "qc");
 
-const S = (d) => `<svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const S = (d) => `<svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const M = {
   poster: S(`<path d="M30 320h300"/><rect x="50" y="170" width="70" height="150"/><rect x="135" y="90" width="90" height="230"/><rect x="240" y="140" width="70" height="180"/>
     <path d="M150 120h60M150 150h60M150 180h60M150 210h60M150 240h60M65 200h40M65 230h40M65 260h40M255 170h40M255 200h40M255 230h40"/><path d="M180 90V45l20-15" stroke="#f3c969"/><circle cx="300" cy="70" r="22" stroke="#f3c969"/>`),
@@ -26,7 +26,7 @@ const M = {
   "chuyen-gia": S(`<circle cx="140" cy="110" r="50"/><path d="M50 320c0-80 40-130 90-130s90 50 90 130"/><path d="M230 120h90v70h-50l-25 25v-25h-15z" stroke="#f3c969"/><path d="M250 145h50M250 165h35"/>`),
   "thu-vien": S(`<rect x="30" y="60" width="140" height="110" rx="6"/><path d="M45 150l40-45 30 30 20-20 25 35"/><rect x="190" y="60" width="140" height="110" rx="6"/><path d="M210 150V90h40v60M260 150v-40h50v40"/>
     <rect x="30" y="190" width="140" height="110" rx="6"/><path d="M55 280l45-70 45 70z"/><rect x="190" y="190" width="140" height="110" rx="6" stroke="#f3c969"/><circle cx="260" cy="245" r="28" stroke="#f3c969"/>`),
-  "quy-hoach": S(`<rect x="30" y="40" width="300" height="280" rx="10"/><path d="M30 150h300M30 230h300M130 40v280M230 40v280"/><path d="M40 300c60-40 120-20 180-80s90-60 100-60" stroke="#f3c969" stroke-width="7"/>
+  "quy-hoach": S(`<rect x="30" y="40" width="300" height="280" rx="10"/><path d="M30 150h300M30 230h300M130 40v280M230 40v280"/><path d="M40 300c60-40 120-20 180-80s90-60 100-60" stroke="#f3c969" stroke-width="3.6"/>
     <rect x="145" y="165" width="70" height="50" fill="rgba(255,255,255,.18)"/><circle cx="80" cy="95" r="22" fill="rgba(120,220,150,.35)"/><circle cx="280" cy="275" r="18" fill="rgba(120,220,150,.35)"/>`),
 };
 
@@ -57,7 +57,7 @@ h1{font-family:"Source Serif 4",serif;font-weight:700;font-size:${b.poster ? 74 
 p{font-size:${b.poster ? 27 : 25}px;line-height:1.35;opacity:.94;font-weight:500}
 .y{margin-top:14px;font-size:20px;font-weight:600;color:#f3c969;letter-spacing:.02em}
 .cta{display:inline-block;margin-top:20px;font-size:19px;font-weight:700;padding:10px 20px;border-radius:999px;background:#f3c969;color:#1d1d1d}
-.art{position:absolute;left:${b.poster ? 930 : 900}px;top:90px;width:320px;height:320px;opacity:.95}
+.art{position:absolute;left:${b.poster ? 950 : 920}px;top:110px;width:280px;height:280px;opacity:.88}
 .mark{position:absolute;left:1000px;bottom:${b.poster ? 360 : 360}px;display:none}
 .brand{position:absolute;right:270px;bottom:104px;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;opacity:.9}
 .brand i{font-style:normal;width:34px;height:34px;border-radius:9px;background:#fff;color:${b.c[1]};display:flex;align-items:center;justify-content:center;font-family:"Source Serif 4",serif;font-weight:700;font-size:21px}
