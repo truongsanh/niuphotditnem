@@ -112,7 +112,7 @@ function nav(){
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
 function render(){_render();try{pushNav()}catch(e){}}
-function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}},0);var m=$("main");
+function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}try{miniSync()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
@@ -994,6 +994,20 @@ function stripAd(){var old=$("hbn");if(old&&view!=="home")old.remove();
  var w=document.createElement("div");w.className="hbn-w";w.innerHTML=adBox(L,1)+'<button class="hbn-x" aria-label="Ẩn quảng cáo" title="Ẩn quảng cáo">×</button>';
  var m=$("main");m.insertBefore(w,m.firstChild);adI=0;adStart(m);
  w.querySelector(".hbn-x").onclick=function(){sadHide=true;clearInterval(adTimer);w.remove()};}
+/* ---------- Khi kéo trang: ô quảng cáo thu nhỏ thành hộp nổi góc trái ---------- */
+var miniHide=false,miniT=null;
+function miniSync(){var box=$("hbn"),el=$("hbmini");
+ var out=box&&box.getBoundingClientRect().bottom<40&&!miniHide;
+ if(!out){if(el)el.classList.remove("on");clearInterval(miniT);miniT=null;return;}
+ if(!el){el=document.createElement("div");el.id="hbmini";el.className="hbmini";
+  el.innerHTML='<button class="hbm-go" type="button"><span class="hbm-ic">📣</span><span class="hbm-tx"><small>Quảng cáo</small><b></b></span></button><button class="hbm-x" type="button" aria-label="Ẩn quảng cáo">×</button>';
+  document.body.appendChild(el);
+  el.querySelector(".hbm-go").onclick=function(){var b=$("hbn"),a=b&&b.querySelector(".hbn-slide.on");if(a)a.click();};
+  el.querySelector(".hbm-x").onclick=function(){miniHide=true;el.classList.remove("on");clearInterval(miniT);miniT=null;};}
+ var fill=function(){var b=$("hbn"),a=b&&b.querySelector(".hbn-slide.on b"),t=el.querySelector("b"),n=a?a.textContent:"";if(t&&t.textContent!==n){t.textContent=n;t.classList.remove("in");void t.offsetWidth;t.classList.add("in");}};
+ fill();requestAnimationFrame(function(){el.classList.add("on")});
+ if(!miniT)miniT=setInterval(function(){if(!$("hbn")){miniSync();return;}fill();},1000);}
+window.addEventListener("scroll",function(){try{miniSync()}catch(e){}},{passive:true});
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'
