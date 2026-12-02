@@ -100,13 +100,14 @@ var NAVI={home:['<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',"T
  regs:['<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',"Văn bản"],
  doan:['<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',"Đồ án"],
  tools:['<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',"Dụng cụ"],
+ about:['<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',"Tụi tui"],
  mine:['<path d="M3 6h6l2 2h10v11H3z"/>',"Tài liệu"],
  contrib:['<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',"Góp bài"],
  review:['<path d="M5 12l4 4 10-10"/>',"Duyệt"]};
 function nav(){
- var it=[["home","Tra cứu"],["regs","Văn bản & Quy trình"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"],["tools","Dụng cụ học tập"]];
+ var it=[["home","Tra cứu"],["regs","Văn bản & Quy trình"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"],["tools","Dụng cụ học tập"],["about","Tụi tui là ai"]];
  if(isAdmin)it.push(["review","Duyệt bài"+(pending.length?" · "+pending.length:"")]);
- $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="cat"&&i[0]==="home")||(view==="doan"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="home");var ic=NAVI[i[0]]||NAVI.home;
+ $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="cat"&&i[0]==="home")||(view==="doan"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="about");var ic=NAVI[i[0]]||NAVI.home;
   return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+' aria-label="'+esc(i[1])+'"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">'+ic[0]+'</svg><span class="nl">'+esc(i[1])+'</span><span class="ns">'+esc(ic[1])+'</span></button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
