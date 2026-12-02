@@ -81,6 +81,26 @@ def main():
         if not str(a.get("link", "")).startswith("https://"): err(f"sản phẩm #{i} ({a.get('ten')}): link phải là https://")
     FY = {"", "Nguyên lý", "Quy chuẩn", "Thủ tục", "Tài liệu", "Địa phương"}
     step_ids = {"s%s" % s.get("n") for s in d["steps"]}
+    # 11 hạng mục cấp 1 + tài nguyên có siêu dữ liệu (luận văn, mục 3.4)
+    cat_ids = {c.get("id") for c in d.get("cats", [])}
+    res_ids = set()
+    for x in d.get("res", []):
+        tag = f"tài nguyên {x.get('id')}"
+        for k in ("id", "cat", "t", "x"):
+            if not x.get(k): err(f"{tag}: thiếu '{k}'")
+        if x.get("id") in res_ids or x.get("id") in ent_ids: err(f"{tag}: trùng id")
+        res_ids.add(x.get("id"))
+        if cat_ids and x.get("cat") not in cat_ids: err(f"{tag}: hạng mục '{x.get('cat')}' không tồn tại")
+        if x.get("url") and not str(x["url"]).startswith("https://"): err(f"{tag}: link phải là https://")
+        if x.get("vs", "cho") not in ("cho", "xt", "robot"): err(f"{tag}: trạng thái xác minh '{x.get('vs')}' lạ")
+        for g in x.get("g", []):
+            if g not in G: err(f"{tag}: nhóm '{g}' không tồn tại")
+        for r in x.get("rf", []):
+            if r not in reg_ids: warn(f"{tag}: văn bản '{r}' không còn")
+    for x in d.get("res", []):
+        for r in x.get("rel", []):
+            if r not in res_ids: warn(f"tài nguyên {x['id']}: liên kết '{r}' không tồn tại")
+    ent_ids = ent_ids | res_ids
     for f in d["faq"]:
         if not f.get("q"): err("câu hỏi gợi ý thiếu 'q'")
         if f.get("y", "") not in FY: warn(f"câu hỏi gợi ý '{f.get('q', '')[:40]}': dạng '{f.get('y')}' lạ")

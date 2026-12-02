@@ -1,6 +1,6 @@
-# Niu phớt Dịt Nem – ghi chú làm việc cho Claude
+# Niu Phớt Diệt Nôm – ghi chú làm việc cho Claude
 
-Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trúc, ĐH Duy Tân). Chủ dự án làm việc với Claude bằng tiếng Việt; trả lời ngắn gọn, dễ hiểu, không dùng thuật ngữ khi không cần.
+Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam (Công ty Noron Group phát triển; nền tảng ứng dụng của luận văn thạc sĩ Kiến trúc của chủ dự án – mô hình 11 hạng mục cấp 1). Chủ dự án làm việc với Claude bằng tiếng Việt; trả lời ngắn gọn, dễ hiểu, không dùng thuật ngữ khi không cần. Trên web chỉ ghi Noron Group + thông tin người sáng lập (KHÔNG ghi Duy Tân, NCKH).
 
 ## Hai bản web
 - **Bản public (cho mọi người):** https://niuphotditnem.pages.dev – Cloudflare Pages, tự đăng lại khi nhánh `main` thay đổi trong `site/`, `functions/` hoặc `wrangler.toml` (`.github/workflows/deploy.yml`, mất 1–2 phút). Kiểm tra bản đang chạy: `curl https://niuphotditnem.pages.dev/version.txt` phải ra mã commit mới nhất của `main`.

@@ -251,7 +251,7 @@ def main():
     print(f"SOURCES_OK={ok}/{len(SOURCES) if not os.environ.get('SCAN_INPUT') else ok}")
     for f in failed: print("LỖI NGUỒN:", f)
     if failed and ok == 0:
-        open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write("⚠️ Robot Niu phớt Dịt Nem: không truy cập được nguồn nào hôm nay.\n" + "\n".join(failed[:5]))
+        open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write("⚠️ Robot Niu Phớt Diệt Nôm: không truy cập được nguồn nào hôm nay.\n" + "\n".join(failed[:5]))
         print("ALERT=1")
     if not added:
         print("CHANGED=0"); return
@@ -264,7 +264,7 @@ def main():
     if failed: body += ["", "Nguồn lỗi hôm nay: " + "; ".join(failed)]
     open(os.path.join(ROOT, "pr_title.txt"), "w", encoding="utf-8").write(title)
     open(os.path.join(ROOT, "pr_body.md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
-    tg = [f"📐 Niu phớt Dịt Nem – {len(added)} văn bản mới cần duyệt"] + [f"• {r['c']}: {r['n'][:100]}\n  {r['url']}" for r in added[:15]]
+    tg = [f"📐 Niu Phớt Diệt Nôm – {len(added)} văn bản mới cần duyệt"] + [f"• {r['c']}: {r['n'][:100]}\n  {r['url']}" for r in added[:15]]
     if len(added) > 15: tg.append(f"… và {len(added) - 15} văn bản khác")
     msg = "\n".join(tg)
     if len(msg) > 3900: msg = msg[:3800].rsplit("\n•", 1)[0] + f"\n… xem đủ {len(added)} văn bản trong Pull request trên GitHub"

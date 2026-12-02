@@ -1,5 +1,5 @@
 /**
- * Niu phớt Dịt Nem – cổng đọc các bài "Đóng góp" ĐÃ DUYỆT cho robot.
+ * Niu Phớt Diệt Nôm – cổng đọc các bài "Đóng góp" ĐÃ DUYỆT cho robot.
  * Cách dùng: mở Google Sheet chứa câu trả lời của Form "Đóng góp tài liệu"
  *   → Tiện ích mở rộng → Apps Script → xóa hết, dán toàn bộ đoạn này → Lưu
  *   → Triển khai → Tùy chọn triển khai mới → Loại: Ứng dụng web

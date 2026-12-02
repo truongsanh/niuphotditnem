@@ -51,12 +51,12 @@ def page(path, title, desc, body, app_link, crumbs):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)} | Niu phớt Dịt Nem</title>
+<title>{e(title)} | Niu Phớt Diệt Nôm</title>
 <meta name="description" content="{e(cut(desc, 300))}">
 <meta name="theme-color" content="#14574f">
 <link rel="canonical" href="{e(url)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Niu phớt Dịt Nem"><meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niu Phớt Diệt Nôm"><meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="{e(url)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(cut(desc, 200))}">
 <meta property="og:image" content="{BASE}/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,14 +66,14 @@ def page(path, title, desc, body, app_link, crumbs):
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<div class="top"><div class="top-in"><a class="brand" href="/" style="text-decoration:none;color:inherit"><div class="logo">N</div><div><b>Niu phớt Dịt Nem</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc online</small></div></a></div></div>
+<div class="top"><div class="top-in"><a class="brand" href="/" style="text-decoration:none;color:inherit"><div class="logo">N</div><div><b>Niu Phớt Diệt Nôm</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc online</small></div></a></div></div>
 <main class="wrap">
 <nav class="st-crumb" aria-label="Đường dẫn">{nav}</nav>
 {body}
 <div class="st-cta"><a class="btn p" href="{e(app_link)}" style="text-decoration:none">Mở trong cẩm nang – tìm kiếm, bộ lọc, trợ lý AI →</a></div>
 <p class="note">Cẩm nang không thay thế văn bản gốc. Hãy đối chiếu bản còn hiệu lực trước khi áp dụng vào thiết kế. Cập nhật {TODAY[8:10]}/{TODAY[5:7]}/{TODAY[:4]}.</p>
 </main>
-<footer class="foot" style="cursor:default"><div><b>Niu phớt Dịt Nem</b> – Đề tài NCKH, Khoa Kiến trúc, Đại học Duy Tân</div><div><a href="/van-ban/">Danh mục văn bản</a> · <a href="/quy-trinh/">Quy trình thủ tục</a> · <a href="/">Trang chủ</a></div></footer>
+<footer class="foot" style="cursor:default"><div><b>Niu Phớt Diệt Nôm</b> – Cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam · Công ty Noron Group</div><div><a href="/van-ban/">Danh mục văn bản</a> · <a href="/quy-trinh/">Quy trình thủ tục</a> · <a href="/">Trang chủ</a></div></footer>
 </body>
 </html>
 """

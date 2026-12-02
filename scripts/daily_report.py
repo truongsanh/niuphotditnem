@@ -168,7 +168,7 @@ def main():
     try:
         code, html = get(SITE + "/")
         _, ver = get(SITE + "/version.txt?t=" + str(int(NOW.timestamp())))
-        ok, fresh = code == 200 and "Niu phớt Dịt Nem" in html, up_to_date(ver.strip(), web_head)
+        ok, fresh = code == 200 and "Niu Phớt Diệt Nôm" in html, up_to_date(ver.strip(), web_head)
         web = "✅ Hoạt động bình thường · bản mới nhất" if ok and fresh else ("⚠️ Chưa phải bản mới nhất" if ok else f"❌ Lỗi (mã {code})")
         if ok and not fresh: warn.append(f"Web đang chạy bản {ver.strip()[:7]}, kho đã có {web_head[:7]}.")
     except Exception as e:

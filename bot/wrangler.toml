@@ -1,4 +1,4 @@
-# Bot hẹn giờ + Telegram cho Niu phớt Dịt Nem (Cloudflare Worker riêng, không phải trang web). Đăng bằng .github/workflows/bot-deploy.yml
+# Bot hẹn giờ + Telegram cho Niu Phớt Diệt Nôm (Cloudflare Worker riêng, không phải trang web). Đăng bằng .github/workflows/bot-deploy.yml
 name = "niuphotditnem-bot"
 main = "worker.js"
 compatibility_date = "2026-11-01"

@@ -1,4 +1,4 @@
-// Bot điều khiển Niu phớt Dịt Nem – chạy trên Cloudflare Workers (miễn phí, 24/7).
+// Bot điều khiển Niu Phớt Diệt Nôm – chạy trên Cloudflare Workers (miễn phí, 24/7).
 // 1) Đồng hồ hẹn giờ: gọi các robot GitHub Actions đúng giờ (thay lịch hẹn của GitHub vốn không chạy ổn định).
 // 2) Nút bấm Telegram: chủ dự án bấm "📊 Báo cáo ngay"… -> bot gọi robot tương ứng, kết quả gửi về Telegram.
 // Chỉ nhận lệnh từ đúng chat của chủ dự án (TG_CHAT). Khóa bí mật đặt bằng `wrangler secret put` trong workflow bot-deploy.yml.
@@ -47,7 +47,7 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "GET") return new Response("Bot Niu phớt Dịt Nem đang chạy.", { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (request.method === "GET") return new Response("Bot Niu Phớt Diệt Nôm đang chạy.", { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (url.pathname !== "/tg" || request.headers.get("x-telegram-bot-api-secret-token") !== env.TG_SECRET) return new Response("forbidden", { status: 403 });
     let u; try { u = await request.json(); } catch { return new Response("ok"); }
     const msg = u.message;
@@ -61,7 +61,7 @@ export default {
     } else {
       await tg(env, "sendMessage", {
         chat_id: env.TG_CHAT, reply_markup: KEYBOARD,
-        text: "🤖 Bot Niu phớt Dịt Nem\n\nBấm nút bên dưới:\n📊 Báo cáo ngay – báo cáo tổng hợp lúc này\n🔗 Kiểm tra link – mở thử mọi link trên web\n🛍 Cập nhật Shopee – lấy sản phẩm mới từ gian hàng\n📜 Quét văn bản – tìm văn bản mới của Bộ Xây dựng\n\nBáo cáo tự động vẫn gửi như cũ: 17h00 mỗi ngày, văn bản mới buổi sáng, link hỏng sáng thứ Hai.",
+        text: "🤖 Bot Niu Phớt Diệt Nôm\n\nBấm nút bên dưới:\n📊 Báo cáo ngay – báo cáo tổng hợp lúc này\n🔗 Kiểm tra link – mở thử mọi link trên web\n🛍 Cập nhật Shopee – lấy sản phẩm mới từ gian hàng\n📜 Quét văn bản – tìm văn bản mới của Bộ Xây dựng\n\nBáo cáo tự động vẫn gửi như cũ: 17h00 mỗi ngày, văn bản mới buổi sáng, link hỏng sáng thứ Hai.",
       });
     }
     return new Response("ok");

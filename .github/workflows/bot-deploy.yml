@@ -61,5 +61,5 @@ jobs:
             {"command":"kiemtralink","description":"🔗 Kiểm tra link trên web"},
             {"command":"shopee","description":"🛍 Cập nhật sản phẩm Shopee"},
             {"command":"quetvanban","description":"📜 Quét văn bản mới"}]}' | grep -q '"ok":true'
-          curl -s "$API/sendMessage" -H 'content-type: application/json' -d "{\"chat_id\":\"${CHAT}\",\"text\":\"🤖 Bot Niu phớt Dịt Nem đã sẵn sàng.\\n\\nBấm các nút bên dưới để nhận báo cáo hoặc chạy robot ngay. Báo cáo tự động vẫn gửi như cũ.\",\"reply_markup\":{\"keyboard\":[[\"📊 Báo cáo ngay\"],[\"🔗 Kiểm tra link\",\"🛍 Cập nhật Shopee\"],[\"📜 Quét văn bản\"]],\"resize_keyboard\":true,\"is_persistent\":true}}" | grep -q '"ok":true'
+          curl -s "$API/sendMessage" -H 'content-type: application/json' -d "{\"chat_id\":\"${CHAT}\",\"text\":\"🤖 Bot Niu Phớt Diệt Nôm đã sẵn sàng.\\n\\nBấm các nút bên dưới để nhận báo cáo hoặc chạy robot ngay. Báo cáo tự động vẫn gửi như cũ.\",\"reply_markup\":{\"keyboard\":[[\"📊 Báo cáo ngay\"],[\"🔗 Kiểm tra link\",\"🛍 Cập nhật Shopee\"],[\"📜 Quét văn bản\"]],\"resize_keyboard\":true,\"is_persistent\":true}}" | grep -q '"ok":true'
           echo "Bot đã nối Telegram: ${WORKER_URL}"

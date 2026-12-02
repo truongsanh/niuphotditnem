@@ -1,4 +1,4 @@
-# Niu phớt Dịt Nem – Hệ thống tự cập nhật văn bản (bản miễn phí)
+# Niu Phớt Diệt Nôm – Hệ thống tự cập nhật văn bản (bản miễn phí)
 
 Toàn bộ hệ thống chạy trên gói miễn phí của GitHub, Cloudflare Pages và Telegram. Không cần khóa API trả phí.
 
