@@ -597,12 +597,13 @@ var affI=0,affOff=false;
 
 /* ---------- Trợ lý AI ---------- */
 var chatH=[],chatBusy=false,sampleFn,apiOK=null;
-var CHAT_SYS="Bạn là trợ lý AI của web \"Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc sư online\" (cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam do Công ty Noron Group phát triển), hỗ trợ sinh viên, giảng viên và kiến trúc sư. Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng, có thể gạch đầu dòng. Ưu tiên dùng TÀI LIỆU TRONG CẨM NANG được cung cấp; khi nêu văn bản phải ghi đúng số hiệu và trạng thái hiệu lực như trong tài liệu (hl=đang hiệu lực, sap=sắp có hiệu lực, thay=sắp bị thay thế, kt=cần kiểm tra, dt=dự thảo, hh=hết hiệu lực). Không bịa số hiệu, điều khoản hay con số. Nếu tài liệu không đủ, nói rõ cẩm nang chưa có dữ liệu và có thể trả lời theo kiến thức chung nhưng ghi rõ là chưa đối chiếu. Với nội dung pháp lý hoặc kỹ thuật quan trọng, nhắc người dùng đối chiếu văn bản gốc. Không dùng định dạng bảng. Khi dẫn nguồn ghi tên hoặc số hiệu văn bản, không ghi số thứ tự [1], [2] của tài liệu.";
+var CHAT_SYS="Bạn là trợ lý AI của web \"Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc sư online\" (cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam do Công ty Noron Group phát triển), hỗ trợ sinh viên, giảng viên và kiến trúc sư. Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng, có thể gạch đầu dòng. Ưu tiên dùng TÀI LIỆU TRONG CẨM NANG được cung cấp; khi nêu văn bản phải ghi đúng số hiệu và trạng thái hiệu lực như trong tài liệu (hl=đang hiệu lực, sap=sắp có hiệu lực, thay=sắp bị thay thế, kt=cần kiểm tra, dt=dự thảo, hh=hết hiệu lực). Không bịa số hiệu, điều khoản hay con số. Nếu tài liệu không đủ, nói rõ cẩm nang chưa có dữ liệu và có thể trả lời theo kiến thức chung nhưng ghi rõ là chưa đối chiếu. Với nội dung pháp lý hoặc kỹ thuật quan trọng, nhắc người dùng đối chiếu văn bản gốc. Không dùng định dạng bảng. Khi dẫn nguồn ghi tên hoặc số hiệu văn bản, không ghi số thứ tự [1], [2] của tài liệu. Câu hỏi về chính web này, người sáng lập, đơn vị phát triển (Noron Group), liên hệ, hợp tác, quảng cáo: trả lời đầy đủ theo mục GIỚI THIỆU DỰ ÁN trong tài liệu, không thêm thông tin cá nhân nào khác.";
 function chatCtx(q,pin){
  var items=[];
  allEntries().forEach(function(e){items.push({kind:"e",ref:e,text:(e.t||"")+" "+(e.k||"")+" "+(e.x||"")+" "+(e.d||"")});});
  D.regs.forEach(function(r){items.push({kind:"r",ref:r,text:r.c+" "+r.n+" "+(r.note||"")+" "+(CD[r.cd]||"")});});
  (D.steps||[]).forEach(function(st){items.push({kind:"s",ref:st,text:st.t+" "+st.x+" quy trình thủ tục"});});
+ try{var AB=D.about||{},ME0=AB.me||{};items.push({kind:"a",ref:{t:"Giới thiệu Niu Phớt Diệt Nôm",x:"Đơn vị phát triển: Công ty Noron Group. Người sáng lập: "+(ME0.ten||"")+" – "+(ME0.vai||"")+". "+(ME0.gt||"")+" Liên hệ hợp tác, quảng cáo: "+(AB.quangcao||"")},text:"giới thiệu về web này niu phớt diệt nôm là gì ai làm ai tạo ai lập người sáng lập sáng lập viên chủ dự án tác giả đơn vị phát triển noron group công ty liên hệ quảng cáo hợp tác ủng hộ mục đích luận văn thạc sĩ "+[ME0.ten,ME0.vai,ME0.gt,AB.quangcao].join(" ")+" sanh trường sanh ngô thế"});}catch(e){}
  resAll().forEach(function(x){items.push({kind:"x",ref:x,text:[x.t,x.x,x.au,x.loc,x.mat,x.tech,(x.kw||[]).join(" "),(catById(x.cat)||{}).t].join(" ")});});
  var QW={"khong":1,"con":1,"hieu":1,"luc":1,"gi":1,"nao":1,"nhung":1,"can":1,"bao":1,"nhieu":1,"sao":1,"hoi":1,"toi":1,"minh":1,"ban":1,"giup":1,"cho":1,"biet":1,"la":1,"ve":1,"thi":1,"phai":1,"lam":1,"gom":1};
  var qc=fold(q).split(/[^a-z0-9:\/\.\-]+/).filter(function(w){return w&&!QW[w]}).join(" ")||q;
@@ -615,6 +616,7 @@ function chatCtx(q,pin){
  var ctx=hits.map(function(h,i){var d=h.d,r=d.ref;
   if(d.kind==="r")return "["+(i+1)+"] VĂN BẢN "+r.c+" – "+r.n+" | trạng thái: "+r.st+(r.ef?" | "+r.ef:"")+(isCore(r)?"":" | KHO THAM KHẢO: tiêu chuẩn cũ chưa rà soát, có thể đã bị thay – phải nói rõ điều này nếu dùng")+(r.note?" | ghi chú: "+r.note:"");
   if(d.kind==="s")return "["+(i+1)+"] QUY TRÌNH bước "+r.n+": "+r.t+" – "+r.x;
+  if(d.kind==="a"){var AB=D.about||{},M=AB.me||{};return "["+(i+1)+"] GIỚI THIỆU DỰ ÁN: Niu Phớt Diệt Nôm – cẩm nang tra cứu dữ liệu kiến trúc Việt Nam (miễn phí), tổ chức theo mô hình 11 hạng mục tài nguyên số chuyên ngành kiến trúc; đơn vị phát triển: Công ty Noron Group. NGƯỜI SÁNG LẬP: "+(M.ten||"")+" – "+(M.vai||"")+". "+(M.gt||"")+" | LIÊN HỆ HỢP TÁC/QUẢNG CÁO: "+(AB.quangcao||"")+" | Xem thêm: trang Giới thiệu (mục Tụi tui là ai).";}
   if(d.kind==="x")return "["+(i+1)+"] TÀI NGUYÊN ("+((catById(r.cat)||{}).t||"")+"): "+r.t+" – "+String(r.x||"").slice(0,500)+(r.d?" CHI TIẾT: "+String(r.d).replace(/\n+/g," ").slice(0,700):"")+" | NGUỒN: "+(r.src||"")+(r.url?" "+r.url:"")+" | trạng thái: "+((VS[r.vs]||VS.cho)[0]);
   return "["+(i+1)+"] MỤC "+(r.t||"")+": "+String(r.x||"").slice(0,600)+(r.d?" CHI TIẾT: "+String(r.d).replace(/\n+/g," ").slice(0,1400):"")+(r.s?" | NGUỒN: "+r.s:"");}).join("\n");
  return {hits:hits,ctx:ctx.slice(0,9000)};
@@ -627,7 +629,7 @@ function pinHits(pin){var o=[];(pin||[]).forEach(function(id){var m=/^s(\d+)$/.e
   x=resById(id);if(x)o.push({d:{kind:"x",ref:x},s:1e7});});return o;}
 function chatRefs(hits){
  if(!hits.length)return "";
- var ico={r:"📜 ",s:"🧭 ",e:"📖 ",b:"📘 ",x:"🗂 "};
+ var ico={r:"📜 ",s:"🧭 ",e:"📖 ",b:"📘 ",x:"🗂 ",a:"👋 "};
  return '<div class="refs"><span class="refs-h">Xem thêm</span>'+hits.slice(0,6).map(function(h){var d=h.d,r=d.ref,k=d.kind==="e"&&r.k==="gt"?"b":d.kind,lab=d.kind==="r"?r.c:d.kind==="s"?"Quy trình bước "+r.n:(r.t||"Mục");
   var a='<a href="#" data-k="'+k+'" data-i="'+esc(k==="r"?r.c:k==="b"?r.t:k==="x"?r.id:d.kind==="e"?(r.g||""):"")+'"'+(k==="e"?' data-e="'+esc(r.id)+'"':'')+'>'+ico[k]+esc(String(lab).replace(/\s*\(.*?\)\s*$/,"").slice(0,52))+'</a>';
   if(k==="r"&&r.url&&/^https:\/\//.test(r.url))a+='<a class="rx" href="'+esc(r.url)+'" target="_blank" rel="noopener" title="Mở văn bản gốc">Văn bản gốc ↗</a>';
@@ -639,7 +641,7 @@ function mdLite(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/
 function chatAdd(role,html){var b=$("cbody"),d=document.createElement("div");d.className="cm "+role;d.innerHTML=html;b.appendChild(d);b.scrollTop=b.scrollHeight;return d;}
 function chatRefClick(e){var a=e.target.closest("a[data-k]");if(!a)return;e.preventDefault();goRef(a.getAttribute("data-k"),a.getAttribute("data-i"),a.getAttribute("data-e"));}
 function goRef(k,v,eid){
- if(k==="r"){qF=v;statusF=loaiF=cdF=gF=yF=cqF=vfF="all";pageN=40;view="regs";}else if(k==="s"){view="steps";}
+ if(k==="r"){qF=v;statusF=loaiF=cdF=gF=yF=cqF=vfF="all";pageN=40;view="regs";}else if(k==="s"){view="steps";}else if(k==="a"){view="about";}
  else if(k==="b"){view="tools";toolCat="__gt";}
  else if(k==="x"){var rx=resById(v);if(rx){curCat=rx.cat;view="cat";openRes=rx.id;resQ="";resG=resT="all";}}
  else{var g=D.groups.filter(function(x){return x.id===v})[0];if(g){curG=g.id;view="group";openEntry=eid||null;}}

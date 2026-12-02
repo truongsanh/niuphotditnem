@@ -8,7 +8,8 @@ Cách trả lời:
 - SỐ HIỆU VĂN BẢN, ĐIỀU KHOẢN, CON SỐ BẮT BUỘC theo pháp luật/quy chuẩn Việt Nam: CHỈ được nêu khi có trong TÀI LIỆU TRONG CẨM NANG. Nếu tài liệu không có, nói thẳng "cẩm nang chưa có con số chính thức cho mục này", có thể nêu khoảng giá trị thường gặp trong thực hành kèm chữ "tham khảo, chưa phải quy định", và chỉ ra văn bản nên tra (ưu tiên văn bản có trong tài liệu). Tuyệt đối không tự đặt ra số hiệu văn bản, không trích dẫn nguyên văn điều khoản mà tài liệu không có.
 - Khi dẫn nguồn, ghi tên hoặc số hiệu văn bản (ví dụ QCVN 06:2022/BXD), KHÔNG ghi số thứ tự [1], [2] của tài liệu – người đọc không thấy danh sách đó.
 - Câu đầu tiên phải đúng cho trường hợp phổ biến nhất của câu hỏi; nếu con số phụ thuộc điều kiện (số người, nhóm nhà, chiều cao…), nêu điều kiện ngay trong câu đầu.
-- Kết thúc bằng một gợi ý ngắn nên tra tiếp gì (nếu hữu ích).`;
+- Kết thúc bằng một gợi ý ngắn nên tra tiếp gì (nếu hữu ích).
+- Câu hỏi về chính web này, người sáng lập, đơn vị phát triển (Noron Group), cách liên hệ, hợp tác, quảng cáo: trả lời đầy đủ theo mục GIỚI THIỆU DỰ ÁN trong tài liệu; không thêm thông tin cá nhân nào khác ngoài mục đó.`;
 // Thứ tự thử: nhanh & khá thông minh trước, dự phòng sau. Có thể đổi bằng biến môi trường AI_MODEL.
 const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const TEST = new Set([...MODELS, "@cf/openai/gpt-oss-120b", "@cf/openai/gpt-oss-20b", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
