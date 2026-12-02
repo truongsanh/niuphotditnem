@@ -13,7 +13,7 @@ import collections, datetime as dt, html, json, os, re, shutil, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_DIR = os.path.join(ROOT, "site")
-BASE = "https://niuphotditnem.pages.dev"
+BASE = "https://niuphotdietnom.pages.dev"
 OUT_DIRS = ["nhom", "van-ban", "quy-trinh"]
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y-%m-%d")
 ST = {"hl": ("Đang hiệu lực", "b-hl"), "sap": ("Sắp có hiệu lực", "b-sap"), "thay": ("Sắp bị thay thế", "b-thay"),

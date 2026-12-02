@@ -56,7 +56,7 @@ jobs:
           B=$(git rev-parse HEAD); echo "$B" > site/version.txt; sed -i "s/__BUILD__/$B/g" site/index.html site/app.js
           python3 scripts/build_static.py   # trang tĩnh cho Google + sitemap.xml + robots.txt
           CF_KV_TOKEN="$(printf '%s' "$CF_KV" | tr -d '[:space:]') $(printf '%s' "$CF_WORKERS" | tr -d '[:space:]')" bash scripts/cf_kv_bind.sh   # gắn kho dữ liệu nghiên cứu (KV) nếu có quyền
-          npx --yes wrangler@4 pages deploy site --project-name=niuphotditnem --branch=main --commit-message="shop-sync-${GITHUB_SHA::7}" --commit-dirty=true
+          npx --yes wrangler@4 pages deploy site --project-name=niuphotdietnom --branch=main --commit-message="shop-sync-${GITHUB_SHA::7}" --commit-dirty=true
       - name: Báo qua Telegram
         if: steps.s.outputs.notify == '1'
         env:

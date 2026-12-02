@@ -30,7 +30,7 @@ def main():
         print("NO_URL=1"); print("CHANGED=0"); return
     else:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 niuphotditnem-robot"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 niuphotdietnom-robot"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 j = json.loads(r.read().decode("utf-8"))
         except Exception as e:

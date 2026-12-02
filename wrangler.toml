@@ -1,5 +1,5 @@
-# Cấu hình Cloudflare Pages cho dự án niuphotditnem (dùng khi deploy bằng GitHub Actions / wrangler)
-name = "niuphotditnem"
+# Cấu hình Cloudflare Pages cho dự án niuphotdietnom (Niu Phớt Diệt Nôm) (dùng khi deploy bằng GitHub Actions / wrangler)
+name = "niuphotdietnom"
 pages_build_output_dir = "site"
 compatibility_date = "2026-11-01"
 

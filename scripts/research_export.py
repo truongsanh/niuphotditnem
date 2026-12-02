@@ -7,7 +7,7 @@ import csv, io, json, os, sys, urllib.request, urllib.parse, datetime
 ACC = os.environ.get("CF_ACCOUNT", "").strip() or "17857943c1eb6bf8a77b8e42ac9f5fea"
 TOKENS = [t for t in os.environ.get("CF_TOKENS", "").split() if t]
 TITLE = "niuphotditnem-research"
-BOT = "https://niuphotditnem-bot.truongsanh1610.workers.dev"
+BOT = "https://niuphotdietnom-bot.truongsanh1610.workers.dev"
 NAMES = {"survey": "khao_sat_PL1", "task": "thuc_nghiem_nhiem_vu_PL3", "post": "danh_gia_sau_thuc_nghiem_PL4", "ai": "danh_gia_tro_ly_AI"}
 
 

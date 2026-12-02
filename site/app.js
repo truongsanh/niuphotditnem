@@ -777,7 +777,7 @@ function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var 
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var RSID=lsGet("rs_sid","")||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));lsSet("rs_sid",RSID);
-var RS_BOT="https://niuphotditnem-bot.truongsanh1610.workers.dev/research";   /* kho dữ liệu nghiên cứu trên bot Cloudflare (bot/worker.js) */
+var RS_BOT="https://niuphotdietnom-bot.truongsanh1610.workers.dev/research";   /* kho dữ liệu nghiên cứu trên bot Cloudflare (bot/worker.js) */
 function rsSend(kind,data,pid){var body={kind:kind,data:data,pid:pid||"",sid:RSID};
  var keep=function(){var q=lsGet("rs_queue",[]);q.push(body);lsSet("rs_queue",q.slice(-200));};
  if(location.protocol==="file:"||apiOK===false&&typeof claude!=="undefined"){keep();return Promise.resolve(false);}

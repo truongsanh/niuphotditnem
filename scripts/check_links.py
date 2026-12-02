@@ -8,7 +8,7 @@ Chạy: python3 scripts/check_links.py  (hoặc CHI_KIEM="link1 link2" để ch�
 import concurrent.futures as cf, json, os, re, ssl, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://niuphotditnem.pages.dev"
+SITE = "https://niuphotdietnom.pages.dev"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 NOT_FOUND = re.compile(r"không tìm thấy|khong tim thay|page not found|404 not found|trang bạn yêu cầu không tồn tại|đã bị xóa|bị gỡ bỏ", re.I)
 BOT_BLOCK = {401, 403, 405, 429, 503}            # trang chặn robot: chưa chắc hỏng, người dùng thật thường vẫn mở được

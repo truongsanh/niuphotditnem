@@ -29,7 +29,7 @@ const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", 
 async function dispatch(env, wf, inputs = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, {
     method: "POST",
-    headers: { "authorization": `Bearer ${env.GH_TOKEN}`, "accept": "application/vnd.github+json", "user-agent": "niuphotditnem-bot", "content-type": "application/json" },
+    headers: { "authorization": `Bearer ${env.GH_TOKEN}`, "accept": "application/vnd.github+json", "user-agent": "niuphotdietnom-bot", "content-type": "application/json" },
     body: JSON.stringify({ ref: "main", inputs }),
   });
   return r.status === 204 ? "" : `GitHub trả lỗi ${r.status}: ${(await r.text()).slice(0, 150)}`;
@@ -75,7 +75,7 @@ export default {
 // Trang web gửi bản ghi ẩn danh tới POST /research; lưu trong Durable Object (SQLite, gói miễn phí).
 // Xuất: GET /research/export?key=TG_SECRET (workflow research-export.yml), đếm: GET /research/count.
 const RS_KINDS = new Set(["survey", "task", "post", "ai"]);
-const RS_ORIGIN = /^https:\/\/([a-z0-9-]+\.)?niuphotditnem\.pages\.dev$/;
+const RS_ORIGIN = /^https:\/\/([a-z0-9-]+\.)?niuphot(ditnem|dietnom)\.pages\.dev$/;
 async function research(request, env, url) {
   const origin = request.headers.get("origin") || "";
   const cors = RS_ORIGIN.test(origin) ? { "access-control-allow-origin": origin, "access-control-allow-methods": "POST, GET, OPTIONS", "access-control-allow-headers": "content-type", "vary": "origin" } : {};

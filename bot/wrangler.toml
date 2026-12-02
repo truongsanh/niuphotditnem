@@ -1,5 +1,5 @@
 # Bot hẹn giờ + Telegram cho Niu Phớt Diệt Nôm (Cloudflare Worker riêng, không phải trang web). Đăng bằng .github/workflows/bot-deploy.yml
-name = "niuphotditnem-bot"
+name = "niuphotdietnom-bot"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true

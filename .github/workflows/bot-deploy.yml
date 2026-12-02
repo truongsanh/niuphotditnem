@@ -39,7 +39,7 @@ jobs:
           TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
           SECRET=$(printf '%s-niuphot-webhook' "$TOKEN" | sha256sum | cut -c1-48)
           npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
-          URL=$(grep -oE 'https://niuphotditnem-bot\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          URL=$(grep -oE 'https://niuphotdietnom-bot\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
           [ -n "$URL" ] || { echo "::error::Không thấy địa chỉ workers.dev. Nếu log báo cần đăng ký subdomain: vào Cloudflare → Workers & Pages → mở trang Workers một lần để tạo subdomain *.workers.dev, rồi chạy lại."; exit 1; }
           echo "WORKER_URL=$URL" >> "$GITHUB_ENV"
           printf '%s' "$TOKEN" | npx --yes wrangler@4 secret put TG_TOKEN
@@ -63,4 +63,17 @@ jobs:
             {"command":"quetvanban","description":"📜 Quét văn bản mới"},
             {"command":"nghiencuu","description":"📥 Dữ liệu nghiên cứu (CSV)"}]}' | grep -q '"ok":true'
           curl -s "$API/sendMessage" -H 'content-type: application/json' -d "{\"chat_id\":\"${CHAT}\",\"text\":\"🤖 Bot Niu Phớt Diệt Nôm đã sẵn sàng.\\n\\nBấm các nút bên dưới để nhận báo cáo hoặc chạy robot ngay. Báo cáo tự động vẫn gửi như cũ.\",\"reply_markup\":{\"keyboard\":[[\"📊 Báo cáo ngay\"],[\"🔗 Kiểm tra link\",\"🛍 Cập nhật Shopee\"],[\"📜 Quét văn bản\",\"📥 Dữ liệu nghiên cứu\"]],\"resize_keyboard\":true,\"is_persistent\":true}}" | grep -q '"ok":true'
+          curl -s "$API/setMyName" --data-urlencode "name=Niu Phớt Diệt Nôm" | grep -q '"ok":true' && echo "Đã đặt tên bot"
+          curl -s "$API/setMyShortDescription" --data-urlencode "short_description=Bot điều khiển và báo cáo của Niu Phớt Diệt Nôm – cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam" >/dev/null
           echo "Bot đã nối Telegram: ${WORKER_URL}"
+      - name: Xóa con bot cũ (tên niuphotditnem-bot) để không chạy trùng lịch hẹn
+        continue-on-error: true
+        working-directory: bot
+        env:
+          CFW: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CFW" | tr -d '[:space:]')
+          export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$CF_ACCOUNT" | tr -d '[:space:]')
+          printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' || export CLOUDFLARE_ACCOUNT_ID=17857943c1eb6bf8a77b8e42ac9f5fea
+          npx --yes wrangler@4 delete --name niuphotditnem-bot --force 2>&1 | tail -3 || true

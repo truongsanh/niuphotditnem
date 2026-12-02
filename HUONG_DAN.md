@@ -23,7 +23,7 @@ Toàn bộ hệ thống chạy trên gói miễn phí của GitHub, Cloudflare P
    - mở từng link nguồn để kiểm tra;
    - nếu cần sửa thì vào tab *Files changed*;
    - bấm **Merge** để đăng, hoặc **Close** để bỏ.
-6. **Sau khi Merge**, workflow `deploy.yml` tự đăng thư mục `site/` lên Cloudflare Pages. Web niuphotditnem.pages.dev cập nhật sau 1–2 phút.
+6. **Sau khi Merge**, workflow `deploy.yml` tự đăng thư mục `site/` lên Cloudflare Pages. Web niuphotdietnom.pages.dev cập nhật sau 1–2 phút.
 
 Ngày nào không có văn bản mới thì không có tin nhắn. Nếu không truy cập được nguồn nào, robot vẫn gửi Telegram cảnh báo để bạn biết.
 

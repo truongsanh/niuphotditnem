@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VN = dt.timezone(dt.timedelta(hours=7))
 NOW = dt.datetime.now(VN)
 START = NOW.replace(hour=0, minute=0, second=0, microsecond=0)
-SITE = "https://niuphotditnem.pages.dev"
+SITE = "https://niuphotdietnom.pages.dev"
 REPO = os.environ.get("GITHUB_REPOSITORY", "truongsanh/niuphotditnem")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ST = {"hl": "đang hiệu lực", "sap": "sắp hiệu lực", "thay": "sắp bị thay", "kt": "cần kiểm tra", "dt": "dự thảo", "hh": "hết hiệu lực"}
@@ -34,13 +34,13 @@ def data_at(rev):
 
 def gh(path):
     req = urllib.request.Request("https://api.github.com/repos/" + REPO + path, headers={
-        "Accept": "application/vnd.github+json", "User-Agent": "niuphotditnem-report", **({"Authorization": "Bearer " + TOKEN} if TOKEN else {})})
+        "Accept": "application/vnd.github+json", "User-Agent": "niuphotdietnom-report", **({"Authorization": "Bearer " + TOKEN} if TOKEN else {})})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode())
 
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "niuphotditnem-report"}), timeout=20) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "niuphotdietnom-report"}), timeout=20) as r:
         return r.status, r.read().decode("utf-8", "replace")
 
 
@@ -49,7 +49,7 @@ import re as _re
 _acc = "".join((os.environ.get("CF_ACCOUNT") or "").split())
 # giống deploy.yml: secret Account ID từng bị dán sai -> chỉ dùng khi đúng dạng 32 ký tự hex, nếu không dùng ID của tài khoản
 CF_ACC_LIST = [a for a in dict.fromkeys([_acc if _re.fullmatch(r"[0-9a-f]{32}", _acc) else "", "17857943c1eb6bf8a77b8e42ac9f5fea"]) if a]
-HOST = "niuphotditnem.pages.dev"
+HOST = "niuphotdietnom.pages.dev"
 CTRY = {"VN": "Việt Nam", "US": "Mỹ", "SG": "Singapore", "JP": "Nhật", "KR": "Hàn Quốc", "CN": "Trung Quốc", "TW": "Đài Loan", "TH": "Thái Lan", "AU": "Úc", "DE": "Đức", "FR": "Pháp", "GB": "Anh", "CA": "Canada", "IN": "Ấn Độ", "HK": "Hồng Kông", "MY": "Malaysia", "ID": "Indonesia", "LA": "Lào", "KH": "Campuchia", "RU": "Nga", "NL": "Hà Lan"}
 DEV = {"desktop": "máy tính", "mobile": "điện thoại", "tablet": "máy tính bảng"}
 PAGE = {"home": "Trang chủ", "group": "Nhóm công trình", "regs": "Văn bản", "steps": "Quy trình", "doan": "Đồ án",
@@ -111,7 +111,7 @@ def analytics():
     try:
         f = lambda s: {"AND": [{"datetime_geq": s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
                                {"datetime_leq": NOW.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
-                               {"requestHost": HOST}, {"bot": 0}]}
+                               {"requestHost_in": [HOST, "niuphotditnem.pages.dev"]}, {"bot": 0}]}
         d = cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(START)})
         w = cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(START - dt.timedelta(days=6))})
         tv = lambda a: ((a["tot"] or [{}])[0].get("count", 0), (a["tot"] or [{}])[0].get("sum", {}).get("visits", 0))
@@ -260,7 +260,7 @@ def main():
     if warn:
         out.append(sec("⚠️", "Cần chú ý"))
         out.append("\n".join("• " + h(w) for w in warn))
-    out.append(f"\n🔗 <a href=\"{SITE}\">niuphotditnem.pages.dev</a>")
+    out.append(f"\n🔗 <a href=\"{SITE}\">niuphotdietnom.pages.dev</a>")
     skel = "\n".join(x for x in out if x != "")
     plain_len = lambda s: len(html_mod.unescape(re.sub(r"<[^>]+>", "", s)))   # Telegram đếm chữ hiển thị, không đếm thẻ
     for lim in (12, 8, 5, 3, 0):                        # giới hạn Telegram 4096 ký tự: rút ngắn danh sách cho vừa
