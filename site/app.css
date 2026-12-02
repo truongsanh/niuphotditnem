@@ -591,3 +591,5 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 .hbn-tag{top:auto!important;bottom:8px;left:12px;font-size:9.5px!important;letter-spacing:.02em!important;padding:2px 7px!important;background:rgba(0,0,0,.38)!important}
 .hbn-dots{left:auto!important;right:14px;justify-content:flex-end!important}
 @media (max-width:700px){.hbn-tag{left:8px;bottom:6px;font-size:9px!important}.hbn-dots{right:8px;bottom:9px;gap:4px!important}.hbn-dots button{width:5px!important;height:5px!important}.hbn-dots button.on{width:12px!important}}
+
+.nt-s{max-width:880px!important}
