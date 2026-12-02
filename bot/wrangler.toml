@@ -12,3 +12,12 @@ crons = [
   "1 10 * * *",           # 17:01: tóm tắt cuối ngày
   "17 1 * * 1",           # 8:17 sáng thứ Hai: kiểm tra link
 ]
+
+# Kho dữ liệu nghiên cứu (khảo sát, thực nghiệm, đánh giá AI) – Durable Object dùng SQLite, có trong gói miễn phí
+[[durable_objects.bindings]]
+name = "RESEARCH_DO"
+class_name = "ResearchStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ResearchStore"]

@@ -7,6 +7,7 @@ import csv, io, json, os, sys, urllib.request, urllib.parse, datetime
 ACC = os.environ.get("CF_ACCOUNT", "").strip() or "17857943c1eb6bf8a77b8e42ac9f5fea"
 TOKENS = [t for t in os.environ.get("CF_TOKENS", "").split() if t]
 TITLE = "niuphotditnem-research"
+BOT = "https://niuphotditnem-bot.truongsanh1610.workers.dev"
 NAMES = {"survey": "khao_sat_PL1", "task": "thuc_nghiem_nhiem_vu_PL3", "post": "danh_gia_sau_thuc_nghiem_PL4", "ai": "danh_gia_tro_ly_AI"}
 
 
@@ -38,10 +39,31 @@ def flat(d, pre=""):
     return out
 
 
+def from_bot():
+    """Kho chính: Durable Object của bot Cloudflare (bot/worker.js). Khóa xuất = sha256(TG_TOKEN + '-niuphot-webhook')[:48]."""
+    import hashlib
+    t = os.environ.get("TG_TOKEN", "").strip()
+    if not t: return None
+    key = hashlib.sha256((t + "-niuphot-webhook").encode()).hexdigest()[:48]
+    try:
+        r = urllib.request.Request(BOT + "/research/export?key=" + key, headers={"User-Agent": "niuphot-export"})
+        with urllib.request.urlopen(r, timeout=60) as f: return json.loads(f.read())
+    except Exception as e:
+        print("Không đọc được kho của bot:", str(e)[:150]); return None
+
+
 def main():
+    recs = from_bot()
+    if recs is not None:
+        rows = {k: [] for k in NAMES}
+        for rec in recs:
+            if rec.get("kind") not in rows: continue
+            base = {"ma_ban_ghi": rec.get("id"), "thoi_gian": rec.get("ts"), "ma_nguoi_tham_gia": rec.get("pid"), "phien": rec.get("sid"), "quoc_gia": rec.get("country"), "thiet_bi": rec.get("dev")}
+            base.update(flat(rec.get("data"))); rows[rec["kind"]].append(base)
+        return write(rows)
     tok, ns = find_ns()
     if not ns:
-        msg = "📥 Dữ liệu nghiên cứu: chưa có kho lưu (KV). Khóa Cloudflare cần thêm quyền 'Workers KV Storage: Edit' rồi đăng lại web."
+        msg = "📥 Dữ liệu nghiên cứu: chưa đọc được kho dữ liệu (bot Cloudflare). Kiểm tra lần đăng bot gần nhất."
         print(msg); open("research_tg.txt", "w", encoding="utf-8").write(msg); return
     keys, cursor = [], ""
     while True:
@@ -58,6 +80,10 @@ def main():
         base = {"ma_ban_ghi": name, "thoi_gian": rec.get("ts"), "ma_nguoi_tham_gia": rec.get("pid"), "phien": rec.get("sid"), "quoc_gia": rec.get("country"), "thiet_bi": rec.get("dev")}
         base.update(flat(rec.get("data")))
         rows[rec["kind"]].append(base)
+    write(rows)
+
+
+def write(rows):
     os.makedirs("research_out", exist_ok=True)
     day = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%Y%m%d")
     summary = []

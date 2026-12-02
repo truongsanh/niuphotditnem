@@ -16,6 +16,7 @@ jobs:
           CF_WORKERS: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
           CF_KV: ${{ secrets.CLOUDFLARE_KV_TOKEN }}
           CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           export CF_TOKENS="$(printf '%s' "$CF_KV" | tr -d '[:space:]') $(printf '%s' "$CF_TOKEN" | tr -d '[:space:]') $(printf '%s' "$CF_WORKERS" | tr -d '[:space:]')"
           A=$(printf '%s' "$CF_ACC" | tr -d '[:space:]'); printf '%s' "$A" | grep -Eq '^[0-9a-f]{32}$' && export CF_ACCOUNT="$A"
