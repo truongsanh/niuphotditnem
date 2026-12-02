@@ -28,7 +28,7 @@ h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-sp
 .tabs button.on{background:var(--surface);color:var(--acc);font-weight:600;box-shadow:var(--shadow)}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
 .hero{padding:10px 0 22px}
-.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.15;max-width:18em}
+.hero h1{font-size:clamp(18px,2.2vw,22px);line-height:1.25;max-width:26em;font-weight:600;margin:0 0 6px}
 .hero p{color:var(--ink2);max-width:40em;margin:10px 0 18px}
 .search{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--shadow);max-width:720px}
 .search input{flex:1;border:0;background:transparent;font:inherit;color:var(--ink);outline:none;min-width:0}

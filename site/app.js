@@ -119,7 +119,7 @@ function searchBox(val,ph){return '<div class="search"><input id="q" value="'+es
 function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if(e.key==="Enter")showSearch();};}
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
- var h=adBox()+'<div class="hero"><h1>Tra cứu nguyên lý thiết kế và hệ thống quy chuẩn, tiêu chuẩn kiến trúc theo loại hình công trình</h1><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
+ var h=adBox()+'<div class="hero"><h1>Tra cứu tài nguyên số chuyên ngành kiến trúc</h1><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
  h+=catGrid();
  h+='<p class="note" id="dbnote">'+esc(window.__dbnote||"")+'</p>';
  m.innerHTML=h;bindSearch();bindCatGrid(m);adStart(m);
@@ -166,7 +166,7 @@ function adBox(){var L=adList();
 function adStart(m){var box=$("adbox");if(!box)return;var S=box.querySelectorAll(".ad-slide"),Dt=box.querySelectorAll(".ad-dots button"),n=S.length;clearInterval(adTimer);
  var show=function(k){adI=(k+n)%n;Array.prototype.forEach.call(S,function(s,i){s.classList.toggle("on",i===adI);var v=s.querySelector("video");if(v){if(i===adI){try{v.play()}catch(e){}}else v.pause();}});Array.prototype.forEach.call(Dt,function(d,i){d.classList.toggle("on",i===adI)});};
  show(adI);if(n<2)return;
- var go=function(){adTimer=setInterval(function(){if(!document.body.contains(box)){clearInterval(adTimer);return;}show(adI+1)},5500)};go();
+ var go=function(){adTimer=setInterval(function(){if(!document.body.contains(box)){clearInterval(adTimer);return;}show(adI+1)},2000)};go();
  box.onmouseenter=function(){clearInterval(adTimer)};box.onmouseleave=go;
  Array.prototype.forEach.call(Dt,function(d){d.onclick=function(e){e.preventDefault();show(+d.getAttribute("data-i"))};});
  var x0=null;box.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;clearInterval(adTimer)},{passive:true});
