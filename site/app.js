@@ -204,6 +204,8 @@ function resCard(x){var c=catById(x.cat)||{},v=VS[x.vs]||VS.cho;
   +'<div class="src">Nguồn: '+esc(x.src||"chưa ghi")+(x.url&&/^https:\/\//.test(x.url)?' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">Mở nguồn ↗</a>':'')+'</div></div>';}
 var resQ="",resG="all",resT="all";
 function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
+ if(c.id==="van-ban"){view="regs";statusF=loaiF=cdF=gF=yF=cqF=vfF="all";qF="";pageN=40;return render();}
+ if(c.id==="do-an"){view="doan";return render();}
  var L=resAll().filter(function(x){return x.cat===c.id}),E=allEntries(),extra="";
  if(c.id==="the-loai")extra=groupGrid();
  if(c.id==="sach"){var nb=E.filter(function(e){return e.k==="gt"}).length,ns=(D.aff||[]).filter(function(a){return a.loai==="Sách"}).length;
