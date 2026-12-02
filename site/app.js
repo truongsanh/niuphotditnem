@@ -112,7 +112,7 @@ function nav(){
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
 function render(){_render();try{pushNav()}catch(e){}}
-function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}},0);var m=$("main");
+function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
@@ -941,18 +941,34 @@ var KIND_NAME={"tai-lieu":"Tài liệu","giao-trinh":"Giáo trình","cong-trinh"
 var ERR_MSG={"chua-cau-hinh":"Đăng nhập chưa được bật trên web này.","trang-thai":"Phiên đăng nhập đã hết hạn, bạn thử lại nhé.","google":"Không đăng nhập được bằng Gmail, thử lại sau.","facebook":"Không đăng nhập được bằng Facebook, thử lại sau.","may-chu":"Máy chủ đang bận, thử lại sau."};
 function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();}).catch(function(){ME=null;acctPaint();});}
 function acctPaint(){var el=$("acct");if(!el)return;
- if(ME){el.innerHTML='<button class="acct-btn" id="acctgo" title="Tài khoản của tôi">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'<span>'+esc((ME.name||"Tài khoản").split(" ").slice(-1)[0])+'</span></button>';}
- else el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';
- $("acctgo").onclick=function(){view="acc";render();window.scrollTo(0,0);};}
+ if(ME){el.innerHTML='<button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
+  $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};}
+ else{el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';$("acctgo").onclick=loginModal;}}
+function acctMenu(){var o=$("acctmenu");if(o){o.remove();return;}
+ var d=document.createElement("div");d.id="acctmenu";d.className="acct-menu";
+ d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
+ $("acct").appendChild(d);
+ d.querySelector("button").onclick=function(){d.remove();view="acc";render();window.scrollTo(0,0);};
+ setTimeout(function(){document.addEventListener("click",function f(){var x=$("acctmenu");if(x)x.remove();document.removeEventListener("click",f)})},0);}
+var G_LOGO='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.4-4.8 7.1l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+var F_LOGO='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
+function loginBody(){
+ var h='<div class="lg-logo">N</div><h3 class="lg-t">Đăng nhập Niu Phớt Diệt Nôm</h3>';
+ h+=AUTH.google?'<a class="lg-btn" href="/auth/google">'+G_LOGO+'<span>Tiếp tục với Google</span></a>':'<div class="lg-btn lg-off">'+G_LOGO+'<span>Google – sắp có</span></div>';
+ if(AUTH.facebook)h+='<a class="lg-btn" href="/auth/facebook">'+F_LOGO+'<span>Tiếp tục với Facebook</span></a>';
+ h+='<p class="lg-s">Tra cứu không cần đăng nhập. Chỉ lưu tên, email và ảnh đại diện để quản lý tài liệu của bạn. <a href="#/about" data-lg="x">Chính sách bảo mật</a></p>';
+ return h;}
+function loginModal(){var o=$("lgm");if(o)o.remove();
+ var d=document.createElement("div");d.id="lgm";d.className="lg-back";d.innerHTML='<div class="lg-box" role="dialog" aria-modal="true"><button class="lg-x" aria-label="Đóng">×</button>'+loginBody()+'</div>';
+ document.body.appendChild(d);var close=function(){d.remove();document.removeEventListener("keydown",k)};
+ var k=function(e){if(e.key==="Escape")close()};document.addEventListener("keydown",k);
+ d.onclick=function(e){if(e.target===d||e.target.className==="lg-x"||e.target.getAttribute("data-lg"))close()};}
 function acctView(m){
  var q=new URLSearchParams((location.hash.split("?")[1])||""),err=q.get("err");
- var h='<div class="hero2"><h2>'+(ME?'Tài khoản của tôi':'Đăng nhập')+'</h2></div>';
+ var h=ME?'<div class="hero2"><h2>Tài liệu của tôi</h2></div>':'';
  if(err)h+='<div class="notice" style="margin:0 0 12px"><i>!</i><div>'+esc(ERR_MSG[err]||"Có lỗi, thử lại sau.")+'</div></div>';
  if(!ME){
-  h+='<div class="card acct-card"><p>Tra cứu vẫn <b>miễn phí, không cần đăng nhập</b>. Đăng nhập để:</p><ul class="ab-ul"><li>Lưu tài liệu lên cẩm nang để mọi người cùng tìm thấy</li><li>Xem lại các tài liệu và đóng góp của bạn</li><li>Theo dõi trạng thái duyệt bài</li></ul>'
-   +'<div class="acct-btns">'+(AUTH.google?'<a class="btn p" href="/auth/google">Đăng nhập bằng Gmail</a>':'<span class="mut">Đăng nhập Gmail: đang chờ bật</span>')
-   +(AUTH.facebook?'<a class="btn" href="/auth/facebook">Đăng nhập bằng Facebook</a>':'<span class="mut">Đăng nhập Facebook: đang chờ bật</span>')+'</div>'
-   +'<p class="mut" style="font-size:12.5px;margin:12px 0 0">Khi đăng nhập, web chỉ lưu tên, email và ảnh đại diện để hiển thị tài khoản và tài liệu của bạn. Bạn có thể xóa toàn bộ dữ liệu bất cứ lúc nào ở trang này. Xem <a href="#/about">chính sách bảo mật</a>.</p></div>';
+  h+='<div class="card acct-card lg-inline">'+loginBody()+'</div>';
  } else {
   h+='<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
    +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
@@ -968,6 +984,35 @@ function acctView(m){
   $("acctdel").onclick=function(){if(!confirm("Xóa tài khoản và toàn bộ tài liệu của bạn? Không thể hoàn tác."))return;fetch("/api/account-delete",{method:"POST"}).then(function(){ME=null;acctPaint();view="home";render();});};
  }
 }
+/* ---------- Dải quảng cáo mỏng ở các trang trong (theo danh mục) ---------- */
+var SAD={
+ "the-loai":[["Thiết kế · Thẩm tra · Thi công","Văn phòng kiến trúc, tư vấn thiết kế đến đúng người đang tra cứu nhóm công trình."]],
+ "van-ban":[["Pháp lý xây dựng · Thẩm tra","Dịch vụ thẩm tra, thẩm định và tư vấn pháp lý cho hồ sơ thiết kế."]],
+ "sach":[["Giáo trình & sách chuyên ngành","Nhà xuất bản, nhà sách đưa tài liệu đến người học và người hành nghề."]],
+ "thu-vien":[["Thư viện · Tài liệu số","Cơ sở dữ liệu, nền tảng lưu trữ và dịch vụ tài liệu chuyên ngành."]],
+ "do-an":[["Đào tạo · In ấn mô hình","Khóa học, xưởng in ấn và làm mô hình dành cho đồ án kiến trúc."]],
+ "cong-nghe":[["Phần mềm · BIM · Thiết bị","Khóa học, phần mềm thiết kế và công cụ BIM cho sinh viên, kiến trúc sư."]],
+ "vat-lieu":[["Vật liệu · Nội thất","Nhà cung cấp vật liệu, nội thất, thiết bị đến đúng người đang chọn vật liệu."]],
+ "du-an":[["Văn phòng kiến trúc · Nhà thầu","Giới thiệu dự án, hồ sơ năng lực và dịch vụ thiết kế – thi công."]],
+ "phong-cach":[["Thiết kế · Nội thất","Dịch vụ thiết kế theo phong cách, nội thất và trang trí."]],
+ "chuyen-gia":[["Giảng viên · Nhà nghiên cứu","Giới thiệu công trình, bài báo, hội thảo và khóa học của thầy cô, chuyên gia."]],
+ "quy-hoach":[["Quy hoạch · Đô thị","Tư vấn quy hoạch, khảo sát, bản đồ và dữ liệu đô thị."]],
+ "tools":[["Dụng cụ · Phần mềm học tập","Dụng cụ vẽ, phần mềm và khóa học dành cho sinh viên kiến trúc."]]};
+var sadHide=false,sadTimer=null,sadI=0;
+function sadCtx(){if(view==="cat")return curCat;if(view==="group")return "the-loai";if(view==="regs"||view==="steps")return "van-ban";if(view==="doan")return "do-an";if(view==="tools")return "tools";return "";}
+function stripAd(){clearInterval(sadTimer);var old=$("sad");if(old)old.remove();
+ var k=sadCtx();if(!k||sadHide||!SAD[k]||!D)return;
+ var real=(D.ads||[]).filter(function(a){return a.img&&(!a.cat||a.cat===k)&&(!a.het_han||adList().indexOf(a)>=0)});
+ var L=real.map(function(a){return {real:1,img:a.img,t:a.ten||"Quảng cáo",x:"",href:/^https:\/\//.test(a.link||"")?a.link:"#"}}).concat(SAD[k].map(function(a){return {t:a[0],x:a[1],href:"#/about"}}));
+ var d=document.createElement("div");d.id="sad";d.className="sad";
+ d.innerHTML='<span class="sad-t">Quảng cáo</span><a class="sad-a" id="sada"></a><button class="sad-x" aria-label="Ẩn quảng cáo" title="Ẩn quảng cáo">×</button>';
+ var m=$("main");m.insertBefore(d,m.firstChild);
+ var a=$("sada"),paint=function(){var c=L[sadI%L.length];a.setAttribute("href",c.href);if(c.real){a.setAttribute("target","_blank");a.setAttribute("rel","sponsored noopener")}else{a.removeAttribute("target")}
+  a.innerHTML=(c.real?'<img src="'+esc(c.img)+'" alt="">':'')+'<b>'+esc(c.t)+'</b>'+(c.x?'<span>'+esc(c.x)+'</span>':'')+(c.real?'':'<i>Liên hệ: 0935 6666 00</i>');};
+ paint();
+ if(L.length>1)sadTimer=setInterval(function(){if(!document.body.contains(d)){clearInterval(sadTimer);return;}a.classList.add("out");setTimeout(function(){sadI++;paint();a.classList.remove("out")},400)},8000);
+ d.querySelector(".sad-x").onclick=function(){sadHide=true;d.remove();clearInterval(sadTimer)};
+ a.onclick=function(e){if(a.getAttribute("href")==="#/about"){e.preventDefault();view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60)}else if(a.getAttribute("href")==="#")e.preventDefault();};}
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'
