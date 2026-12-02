@@ -20,6 +20,11 @@ jobs:
           CF_WORKERS: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
           CF_KV: ${{ secrets.CLOUDFLARE_KV_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TG_TOK: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          G_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          G_SEC: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          F_ID: ${{ secrets.FB_APP_ID }}
+          F_SEC: ${{ secrets.FB_APP_SECRET }}
         run: |
           export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CF_TOKEN" | tr -d '[:space:]')
           # Account ID không phải thông tin bí mật; dùng giá trị trong secret nếu hợp lệ, nếu không thì dùng ID của tài khoản
