@@ -630,7 +630,7 @@ async function initDb(){
 
 
 var ft=document.getElementById("foot");if(ft){var goAb=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("a"))return;view="about";render();window.scrollTo(0,0);};ft.onclick=goAb;ft.onkeydown=function(e){if(e.key==="Enter")goAb(e);};}
-var hl=document.getElementById("home-link");if(hl){var goHome=function(){view="home";curG=null;var q=document.getElementById("q");if(q)q.value="";render();window.scrollTo(0,0);};hl.onclick=goHome;hl.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome();}};}
+var homeLink=document.getElementById("home-link");if(homeLink){var goHome=function(){view="home";curG=null;var q=document.getElementById("q");if(q)q.value="";render();window.scrollTo(0,0);};homeLink.onclick=goHome;homeLink.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome();}};}
 var affI=0,affOff=false;
 
 /* ---------- Trợ lý AI ---------- */
