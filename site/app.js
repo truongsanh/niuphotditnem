@@ -161,8 +161,9 @@ function adList(){var now=new Date(),L=(D.ads||[]).filter(function(a){if(!(a.img
   {house:1,cls:"ad-h5",t:"Vật liệu · Nội thất · Thiết bị",x:"Đưa sản phẩm đến đúng hạng mục Vật liệu và Công nghệ, nơi kiến trúc sư tra cứu trước khi chọn.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h6",t:"Phần mềm · BIM · Đào tạo",x:"Khóa học, phần mềm thiết kế và công cụ BIM cho sinh viên và kiến trúc sư.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}]);}
+function adPhone(){var q=((D&&D.about)||{}).quangcao||"",m=q.match(/0[\d\s.]{8,14}\d/);return m?m[0].trim():"0935 6666 00";}
 function adBox(L,x){L=L||adList();
- return '<div class="hbn'+(x?" hbn-s":"")+'" id="hbn" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="hbn-tag">Quảng cáo</span><div class="hbn-track">'+L.map(function(a,i){
+ return '<div class="hbn'+(x?" hbn-s":"")+'" id="hbn" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="hbn-tag">Liên hệ quảng cáo '+esc(adPhone())+'</span><div class="hbn-track">'+L.map(function(a,i){
   var inner=a.house?'<div class="hbn-house '+a.cls+'">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="">':'')+'<div><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><i>'+esc(a.cta)+'</i></div></div>'
    :a.video?'<video src="'+esc(a.video)+'" muted loop playsinline preload="metadata"'+(a.img?' poster="'+esc(a.img)+'"':'')+'></video>':'<img src="'+esc(a.img)+'" alt="'+esc(a.ten||"Quảng cáo")+'" loading="'+(i?"lazy":"eager")+'">';
   var intl=/^#\//.test(a.link||""),href=a.house?"#/about":(intl||/^https:\/\//.test(a.link||"")?a.link:"#");
