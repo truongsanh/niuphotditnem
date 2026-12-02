@@ -518,3 +518,7 @@ body.chat-open .totop{display:none!important}
 .h1x small{align-self:flex-start;font:600 11.5px/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:6px 12px}
 .h1x .hl{background:linear-gradient(110deg,var(--acc),#2a6fa8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .nt-s{margin:0 0 14px!important;max-width:560px;padding:8px 12px!important;font-size:12.5px!important}
+
+/* Điện thoại: hộp quảng cáo thu nhỏ không chèn lên nút Ủng hộ / gian hàng / Trợ lý AI */
+@media (max-width:700px){.hbmini{left:12px;bottom:calc(74px + 46px + 16px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px - 62px)}.hbm-go{max-width:100%}
+body.afx-open .hbmini,body.chat-open .hbmini,body.fab-hide .hbmini{opacity:0;pointer-events:none}}

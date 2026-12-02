@@ -120,7 +120,7 @@ function searchBox(val,ph){return '<div class="search"><input id="q" value="'+es
 function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if(e.key==="Enter")showSearch();};}
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
- var h='<p class="upd upd-top">Dữ liệu cập nhật lần gần nhất: '+esc(updTxt||"đang cập nhật")+' · '+D.regs.length+' văn bản, '+(D.res||[]).length+' tài nguyên</p>'+adBox()+'<div class="hero"><h1 class="h1x"><small>Cẩm nang kiến trúc Việt Nam</small>Tra cứu tài nguyên số <span class="hl">chuyên ngành kiến trúc</span></h1><div class="notice nt-s"><i>!</i><div>Công cụ tra cứu nhanh – hãy đối chiếu văn bản gốc còn hiệu lực khi thiết kế.</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
+ var h='<p class="upd upd-top">Dữ liệu cập nhật lần gần nhất: '+esc(updStamp()||updTxt||"đang cập nhật")+' · '+D.regs.length+' văn bản, '+(D.res||[]).length+' tài nguyên</p>'+adBox()+'<div class="hero"><h1 class="h1x">Tra cứu tài nguyên số <span class="hl">chuyên ngành kiến trúc</span></h1><div class="notice nt-s"><i>!</i><div>Công cụ tra cứu nhanh – hãy đối chiếu văn bản gốc còn hiệu lực khi thiết kế.</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
  var dts=[];(D.regs||[]).forEach(function(r){if(r.auto)dts.push(r.auto)});(D.res||[]).forEach(function(x){if(x.lv)dts.push(x.lv)});
  var upd=dts.map(function(x){var q=String(x).split("/");return q.length===3?q[2]+q[1]+q[0]:""}).sort().pop();
  var updTxt=upd?upd.slice(6,8)+"/"+upd.slice(4,6)+"/"+upd.slice(0,4):"";
@@ -776,7 +776,8 @@ window.addEventListener("popstate",function(e){var p=document.getElementById("cp
 try{history.scrollRestoration="manual";}catch(e){}
 var navScrollT=null;window.addEventListener("scroll",function(){clearTimeout(navScrollT);navScrollT=setTimeout(function(){try{var c=history.state;if(c&&c.s)history.replaceState({s:c.s,y:window.scrollY,chat:c.chat},"",location.hash);}catch(e){}},250);},{passive:true});
 /* ---------- báo có phiên bản mới (tránh dùng bản cũ đang mở sẵn) ---------- */
-var BUILD="__BUILD__";
+var BUILD="__BUILD__";var BUILT="__BUILT__";
+function updStamp(){var d=new Date(BUILT);if(isNaN(d))return "";try{return d.toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).replace(",","")+" (giờ Việt Nam)";}catch(e){return "";}}
 function checkUpdate(){if(BUILD.indexOf("__")===0||location.protocol==="file:")return;
  fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
   if(v&&v!==BUILD&&!document.getElementById("updbar")){var b=document.createElement("div");b.id="updbar";b.className="updbar";
