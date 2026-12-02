@@ -847,7 +847,7 @@ function rsDownload(){var q=lsGet("rs_queue",[]);var a=document.createElement("a
 function aiRate(box,info){rsSend("ai",info,TN&&TN.pid);
  var d=document.createElement("div");d.className="ai-rate";d.innerHTML='<span>Câu trả lời có đúng nhu cầu?</span>'+[["0","Không"],["1","Chưa đủ"],["2","Phần lớn"],["3","Đầy đủ"]].map(function(x){return '<button data-v="'+x[0]+'">'+x[1]+'</button>'}).join("");
  box.appendChild(d);Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){var v=+b.getAttribute("data-v");rsSend("ai",{q:info.q,rating:v,ms:info.ms,via:info.via,refs:info.refs},TN&&TN.pid);d.innerHTML='<span>Cảm ơn bạn đã đánh giá ('+v+'/3).</span>';};});}
-/* --- Phiếu khảo sát (Phụ lục 1) --- */
+/* --- Phiếu khảo sát --- */
 var CATN=["Thể loại công trình và công trình tham khảo","Văn bản pháp luật, quy chuẩn, tiêu chuẩn","Sách, bài báo, tài liệu chuyên ngành","Đồ án môn học, đồ án tốt nghiệp","Công nghệ và giải pháp kỹ thuật","Vật liệu và giải pháp cấu tạo","Dự án và công trình tiêu biểu","Trường phái, phong cách, trào lưu","Giảng viên, chuyên gia, tác giả","Hình ảnh, bản vẽ, mô hình","Quy hoạch, đô thị, cảnh quan"];
 var SV=[{s:"A. Thông tin người tham gia"},
  {id:"a1",t:"Bạn thuộc nhóm nào?",ty:"r",o:["Sinh viên kiến trúc","Giảng viên / nhà nghiên cứu","Kiến trúc sư đang hành nghề","Nhóm khác"],req:1},
@@ -891,7 +891,7 @@ function survey(m){var done=lsGet("rs_survey_done",0);
   if(miss.length){$("svmsg").textContent="Vui lòng trả lời: "+miss.join("; ");return;}
   $("svmsg").textContent="Đang gửi…";rsSend("survey",out).then(function(ok){lsSet("rs_survey_done",1);
    m.innerHTML='<div class="card" style="text-align:center;padding:30px"><h2>Cảm ơn bạn! 🙏</h2><p>'+(ok?'Phiếu đã được ghi nhận.':'Phiếu được lưu tạm trên máy và sẽ tự gửi khi có kết nối.')+'</p><p><a href="#/thuc-nghiem">Tham gia tiếp thực nghiệm tra cứu →</a></p></div>';});};}
-/* --- Thực nghiệm tra cứu (mục 4.2 – 4.5, Phụ lục 3, 4) --- */
+/* --- Thực nghiệm tra cứu --- */
 var TN=lsGet("rs_tn",null);
 function tnSave(){lsSet("rs_tn",TN);}
 function tnTrack(ev){if(!TN||TN.i<0||TN.i>=TN.tasks.length||!TN.t0)return;var L=TN.log;ev.t=Math.round((Date.now()-TN.t0)/1000);var last=L[L.length-1];

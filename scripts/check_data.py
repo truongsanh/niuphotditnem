@@ -82,7 +82,7 @@ def main():
         if not str(a.get("link", "")).startswith("https://"): err(f"sản phẩm #{i} ({a.get('ten')}): link phải là https://")
     FY = {"", "Nguyên lý", "Quy chuẩn", "Thủ tục", "Tài liệu", "Địa phương"}
     step_ids = {"s%s" % s.get("n") for s in d["steps"]}
-    # 11 hạng mục cấp 1 + tài nguyên có siêu dữ liệu (luận văn, mục 3.4)
+    # 11 hạng mục cấp 1 + tài nguyên có siêu dữ liệu 
     cat_ids = {c.get("id") for c in d.get("cats", [])}
     res_ids = set()
     for x in d.get("res", []):

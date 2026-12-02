@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: /api/research — lưu dữ liệu khảo sát ẩn danh
-// (phiếu khảo sát Phụ lục 1, nhiệm vụ thực nghiệm Phụ lục 3, phiếu sau thực nghiệm Phụ lục 4, đánh giá trợ lý AI).
+// (phiếu khảo sát, nhiệm vụ thực nghiệm, phiếu sau thực nghiệm Phụ lục 4, đánh giá trợ lý AI).
 // Lưu vào kho KV "niuphotditnem-research" (binding RESEARCH, gắn lúc đăng web bằng scripts/cf_kv_bind.sh).
 // Không lưu họ tên, email, IP. Xuất dữ liệu: workflow "Xuất dữ liệu nghiên cứu" (scripts/research_export.py) gửi CSV qua Telegram.
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
