@@ -162,8 +162,8 @@ function adList(){var now=new Date(),L=(D.ads||[]).filter(function(a){if(!(a.img
   {house:1,cls:"ad-h5",t:"Vật liệu · Nội thất · Thiết bị",x:"Đưa sản phẩm đến đúng hạng mục Vật liệu và Công nghệ, nơi kiến trúc sư tra cứu trước khi chọn.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h6",t:"Phần mềm · BIM · Đào tạo",x:"Khóa học, phần mềm thiết kế và công cụ BIM cho sinh viên và kiến trúc sư.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}];}
-function adBox(){var L=adList();
- return '<div class="hbn" id="hbn" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="hbn-tag">Quảng cáo</span><div class="hbn-track">'+L.map(function(a,i){
+function adBox(L,x){L=L||adList();
+ return '<div class="hbn'+(x?" hbn-s":"")+'" id="hbn" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="hbn-tag">Quảng cáo</span><div class="hbn-track">'+L.map(function(a,i){
   var inner=a.house?'<div class="hbn-house '+a.cls+'">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="">':'')+'<div><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><i>'+esc(a.cta)+'</i></div></div>'
    :a.video?'<video src="'+esc(a.video)+'" muted loop playsinline preload="metadata"'+(a.img?' poster="'+esc(a.img)+'"':'')+'></video>':'<img src="'+esc(a.img)+'" alt="'+esc(a.ten||"Quảng cáo")+'" loading="'+(i?"lazy":"eager")+'">';
   var href=a.house?"#/about":(/^https:\/\//.test(a.link||"")?a.link:"#");
@@ -984,35 +984,16 @@ function acctView(m){
   $("acctdel").onclick=function(){if(!confirm("Xóa tài khoản và toàn bộ tài liệu của bạn? Không thể hoàn tác."))return;fetch("/api/account-delete",{method:"POST"}).then(function(){ME=null;acctPaint();view="home";render();});};
  }
 }
-/* ---------- Dải quảng cáo mỏng ở các trang trong (theo danh mục) ---------- */
-var SAD={
- "the-loai":[["Thiết kế · Thẩm tra · Thi công","Văn phòng kiến trúc, tư vấn thiết kế đến đúng người đang tra cứu nhóm công trình."]],
- "van-ban":[["Pháp lý xây dựng · Thẩm tra","Dịch vụ thẩm tra, thẩm định và tư vấn pháp lý cho hồ sơ thiết kế."]],
- "sach":[["Giáo trình & sách chuyên ngành","Nhà xuất bản, nhà sách đưa tài liệu đến người học và người hành nghề."]],
- "thu-vien":[["Thư viện · Tài liệu số","Cơ sở dữ liệu, nền tảng lưu trữ và dịch vụ tài liệu chuyên ngành."]],
- "do-an":[["Đào tạo · In ấn mô hình","Khóa học, xưởng in ấn và làm mô hình dành cho đồ án kiến trúc."]],
- "cong-nghe":[["Phần mềm · BIM · Thiết bị","Khóa học, phần mềm thiết kế và công cụ BIM cho sinh viên, kiến trúc sư."]],
- "vat-lieu":[["Vật liệu · Nội thất","Nhà cung cấp vật liệu, nội thất, thiết bị đến đúng người đang chọn vật liệu."]],
- "du-an":[["Văn phòng kiến trúc · Nhà thầu","Giới thiệu dự án, hồ sơ năng lực và dịch vụ thiết kế – thi công."]],
- "phong-cach":[["Thiết kế · Nội thất","Dịch vụ thiết kế theo phong cách, nội thất và trang trí."]],
- "chuyen-gia":[["Giảng viên · Nhà nghiên cứu","Giới thiệu công trình, bài báo, hội thảo và khóa học của thầy cô, chuyên gia."]],
- "quy-hoach":[["Quy hoạch · Đô thị","Tư vấn quy hoạch, khảo sát, bản đồ và dữ liệu đô thị."]],
- "tools":[["Dụng cụ · Phần mềm học tập","Dụng cụ vẽ, phần mềm và khóa học dành cho sinh viên kiến trúc."]]};
-var sadHide=false,sadTimer=null,sadI=0;
+/* ---------- Ô quảng cáo ở các trang trong: cùng kiểu chạy như trang chủ, ưu tiên nội dung hợp danh mục ---------- */
+var SAD1={"sach":1,"thu-vien":1,"chuyen-gia":2,"du-an":3,"phong-cach":3,"vat-lieu":4,"cong-nghe":5,"do-an":5,"tools":5,"van-ban":0,"quy-hoach":0,"the-loai":3};
+var sadHide=false;
 function sadCtx(){if(view==="cat")return curCat;if(view==="group")return "the-loai";if(view==="regs"||view==="steps")return "van-ban";if(view==="doan")return "do-an";if(view==="tools")return "tools";return "";}
-function stripAd(){clearInterval(sadTimer);var old=$("sad");if(old)old.remove();
- var k=sadCtx();if(!k||sadHide||!SAD[k]||!D)return;
- var real=(D.ads||[]).filter(function(a){return a.img&&(!a.cat||a.cat===k)&&(!a.het_han||adList().indexOf(a)>=0)});
- var L=real.map(function(a){return {real:1,img:a.img,t:a.ten||"Quảng cáo",x:"",href:/^https:\/\//.test(a.link||"")?a.link:"#"}}).concat(SAD[k].map(function(a){return {t:a[0],x:a[1],href:"#/about"}}));
- var d=document.createElement("div");d.id="sad";d.className="sad";
- d.innerHTML='<span class="sad-t">Quảng cáo</span><a class="sad-a" id="sada"></a><button class="sad-x" aria-label="Ẩn quảng cáo" title="Ẩn quảng cáo">×</button>';
- var m=$("main");m.insertBefore(d,m.firstChild);
- var a=$("sada"),paint=function(){var c=L[sadI%L.length];a.setAttribute("href",c.href);if(c.real){a.setAttribute("target","_blank");a.setAttribute("rel","sponsored noopener")}else{a.removeAttribute("target")}
-  a.innerHTML=(c.real?'<img src="'+esc(c.img)+'" alt="">':'')+'<b>'+esc(c.t)+'</b>'+(c.x?'<span>'+esc(c.x)+'</span>':'')+(c.real?'':'<i>Liên hệ: 0935 6666 00</i>');};
- paint();
- if(L.length>1)sadTimer=setInterval(function(){if(!document.body.contains(d)){clearInterval(sadTimer);return;}a.classList.add("out");setTimeout(function(){sadI++;paint();a.classList.remove("out")},400)},8000);
- d.querySelector(".sad-x").onclick=function(){sadHide=true;d.remove();clearInterval(sadTimer)};
- a.onclick=function(e){if(a.getAttribute("href")==="#/about"){e.preventDefault();view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60)}else if(a.getAttribute("href")==="#")e.preventDefault();};}
+function stripAd(){var old=$("hbn");if(old&&view!=="home")old.remove();
+ var k=sadCtx();if(!k||sadHide||!D||!(k in SAD1))return;
+ var L=adList().filter(function(a){return !a.cat||a.cat===k}),f=SAD1[k]%L.length;L=L.slice(f).concat(L.slice(0,f));
+ var w=document.createElement("div");w.className="hbn-w";w.innerHTML=adBox(L,1)+'<button class="hbn-x" aria-label="Ẩn quảng cáo" title="Ẩn quảng cáo">×</button>';
+ var m=$("main");m.insertBefore(w,m.firstChild);adI=0;adStart(m);
+ w.querySelector(".hbn-x").onclick=function(){sadHide=true;clearInterval(adTimer);w.remove()};}
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'
