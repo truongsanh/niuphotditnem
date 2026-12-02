@@ -53,6 +53,7 @@ jobs:
           printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' || export CLOUDFLARE_ACCOUNT_ID=17857943c1eb6bf8a77b8e42ac9f5fea
           B=$(git rev-parse HEAD); echo "$B" > site/version.txt; sed -i "s/__BUILD__/$B/g" site/index.html site/app.js
           python3 scripts/build_static.py   # trang tĩnh cho Google + sitemap.xml + robots.txt
+          bash scripts/cf_kv_bind.sh   # gắn kho dữ liệu nghiên cứu (KV) nếu có quyền
           npx --yes wrangler@4 pages deploy site --project-name=niuphotditnem --branch=main --commit-message="shop-sync-${GITHUB_SHA::7}" --commit-dirty=true
       - name: Báo qua Telegram
         if: steps.s.outputs.notify == '1'

@@ -7,7 +7,7 @@ var KIND={ly:"Nguyên lý",qt:"Quy tắc / quy chuẩn",sl:"Số liệu kích th
 var ST={hl:["Đang hiệu lực","b-hl"],sap:["Sắp có hiệu lực","b-sap"],thay:["Sắp bị thay thế","b-thay"],kt:["Cần kiểm tra hiệu lực","b-kt"],hh:["Hết hiệu lực","b-hh"],dt:["Dự thảo / chưa ban hành","b-sap"]};
 var LOAI={tcn:"Tiêu chuẩn ngành / quy phạm cũ",luat:"Luật",nq:"Nghị quyết",cv:"Công văn hướng dẫn",nd:"Nghị định",tt:"Thông tư",qd:"Quyết định",qcvn:"QCVN",tcvn:"TCVN"};
 var CD={"phap-ly":"Pháp lý xây dựng, đất đai, nhà ở","kien-truc":"Kiến trúc & thiết kế công trình","quy-hoach":"Quy hoạch & đô thị","ha-tang":"Hạ tầng kỹ thuật & giao thông","pccc":"Phòng cháy chữa cháy","ket-cau":"Kết cấu & nền móng","khao-sat":"Khảo sát & trắc địa","co-dien":"Cơ điện (điện, nước, chiếu sáng, HVAC)","vat-lieu":"Vật liệu xây dựng","thi-cong":"Thi công, nghiệm thu, kiểm định & an toàn","noi-that":"Nội thất & hoàn thiện","canh-quan":"Cảnh quan & cây xanh","nang-luong":"Năng lượng, khí hậu & môi trường","di-san":"Di sản & bảo tồn"};
-var loaiF="all",cdF="all",qF="",gF="all",yF="all",cqF="all",sortF="y",pageN=40,khoF=false;
+var vfF="all",loaiF="all",cdF="all",qF="",gF="all",yF="all",cqF="all",sortF="y",pageN=40,khoF=false;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
 function $(id){return document.getElementById(id);}
 function foldCh(c){return c==="đ"||c==="Đ"?"d":c.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();}
@@ -84,10 +84,15 @@ function regLinks(r){
  if(u&&news)out.push('<a href="'+esc(u)+'" target="_blank" rel="noopener">Tin báo ↗</a>');
  return out.join(" · ");
 }
+/* Kiểm chứng văn bản (luận văn 3.3.5): robot đề xuất ≠ đã xác thực */
+var GOV=/(\.gov\.vn|chinhphu\.vn|quochoi\.vn|vbpl\.vn)(\/|$)/i;
+function vfKey(r){return r.vf?"vf":r.auto?"auto":(r.url&&GOV.test(String(r.url).replace(/^https:\/\/([^\/]+).*/,"$1")+"/"))?"gov":"none";}
+var VFO=[["vf","Đã xác thực (người kiểm chứng)"],["auto","Robot thu thập, đã duyệt đăng"],["gov","Có link nguồn chính thức"],["none","Tổng hợp, chưa xác thực"]];
+function vfBadge(r){var k=vfKey(r);return k==="vf"?bd("b-ok","✓ Đã xác thực · "+r.vf):k==="auto"?bd("b-cho","🤖 Robot thu thập "+r.auto,1):k==="gov"?bd("","🏛 Nguồn chính thức",1):"";}
 function regCard(r){
  var s=ST[r.st]||ST.kt;
  var ef=r.ef?(/^\d/.test(r.ef)?"Hiệu lực: "+r.ef:r.ef):"";
- return '<div class="card'+(isCore(r)?'':' kho')+'"><h4>'+esc(r.c)+'</h4><p style="margin:2px 0 6px">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh","📍 "+r.tinh,1):"")+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(ef?bd("",ef,1):"")+(r.y?bd("","Năm "+r.y,1):"")+'</div>'+(r.note?'<p class="src" style="margin:4px 0">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div>';
+ return '<div class="card'+(isCore(r)?'':' kho')+'"><h4>'+esc(r.c)+'</h4><p style="margin:2px 0 6px">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh","📍 "+r.tinh,1):"")+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(ef?bd("",ef,1):"")+(r.y?bd("","Năm "+r.y,1):"")+vfBadge(r)+'</div>'+(r.note?'<p class="src" style="margin:4px 0">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div>';
 }
 
 /* ---------- điều hướng ---------- */
@@ -155,7 +160,7 @@ function catGrid(){var C=D.cats||[];if(!C.length)return "";
  return '<div class="sec-h"><h3>11 hạng mục tra cứu</h3><span>'+C.length+' hạng mục</span></div><div class="cat-grid">'+C.map(function(c){var n=catCount(c);
   return '<button class="cat-c'+(n?'':' empty')+'" data-c="'+esc(c.id)+'"><span class="cat-ic">'+esc(c.ic)+'</span><span class="cat-tx"><small>'+c.n+'</small><b>'+esc(c.t)+'</b><span>'+esc(c.x)+'</span></span><i>'+(n||"Mời đóng góp")+'</i></button>'}).join("")+'</div>';}
 function openCat(id){if(id==="the-loai"){view="home";render();setTimeout(function(){var t=$("s-groups");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},50);return;}
- if(id==="van-ban"){statusF=loaiF=cdF=gF=yF=cqF="all";qF="";pageN=40;view="regs";}else if(id==="do-an"){view="doan";}else{curCat=id;view="cat";}
+ if(id==="van-ban"){statusF=loaiF=cdF=gF=yF=cqF=vfF="all";qF="";pageN=40;view="regs";}else if(id==="do-an"){view="doan";}else{curCat=id;view="cat";}
  render();window.scrollTo(0,0);}
 function bindCatGrid(m){Array.prototype.forEach.call(m.querySelectorAll(".cat-c"),function(b){b.onclick=function(){openCat(b.getAttribute("data-c"))};});}
 function resCard(x){var c=catById(x.cat)||{},v=VS[x.vs]||VS.cho;
@@ -185,7 +190,7 @@ function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
  if($("rsg"))$("rsg").onchange=function(){resG=this.value;render();};if($("rst"))$("rst").onchange=function(){resT=this.value;render();};
  Array.prototype.forEach.call(m.querySelectorAll(".cat-links a"),function(a){a.onclick=function(e){e.preventDefault();var g=a.getAttribute("data-go");
   if(g==="gt"){view="tools";toolCat="__gt";}else if(g==="shop"){view="tools";toolCat="Sách";}else if(g.indexOf("g:")===0){curG=g.slice(2);view="group";}
-  else if(g.indexOf("vb:")===0){statusF=loaiF=gF=yF=cqF="all";qF="";cdF=g.slice(3);pageN=40;view="regs";}else if(g==="sl"){view="home";}
+  else if(g.indexOf("vb:")===0){statusF=loaiF=gF=yF=cqF=vfF="all";qF="";cdF=g.slice(3);pageN=40;view="regs";}else if(g==="sl"){view="home";}
   render();window.scrollTo(0,0);};});
  if(openRes){var el=$("rs-"+openRes);openRes=null;if(el)setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("flash")},60);}}
 var toolCat=null;
@@ -287,8 +292,8 @@ function yBucket(y){if(!y)return "none";if(y<1990)return "<1990";if(y<2000)retur
 var YB=[["2025","2025 – nay"],["2020","2020 – 2024"],["2010","2010 – 2019"],["2000","2000 – 2009"],["1990","1990 – 1999"],["<1990","Trước 1990"],["none","Không rõ năm"]];
 function regs(m){
  var GN={};D.groups.forEach(function(g){GN[g.id]=g.name});GN.all="Áp dụng chung mọi loại";
- var showKho=!!qF||statusF!=="all";
- function pass(r,skip){var t=nrm(qF);return (showKho||skip==="st"||isCore(r))&&(skip==="st"||statusF==="all"||r.st===statusF)&&(skip==="loai"||loaiF==="all"||r.loai===loaiF)&&(skip==="cd"||cdF==="all"||r.cd===cdF)&&(skip==="g"||gF==="all"||r.g.indexOf(gF)>=0||(gF!=="all"&&r.g.indexOf("all")>=0))&&(skip==="y"||yF==="all"||yBucket(r.y)===yF)&&(skip==="cq"||cqF==="all"||(r.tinh||"tq")===cqF)&&(!t||t.split(/\s+/).every(function(w){return nrm(r.c+" "+r.n+" "+(r.note||"")).indexOf(w)>=0}));}
+ var showKho=!!qF||statusF!=="all"||vfF!=="all";
+ function pass(r,skip){var t=nrm(qF);return (showKho||skip==="st"||isCore(r))&&(skip==="st"||statusF==="all"||r.st===statusF)&&(skip==="loai"||loaiF==="all"||r.loai===loaiF)&&(skip==="cd"||cdF==="all"||r.cd===cdF)&&(skip==="g"||gF==="all"||r.g.indexOf(gF)>=0||(gF!=="all"&&r.g.indexOf("all")>=0))&&(skip==="y"||yF==="all"||yBucket(r.y)===yF)&&(skip==="cq"||cqF==="all"||(r.tinh||"tq")===cqF)&&(skip==="vf"||vfF==="all"||vfKey(r)===vfF)&&(!t||t.split(/\s+/).every(function(w){return nrm(r.c+" "+r.n+" "+(r.note||"")).indexOf(w)>=0}));}
  function sel(id,label,cur,opts,skip,getter){
   var cnt={};D.regs.forEach(function(r){if(pass(r,skip)){var ks=getter(r);(Array.isArray(ks)?ks:[ks]).forEach(function(k){cnt[k]=(cnt[k]||0)+1})}});
   var html="",grp=null,buf="";var flush=function(){if(buf)html+=grp?'<optgroup label="'+esc(grp)+'">'+buf+'</optgroup>':buf;buf="";};
@@ -303,7 +308,7 @@ function regs(m){
  var L=D.regs.filter(function(r){return pass(r)});
  var SO={hl:0,sap:1,thay:2,kt:3,dt:4,hh:5};
  L.sort(sortF==="c"?function(a,b){return a.c.localeCompare(b.c,"vi",{numeric:true})}:sortF==="st"?function(a,b){return (SO[a.st]-SO[b.st])||((b.y||0)-(a.y||0))}:function(a,b){return ((b.y||0)-(a.y||0))||(SO[a.st]-SO[b.st])});
- var any=statusF!=="all"||loaiF!=="all"||cdF!=="all"||gF!=="all"||yF!=="all"||cqF!=="all"||qF;
+ var any=vfF!=="all"||statusF!=="all"||loaiF!=="all"||cdF!=="all"||gF!=="all"||yF!=="all"||cqF!=="all"||qF;
  var nKho=D.regs.filter(function(r){return !isCore(r)}).length,nCore=D.regs.length-nKho;
  var h='<div class="hero2"><h2>Văn bản pháp luật, quy chuẩn &amp; tiêu chuẩn</h2><p class="mut" style="margin:6px 0 10px">'+D.regs.length+' văn bản: luật, nghị định, thông tư, QCVN, TCVN và tiêu chuẩn ngành về xây dựng, kiến trúc, quy hoạch, nội thất, cảnh quan. Văn bản ghi "Cần kiểm tra" là chưa đối chiếu bản gốc.</p></div>'
  +'<div class="khobar'+(showKho?' on':'')+'"><b>'+(showKho?'Đang tìm trong toàn bộ '+D.regs.length+' văn bản (gồm cả văn bản cũ, hết hiệu lực)':'Đang hiện '+nCore+'/'+D.regs.length+' văn bản có hiệu lực')+'</b></div>'
@@ -314,13 +319,14 @@ function regs(m){
  +sel("gf","Nhóm công trình",gF,gO,"g",function(r){return r.g.indexOf("all")>=0?gO.map(function(o){return o[0]}):r.g})
  +sel("sf","Trạng thái",statusF,stO,"st",function(r){return r.st})
  +sel("yf","Năm ban hành",yF,YB,"y",function(r){return yBucket(r.y)})
+ +sel("vff","Nguồn & kiểm chứng",vfF,VFO,"vf",function(r){return vfKey(r)})
  +'<label class="flt"><span>Sắp xếp</span><select id="of"><option value="y">Mới nhất trước</option><option value="st">Theo trạng thái</option><option value="c">Theo số hiệu</option></select></label></div>'
  +'<div class="fbar"><b>'+L.length+'</b> kết quả'+(any?' · <a href="#" id="fclr">Xóa bộ lọc</a>':'')+'</div></div>'
  +L.slice(0,pageN).map(regCard).join("")+(L.length>pageN?'<div style="text-align:center;margin:14px 0"><button class="btn" id="more">Xem thêm '+Math.min(40,L.length-pageN)+' / còn '+(L.length-pageN)+'</button></div>':'');
  m.innerHTML=h;$("of").value=sortF;
  function on(id,fn){$(id).onchange=function(){fn(this.value);pageN=40;render();};}
- on("sf",function(v){statusF=v});on("lf",function(v){loaiF=v});on("cf",function(v){cdF=v});on("gf",function(v){gF=v});on("yf",function(v){yF=v});on("qf",function(v){cqF=v});on("of",function(v){sortF=v});
- if($("fclr"))$("fclr").onclick=function(e){e.preventDefault();statusF=loaiF=cdF=gF=yF=cqF="all";qF="";khoF=false;pageN=40;render();};
+ on("sf",function(v){statusF=v});on("lf",function(v){loaiF=v});on("cf",function(v){cdF=v});on("gf",function(v){gF=v});on("yf",function(v){yF=v});on("qf",function(v){cqF=v});on("vff",function(v){vfF=v});on("of",function(v){sortF=v});
+ if($("fclr"))$("fclr").onclick=function(e){e.preventDefault();statusF=loaiF=cdF=gF=yF=cqF=vfF="all";qF="";khoF=false;pageN=40;render();};
  if($("more"))$("more").onclick=function(){var y=window.scrollY;pageN+=40;render();window.scrollTo(0,y);};
  var tmr;$("rq").oninput=function(){var v=this.value,p=this.selectionStart;clearTimeout(tmr);tmr=setTimeout(function(){qF=v;pageN=40;render();var e=$("rq");if(e){e.focus();e.setSelectionRange(p,p);}},250);};
 }
@@ -576,7 +582,7 @@ function mdLite(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/
 function chatAdd(role,html){var b=$("cbody"),d=document.createElement("div");d.className="cm "+role;d.innerHTML=html;b.appendChild(d);b.scrollTop=b.scrollHeight;return d;}
 function chatRefClick(e){var a=e.target.closest("a[data-k]");if(!a)return;e.preventDefault();goRef(a.getAttribute("data-k"),a.getAttribute("data-i"),a.getAttribute("data-e"));}
 function goRef(k,v,eid){
- if(k==="r"){qF=v;statusF=loaiF=cdF=gF=yF=cqF="all";pageN=40;view="regs";}else if(k==="s"){view="steps";}
+ if(k==="r"){qF=v;statusF=loaiF=cdF=gF=yF=cqF=vfF="all";pageN=40;view="regs";}else if(k==="s"){view="steps";}
  else if(k==="b"){view="tools";toolCat="__gt";}
  else if(k==="x"){var rx=resById(v);if(rx){curCat=rx.cat;view="cat";openRes=rx.id;resQ="";resG=resT="all";}}
  else{var g=D.groups.filter(function(x){return x.id===v})[0];if(g){curG=g.id;view="group";openEntry=eid||null;}}
@@ -690,7 +696,7 @@ function liveShop(){if(location.protocol==="file:")return;
 /* ---------- điều hướng có lịch sử: nút Back quay về đúng trang trước ---------- */
 var navLock=false,lastSearch="";
 function navState(){return {v:view,g:curG||"",t:(typeof toolCat!=="undefined"&&toolCat)||"",d:(typeof doanG!=="undefined"&&doanG)||"",c:curCat||"",q:view==="search"?lastSearch:"",
- f:{qF:qF,gF:gF,statusF:statusF,loaiF:loaiF,cdF:cdF,yF:yF,cqF:cqF,sortF:sortF,pageN:pageN,khoF:khoF}};}
+ f:{qF:qF,gF:gF,vfF:vfF,statusF:statusF,loaiF:loaiF,cdF:cdF,yF:yF,cqF:cqF,sortF:sortF,pageN:pageN,khoF:khoF}};}
 function navHash(s){var h="#/"+s.v;if(s.v==="group"&&s.g)h+="/"+s.g;else if(s.v==="tools"&&s.t)h+="/"+encodeURIComponent(s.t);else if(s.v==="doan"&&s.d)h+="/"+s.d;else if(s.v==="cat"&&s.c)h+="/"+s.c;else if(s.v==="search"&&s.q)h+="/"+encodeURIComponent(s.q);return h;}
 function navKey(s){return [s.v,s.g,s.t,s.d,s.c,s.q].join("|");}
 function pushNav(){if(navLock)return;var s=navState(),cur=history.state;
@@ -699,7 +705,7 @@ function pushNav(){if(navLock)return;var s=navState(),cur=history.state;
  if(!cur||!cur.s)history.replaceState({s:s,y:0},"",navHash(s));else history.pushState({s:s,y:0},"",navHash(s));}
 function navApply(s,y){navLock=true;try{
  view=s.v||"home";curG=s.g||null;try{toolCat=s.t||null}catch(e){}try{doanG=s.d||null}catch(e){}curCat=s.c||null;
- if(s.f){qF=s.f.qF;gF=s.f.gF;statusF=s.f.statusF;loaiF=s.f.loaiF;cdF=s.f.cdF;yF=s.f.yF;cqF=s.f.cqF;sortF=s.f.sortF;pageN=s.f.pageN||40;khoF=!!s.f.khoF;}
+ if(s.f){qF=s.f.qF;gF=s.f.gF;vfF=s.f.vfF||"all";statusF=s.f.statusF;loaiF=s.f.loaiF;cdF=s.f.cdF;yF=s.f.yF;cqF=s.f.cqF;sortF=s.f.sortF;pageN=s.f.pageN||40;khoF=!!s.f.khoF;}
  if(view==="search"&&s.q){view="home";_render();var q=document.getElementById("q");if(q){q.value=s.q;lastSearch=s.q;_showSearch();}else{_render();}}
  else _render();}catch(e){console.error(e)}navLock=false;
  setTimeout(function(){window.scrollTo(0,y||0)},30);}

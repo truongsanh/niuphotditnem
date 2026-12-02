@@ -53,6 +53,7 @@ def main():
         if re.search(r"[Ѐ-ӿ]", r.get("c", "") + r.get("n", "")): warn(f"{tag}: có chữ Kirin lẫn vào")
         if r.get("y") is not None and not isinstance(r["y"], int): err(f"{tag}: năm 'y' phải là số")
         if r.get("tinh") is not None and (not isinstance(r["tinh"], str) or not r["tinh"].strip()): err(f"{tag}: 'tinh' (tỉnh/thành) phải là chữ")
+        if r.get("vf") is not None and (not isinstance(r["vf"], str) or not r["vf"].strip()): err(f"{tag}: 'vf' (đã xác thực) phải là chữ, ví dụ \"02/12/2026 – KTS. A\"")
         if "UBND" in r.get("c", "") and not r.get("tinh"): warn(f"{tag}: văn bản UBND nên có 'tinh' để lọc theo địa phương")
     ids = set()
     for i, e in enumerate(d["entries"]):

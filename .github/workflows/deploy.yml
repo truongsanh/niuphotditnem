@@ -28,4 +28,5 @@ jobs:
           if [ ${#CLOUDFLARE_API_TOKEN} -lt 30 ]; then echo "::error::CLOUDFLARE_API_TOKEN có vẻ sai (quá ngắn)."; exit 1; fi
           B=$(git rev-parse HEAD); echo "$B" > site/version.txt; sed -i "s/__BUILD__/$B/g" site/index.html site/app.js
           python3 scripts/build_static.py   # trang tĩnh cho Google + sitemap.xml + robots.txt
+          bash scripts/cf_kv_bind.sh   # gắn kho dữ liệu nghiên cứu (KV) nếu có quyền
           npx --yes wrangler@4 pages deploy site --project-name=niuphotditnem --branch=main --commit-message="deploy-${GITHUB_SHA::7}" --commit-dirty=true
