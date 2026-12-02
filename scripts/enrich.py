@@ -1,6 +1,7 @@
 """Robot MIỄN PHÍ bổ sung tư liệu cho các hạng mục (chạy trên GitHub Actions, gọi bởi bot Cloudflare lúc 6:00 sáng).
 
-Nguồn: Wikipedia tiếng Việt (API công khai, giấy phép CC BY-SA). Mỗi ngày xoay vòng 2 hạng mục, mỗi hạng mục tối đa
+Nguồn miễn phí, không cần khóa: Wikipedia tiếng Việt, Google Tin tức (RSS), Google Books, OpenAlex (bài báo khoa học),
+Wikimedia Commons (bộ sưu tập ảnh tự do). Mỗi ngày xoay vòng 2 hạng mục, mỗi hạng mục tối đa
 MAX_PER_CAT mục mới chưa có trong site/data.json. Mục mới có vs="robot" (nhãn "Robot đề xuất") và chỉ được đăng khi
 chủ dự án duyệt Pull Request. Không lấy thông tin liên lạc cá nhân – chỉ phần tóm tắt bách khoa của Wikipedia.
 
@@ -16,7 +17,7 @@ SUMMARY = "https://vi.wikipedia.org/api/rest_v1/page/summary/"
 UA = "Mozilla/5.0 (compatible; tu-lieu-kien-truc-bot/1.0; doc Wikipedia de tom tat tu lieu kien truc)"
 MAX_PER_CAT = 4
 
-# Hạng mục -> thể loại Wikipedia + từ khóa tìm dự phòng. sach, thu-vien: Wikipedia ít dữ liệu phù hợp nên chưa làm.
+# Hạng mục -> thể loại Wikipedia + từ khóa tìm dự phòng (sach, thu-vien dùng nguồn khác, xem SOURCES).
 CATS = {
     "chuyen-gia": {"pre": "cg", "rt": "Hồ sơ cá nhân", "name": "Giảng viên – chuyên gia – tác giả",
                    "cats": ["Thể loại:Kiến trúc sư Việt Nam", "Thể loại:Kiến trúc sư Pháp"],
@@ -39,10 +40,12 @@ CATS = {
                   "cats": ["Thể loại:Quy hoạch đô thị", "Thể loại:Đô thị học", "Thể loại:Kiến trúc cảnh quan"],
                   "q": ["quy hoạch đô thị"], "must": r"đô thị|quy hoạch|cảnh quan|thành phố"},
 }
+CATS["sach"] = {"pre": "sa", "rt": "Sách", "name": "Sách – bài báo – tài liệu chuyên ngành"}
+CATS["thu-vien"] = {"pre": "tv", "rt": "Bộ sưu tập ảnh", "name": "Thư viện hình ảnh – bản vẽ – mô hình"}
 # Trang quá chung chung (không phải một tư liệu cụ thể) – bỏ qua
 GENERIC = {"kien-truc", "kien-truc-su", "kien-truc-viet-nam", "kien-truc-co-viet-nam", "hoi-kien-truc-su-viet-nam",
            "xay-dung", "quy-hoach-do-thi", "vat-lieu-xay-dung", "do-thi", "do-thi-hoa"}
-ORDER = ["chuyen-gia", "du-an", "phong-cach", "vat-lieu", "cong-nghe", "quy-hoach"]
+ORDER = ["chuyen-gia", "sach", "du-an", "vat-lieu", "phong-cach", "thu-vien", "cong-nghe", "quy-hoach"]
 SKIP_TITLE = re.compile(r"^(Danh sách|Thể loại|Bản mẫu|Wikipedia|Trợ giúp)|\(định hướng\)", re.I)
 
 
@@ -98,6 +101,135 @@ def sentences(text, n):
     return " ".join(parts[:n]).strip()
 
 
+def get_text(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; tu-lieu-kien-truc-bot/1.0)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and i < 2: time.sleep(15 * (i + 1)); continue
+            raise
+    return ""
+
+
+TODAY = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
+NOTE = "\n## Lưu ý\n- Robot tự động thu thập ngày " + TODAY + ", chưa có người đối chiếu. Kiểm tra nguồn gốc trước khi trích dẫn."
+
+
+def base(cat, rid, t, x, url, src, rights, rt=None, au=None, d=None, extra=None):
+    it = {"id": rid, "cat": cat, "rt": rt or CATS[cat]["rt"], "t": t}
+    if au: it["au"] = au[:160]
+    it.update({"x": x[:340], "d": (d or ("## Tóm tắt\n- " + x[:600])) + NOTE, "kw": [CATS[cat]["name"]],
+               "src": src, "url": url, "rights": rights, "vs": "robot", "lv": TODAY})
+    if extra: it.update(extra)
+    return it
+
+
+def src_wiki(cat):
+    spec = CATS[cat]
+    for t in candidates(spec):
+        if key(t) in GENERIC: continue
+        s = get_json(SUMMARY + urllib.parse.quote(t.replace(" ", "_"), safe="")); time.sleep(1.2)
+        if not s or s.get("type") == "disambiguation": continue
+        ext = (s.get("extract") or "").strip()
+        url = (s.get("content_urls", {}).get("desktop", {}) or {}).get("page", "")
+        if len(ext) < 160 or not url.startswith("https://") or not re.search(spec["must"], ext[:600], re.I): continue
+        x = sentences(ext, 2)
+        rest = ext[len(x):].strip()
+        d = "## Tóm tắt (theo Wikipedia tiếng Việt)\n- " + (sentences(rest, 3)[:700] if rest else x)
+        yield base(cat, f"{spec['pre']}-wp-{slug(t)}", s.get("title") or t, x, url, "Wikipedia tiếng Việt",
+                   "Wikipedia tiếng Việt (CC BY-SA); tóm tắt tự động", au=s.get("description"), d=d)
+
+
+NEWS_Q = {"du-an": ["công trình kiến trúc khánh thành", "giải thưởng kiến trúc Việt Nam"],
+          "vat-lieu": ["vật liệu xây dựng mới", "vật liệu xanh xây dựng"],
+          "cong-nghe": ["công nghệ BIM xây dựng Việt Nam", "công nghệ xây dựng mới"],
+          "quy-hoach": ["quy hoạch đô thị phê duyệt", "đồ án quy hoạch phân khu"]}
+
+
+def src_news(cat):
+    for q in NEWS_Q.get(cat, []):
+        xml = get_text("https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:7d", "hl": "vi", "gl": "VN", "ceid": "VN:vi"}))
+        time.sleep(3)
+        for m in re.finditer(r"<item>(.*?)</item>", xml, re.S):
+            body = m.group(1)
+            g = lambda tag: (re.search(rf"<{tag}[^>]*>(.*?)</{tag}>", body, re.S) or [None, ""])[1]
+            title = re.sub(r"<!\[CDATA\[|\]\]>", "", g("title")).strip()
+            link, srcn, pub = g("link").strip(), re.sub(r"<.*?>", "", g("source")).strip(), g("pubDate").strip()
+            if not link.startswith("https://") or len(title) < 25: continue
+            title = re.sub(r"\s+-\s+[^-]{2,60}$", "", title)
+            try: day = datetime.strptime(pub[:16], "%a, %d %b %Y").strftime("%d/%m/%Y")
+            except Exception: day = TODAY
+            x = f"Tin chuyên ngành từ {srcn or 'báo điện tử'} ngày {day}: {title}."
+            yield base(cat, f"tin-{slug(title)[:40]}", title, x, link, f"Google Tin tức – {srcn}".strip(" –"),
+                       "Tiêu đề và liên kết tới bài gốc; nội dung thuộc báo nguồn", rt="Tin chuyên ngành", au=srcn, extra={"y": int(day[-4:])})
+
+
+def src_books(cat):
+    for q in ["kiến trúc", "quy hoạch đô thị", "thiết kế kiến trúc", "lịch sử kiến trúc"]:
+        try:
+            j = get_json("https://www.googleapis.com/books/v1/volumes?" + urllib.parse.urlencode({"q": q, "langRestrict": "vi", "printType": "books", "maxResults": "20", "orderBy": "newest"})) or {}
+        except Exception as e:
+            print(f"  Google Books lỗi: {e}"); return
+        time.sleep(2)
+        for v in j.get("items", []):
+            b = v.get("volumeInfo", {})
+            t = (b.get("title", "") + (": " + b["subtitle"] if b.get("subtitle") else "")).strip()
+            if len(t) < 6 or not re.search(r"kiến trúc|xây dựng|quy hoạch|đô thị|nhà ở|công trình|thiết kế", t + " " + b.get("description", ""), re.I): continue
+            au, pubr, y = ", ".join(b.get("authors", [])[:3]), b.get("publisher", ""), (b.get("publishedDate") or "")[:4]
+            if not (au or pubr): continue
+            url = (b.get("infoLink") or "").replace("http://", "https://")
+            desc = sentences(re.sub(r"<.*?>", "", b.get("description", "")), 2)
+            x = f"Sách {('của ' + au + ', ') if au else ''}{('NXB ' + pubr + ', ') if pubr else ''}{y or 'chưa rõ năm'}." + (" " + desc if desc else "")
+            yield base(cat, f"sa-gb-{slug(t)[:40]}", t, x, url, "Google Books", "Thông tin thư mục từ Google Books",
+                       rt="Sách", au=au, extra={"y": int(y)} if y.isdigit() else None)
+
+
+def src_openalex(cat):
+    for q in ["Vietnam architecture", "Vietnamese vernacular architecture", "Hanoi urban planning", "Hue heritage architecture", "Vietnam housing design"]:
+        j = get_json("https://api.openalex.org/works?" + urllib.parse.urlencode({"search": q, "filter": "from_publication_date:2022-01-01,type:article", "sort": "publication_date:desc", "per-page": "15"})) or {}
+        time.sleep(1.5)
+        for w in j.get("results", []):
+            t = (w.get("title") or "").strip()
+            if len(t) < 15: continue
+            au = ", ".join(a.get("author", {}).get("display_name", "") for a in w.get("authorships", [])[:3])
+            venue = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or "tạp chí khoa học"
+            y = w.get("publication_year")
+            url = w.get("doi") or (w.get("primary_location") or {}).get("landing_page_url") or ""
+            if not url.startswith("https://"): continue
+            inv = w.get("abstract_inverted_index") or {}
+            ab = " ".join(k for k, _ in sorted(((k, p) for k, ps in inv.items() for p in ps), key=lambda z: z[1]))[:500]
+            x = f"Bài báo khoa học ({venue}, {y}) của {au or 'nhóm tác giả'}."
+            d = "## Tóm tắt bài báo (tiếng Anh, từ OpenAlex)\n- " + (ab or "Chưa có tóm tắt.")
+            yield base(cat, f"bb-oa-{slug(t)[:40]}", t, x, url, f"OpenAlex – {venue}", "Siêu dữ liệu mở (CC0) từ OpenAlex; bài gốc theo giấy phép của tạp chí",
+                       rt="Bài báo", au=au, d=d, extra={"y": y} if y else None)
+
+
+def src_commons(cat):
+    for q in ["Architecture of Vietnam", "Buildings in Hanoi", "Buildings in Ho Chi Minh City", "Architecture of Huế",
+              "French colonial architecture in Vietnam", "Pagodas in Vietnam", "Đình in Vietnam", "Vernacular architecture in Vietnam"]:
+        j = get_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": q, "srnamespace": "14", "srlimit": "8", "format": "json"})) or {}
+        time.sleep(1.5)
+        for m in j.get("query", {}).get("search", []):
+            t = m["title"]
+            ci = get_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "prop": "categoryinfo", "titles": t, "format": "json", "formatversion": "2"})) or {}
+            time.sleep(1.2)
+            info = ((ci.get("query", {}).get("pages") or [{}])[0]).get("categoryinfo", {})
+            files = info.get("files", 0)
+            if files < 15: continue
+            name = t.replace("Category:", "")
+            url = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(t.replace(" ", "_"))
+            x = f"Bộ sưu tập ảnh mở trên Wikimedia Commons: \"{name}\", khoảng {files} tệp ảnh có giấy phép tự do – dùng tham khảo, làm tư liệu bài tập (ghi nguồn theo giấy phép từng ảnh)."
+            yield base(cat, f"tv-cm-{slug(name)[:40]}", "Ảnh: " + name, x, url, "Wikimedia Commons",
+                       "Giấy phép tự do theo từng tệp (CC BY-SA, CC BY, PD) – xem trang từng ảnh", rt="Bộ sưu tập ảnh")
+
+
+SOURCES = {"chuyen-gia": [src_wiki], "du-an": [src_wiki, src_news], "phong-cach": [src_wiki], "vat-lieu": [src_wiki, src_news],
+           "cong-nghe": [src_wiki, src_news], "quy-hoach": [src_wiki, src_news], "sach": [src_books, src_openalex], "thu-vien": [src_commons]}
+SRC_NAME = {src_wiki: "Wikipedia", src_news: "Google Tin tức", src_books: "Google Books", src_openalex: "OpenAlex", src_commons: "Wikimedia Commons"}
+
+
 def main():
     d = json.load(open(DATA, encoding="utf-8"))
     raw_end = open(DATA, encoding="utf-8").read().endswith("\n")
@@ -105,50 +237,29 @@ def main():
     have_keys = {key(x.get("t", "")) for x in res}
     have_urls = {urllib.parse.unquote(x.get("url", "")).lower() for x in res}
     ids = {x.get("id") for x in res} | {x.get("id") for x in d.get("entries", [])}
-
     now = datetime.now(timezone(timedelta(hours=7)))
-    today = now.strftime("%d/%m/%Y")
     if len(sys.argv) > 1:
         todo = [c for c in sys.argv[1:] if c in CATS]
     else:
         n = now.timetuple().tm_yday
-        todo = [ORDER[n % len(ORDER)], ORDER[(n + 3) % len(ORDER)]]
+        todo = [ORDER[n % len(ORDER)], ORDER[(n + 4) % len(ORDER)]]
 
-    added = []
+    added, used = [], set()
     for cat in todo:
-        spec, got = CATS[cat], 0
-        try:
-            titles = candidates(spec)
-        except Exception as e:
-            print(f"[{cat}] không đọc được Wikipedia: {e}"); continue
-        print(f"[{cat}] {len(titles)} trang ứng viên")
-        for t in titles:
-            if got >= MAX_PER_CAT: break
-            if key(t) in have_keys or key(t) in GENERIC: continue
+        srcs = SOURCES[cat]
+        cap = MAX_PER_CAT if len(srcs) == 1 else max(2, MAX_PER_CAT // len(srcs))
+        for fn in srcs:
+            got = 0
             try:
-                s = get_json(SUMMARY + urllib.parse.quote(t.replace(" ", "_"), safe=""))
+                for it in fn(cat):
+                    if got >= cap: break
+                    k, u = key(it["t"].replace("Ảnh: ", "")), urllib.parse.unquote(it["url"]).lower()
+                    if k in have_keys or u in have_urls or it["id"] in ids: continue
+                    res.append(it); ids.add(it["id"]); have_keys.add(k); have_urls.add(u)
+                    added.append(it); used.add(SRC_NAME[fn]); got += 1
+                    print(f"  + [{cat}/{SRC_NAME[fn]}] {it['t']}")
             except Exception as e:
-                print(f"  bỏ {t}: {e}"); continue
-            time.sleep(1.2)
-            if not s or s.get("type") == "disambiguation": continue
-            ext = (s.get("extract") or "").strip()
-            url = (s.get("content_urls", {}).get("desktop", {}) or {}).get("page", "")
-            if len(ext) < 160 or not url.startswith("https://"): continue
-            if not re.search(spec["must"], ext[:600], re.I): continue
-            if urllib.parse.unquote(url).lower() in have_urls: continue
-            rid = f"{spec['pre']}-wp-{slug(t)}"
-            if rid in ids: continue
-            x = sentences(ext, 2)[:320]
-            rest = ext[len(sentences(ext, 2)):].strip()
-            d_txt = "## Tóm tắt (theo Wikipedia tiếng Việt)\n- " + (sentences(rest, 3)[:700] if rest else x)
-            d_txt += "\n## Lưu ý\n- Robot tự động lấy từ Wikipedia ngày " + today + ", chưa có người đối chiếu. Kiểm tra nguồn gốc trước khi trích dẫn."
-            item = {"id": rid, "cat": cat, "rt": spec["rt"], "t": s.get("title") or t}
-            if s.get("description"): item["au"] = s["description"][:120]
-            item.update({"x": x, "d": d_txt, "kw": [spec["name"]], "src": "Wikipedia tiếng Việt", "url": url,
-                         "rights": "Wikipedia tiếng Việt (CC BY-SA); tóm tắt tự động", "vs": "robot", "lv": today})
-            res.append(item); ids.add(rid); have_keys.add(key(t)); have_urls.add(urllib.parse.unquote(url).lower())
-            added.append(item); got += 1
-            print(f"  + {item['t']}")
+                print(f"[{cat}] {SRC_NAME[fn]} lỗi, bỏ qua: {e}")
 
     if not added:
         print("Không có tư liệu mới."); print("CHANGED=0"); return
@@ -156,13 +267,13 @@ def main():
     with open(DATA, "w", encoding="utf-8") as f:
         f.write(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ("\n" if raw_end else ""))
     names = ", ".join(CATS[c]["name"] for c in todo)
-    title = f"Tư liệu mới {today}: {len(added)} mục ({names})"
+    title = f"Tư liệu mới {TODAY}: {len(added)} mục ({names})"
     open("pr_title.txt", "w", encoding="utf-8").write(title)
-    lines = [f"- [{CATS[a['cat']]['name']}] {a['t']} – {a['url']}" for a in added]
-    body = "Robot miễn phí đọc Wikipedia tiếng Việt và đề xuất các mục sau (nhãn \"Robot đề xuất\").\n\n" + "\n".join(lines)
-    body += "\n\n---\nDuyệt: xem từng mục, sửa hoặc xóa mục không phù hợp rồi bấm Merge. Nguồn: Wikipedia (CC BY-SA)."
+    lines = [f"- [{CATS[a['cat']]['name']} · {a['rt']}] {a['t']} – {a['url']}" for a in added]
+    body = "Robot miễn phí (nguồn: " + ", ".join(sorted(used)) + ") đề xuất các mục sau (nhãn \"Robot đề xuất\").\n\n" + "\n".join(lines)
+    body += "\n\n---\nDuyệt: xem từng mục, sửa hoặc xóa mục không phù hợp rồi bấm Merge."
     open("pr_body.md", "w", encoding="utf-8").write(body)
-    tg = f"📚 {title}\n\n" + "\n".join(f"• {a['t']} ({CATS[a['cat']]['name']})" for a in added)
+    tg = f"📚 {title}\nNguồn: {', '.join(sorted(used))}\n\n" + "\n".join(f"• {a['t'][:110]} ({a['rt']})" for a in added)
     open("tg.txt", "w", encoding="utf-8").write(tg[:3500])
     print("CHANGED=1")
 
