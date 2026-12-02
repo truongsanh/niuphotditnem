@@ -510,3 +510,5 @@ body.chat-open .totop{display:none!important}
 /* Hộp quảng cáo thu nhỏ: biểu tượng/logo thương hiệu */
 .hbm-ic{overflow:hidden}.hbm-ic.lg{background:#fff;padding:3px;box-sizing:border-box}.hbm-ic img{width:100%;height:100%;object-fit:contain;border-radius:50%}
 .hbm-go{padding:7px 38px 7px 7px}.hbm-ic{width:38px;height:38px}.hbm-tx b{font-size:13.5px}
+
+.upd-top{margin:10px 0 8px!important;font-size:12.5px}
