@@ -121,17 +121,13 @@ function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
  var h='<div class="hero"><h1>Tra cứu nguyên lý thiết kế và hệ thống quy chuẩn, tiêu chuẩn kiến trúc theo loại hình công trình</h1><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
  h+=catGrid();
- h+='<div class="sec-h" id="s-groups"><h3>1 · Thể loại công trình</h3><span>'+D.groups.length+' danh mục</span></div><div class="grid">';
- D.groups.forEach(function(g){var n=E.filter(function(e){return e.g===g.id}).length,r=D.regs.filter(function(x){return x.g.indexOf(g.id)>=0}).length;
-  h+='<button class="gc" data-g="'+esc(g.id)+'"><span class="mono">'+esc(g.icon)+'</span><b>'+esc(g.name)+'</b><small>'+n+' mục · '+r+' quy chuẩn</small><span class="meter"><i style="width:'+Math.round(n/mx*100)+'%"></i></span></button>';});
- h+='</div><p class="note">Thanh dưới mỗi nhóm là độ phủ nội dung tương đối: nhóm nào ngắn là nhóm cần sinh viên bổ sung.</p><p class="note" id="dbnote">'+esc(window.__dbnote||"")+'</p>';
+ h+='<p class="note" id="dbnote">'+esc(window.__dbnote||"")+'</p>';
  m.innerHTML=h;bindSearch();bindCatGrid(m);
- Array.prototype.forEach.call(m.querySelectorAll(".gc"),function(b){b.onclick=function(){curG=b.getAttribute("data-g");view="group";render();window.scrollTo(0,0);};});
 }
 function group(m){
  var g=D.groups.filter(function(x){return x.id===curG})[0];if(!g){view="home";return render();}
  var E=allEntries().filter(function(e){return e.g===g.id}),R=D.regs.filter(function(r){return r.g.indexOf(g.id)>=0||r.g.indexOf("all")>=0});var SO={hl:0,sap:1,thay:2,kt:3,dt:4,hh:5};R.sort(function(x,y){return (SO[x.st]||0)-(SO[y.st]||0)});
- var h='<div class="crumb"><button class="btn sm" id="back">← Tất cả nhóm</button></div><div class="hero2"><h2>'+esc(g.name)+'</h2><p class="mut" style="margin:6px 0 0">Tương ứng nhóm trong Neufert: '+esc(g.neufert)+'</p><div class="types">'+g.types.map(function(t){return '<span>'+esc(t)+'</span>'}).join("")+'</div></div>';
+ var h='<div class="crumb"><button class="btn sm" id="back">← Thể loại công trình</button></div><div class="hero2"><h2>'+esc(g.name)+'</h2><p class="mut" style="margin:6px 0 0">Tương ứng nhóm trong Neufert: '+esc(g.neufert)+'</p><div class="types">'+g.types.map(function(t){return '<span>'+esc(t)+'</span>'}).join("")+'</div></div>';
  var SEC=[["ly","Nguyên lý thiết kế"],["qt","Quy tắc & quy chuẩn"],["sl","Các hình ảnh, số liệu tham khảo"],["gt","Giáo trình"],["da","Đồ án tham khảo"]],cnt={};
  var nav='<div class="secnav">';
  SEC.forEach(function(k){cnt[k[0]]=E.filter(function(e){return e.k===k[0]}).length;nav+='<a href="#" data-s="s-'+k[0]+'">'+esc(k[1])+'<i>'+cnt[k[0]]+'</i></a>';});
@@ -142,7 +138,7 @@ function group(m){
   var emp=k[0]==="gt"?'Chưa có giáo trình. Gửi ở tab "Đóng góp", chọn loại "Giáo trình".':k[0]==="da"?'Chưa có đồ án. Sinh viên gửi ở tab "Đóng góp", chọn loại "Đồ án tham khảo".':k[0]==="sl"?'Chưa có hình ảnh hoặc số liệu. Gửi ở tab "Đóng góp" (có thể kèm liên kết ảnh).':'Chưa có mục nào. Sinh viên gửi ở tab "Đóng góp".';
   h+='<div class="sec-h" id="s-'+k[0]+'"><h3>'+esc(k[1])+'</h3><span>'+L.length+'</span></div>'+(L.length?L.map(entryCard).join(""):'<div class="card empty">'+emp+'</div>');});
  h+='<div class="sec-h" id="s-vb"><h3>Văn bản, quy định pháp luật</h3><span>'+R.length+'</span></div>'+R.filter(function(r){return r.st!=="hh"&&r.st!=="kt"}).slice(0,24).map(regCard).join("")+'<div style="text-align:center;margin:12px 0"><button class="btn" id="allvb">Xem tất cả '+R.length+' văn bản của nhóm này (có bộ lọc) →</button></div>';
- m.innerHTML=h;$("back").onclick=function(){view="home";render();};if($("allvb"))$("allvb").onclick=function(){gF=g.id;statusF=loaiF=cdF=yF=cqF="all";qF="";pageN=40;view="regs";render();window.scrollTo(0,0);};
+ m.innerHTML=h;$("back").onclick=function(){curCat="the-loai";view="cat";render();window.scrollTo(0,0);};if($("allvb"))$("allvb").onclick=function(){gF=g.id;statusF=loaiF=cdF=yF=cqF="all";qF="";pageN=40;view="regs";render();window.scrollTo(0,0);};
  Array.prototype.forEach.call(m.querySelectorAll(".secnav a"),function(a){a.onclick=function(ev){ev.preventDefault();var t=document.getElementById(a.getAttribute("data-s"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
 }
 var curCat=null,openRes=null;
@@ -159,7 +155,11 @@ function catCount(c){var R=resAll().filter(function(x){return x.cat===c.id}).len
 function catGrid(){var C=D.cats||[];if(!C.length)return "";
  return '<div class="sec-h"><h3>11 hạng mục tra cứu</h3><span>'+C.length+' hạng mục</span></div><div class="cat-grid">'+C.map(function(c){var n=catCount(c);
   return '<button class="cat-c'+(n?'':' empty')+'" data-c="'+esc(c.id)+'"><span class="cat-ic">'+esc(c.ic)+'</span><span class="cat-tx"><small>'+c.n+'</small><b>'+esc(c.t)+'</b><span>'+esc(c.x)+'</span></span><i>'+(n||"Mời đóng góp")+'</i></button>'}).join("")+'</div>';}
-function openCat(id){if(id==="the-loai"){view="home";render();setTimeout(function(){var t=$("s-groups");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},50);return;}
+function groupGrid(){var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1,h='<div class="grid">';
+ D.groups.forEach(function(g){var n=E.filter(function(e){return e.g===g.id}).length,r=D.regs.filter(function(x){return x.g.indexOf(g.id)>=0}).length;
+  h+='<button class="gc" data-g="'+esc(g.id)+'"><span class="mono">'+esc(g.icon)+'</span><b>'+esc(g.name)+'</b><small>'+n+' mục · '+r+' quy chuẩn</small><span class="meter"><i style="width:'+Math.round(n/mx*100)+'%"></i></span></button>';});
+ return h+'</div><p class="note">Thanh dưới mỗi nhóm là độ phủ nội dung tương đối.</p>';}
+function openCat(id){
  if(id==="van-ban"){statusF=loaiF=cdF=gF=yF=cqF=vfF="all";qF="";pageN=40;view="regs";}else if(id==="do-an"){view="doan";}else{curCat=id;view="cat";}
  render();window.scrollTo(0,0);}
 function bindCatGrid(m){Array.prototype.forEach.call(m.querySelectorAll(".cat-c"),function(b){b.onclick=function(){openCat(b.getAttribute("data-c"))};});}
@@ -173,6 +173,7 @@ function resCard(x){var c=catById(x.cat)||{},v=VS[x.vs]||VS.cho;
 var resQ="",resG="all",resT="all";
 function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
  var L=resAll().filter(function(x){return x.cat===c.id}),E=allEntries(),extra="";
+ if(c.id==="the-loai")extra=groupGrid();
  if(c.id==="sach"){var nb=E.filter(function(e){return e.k==="gt"}).length,ns=(D.aff||[]).filter(function(a){return a.loai==="Sách"}).length;
   extra='<div class="cat-links"><a href="#" data-go="gt">📘 Giáo trình & sách chuyên ngành <i>'+nb+'</i></a><a href="#" data-go="shop">📚 Sách kiến trúc (gian hàng) <i>'+ns+'</i></a></div>';}
  if(c.id==="quy-hoach")extra='<div class="cat-links"><a href="#" data-go="g:ha-tang">🗺️ Quy hoạch & hạ tầng kỹ thuật</a><a href="#" data-go="g:ngoai-that">🌳 Ngoại thất & cảnh quan</a><a href="#" data-go="vb:quy-hoach">📜 Văn bản quy hoạch – đô thị <i>'+D.regs.filter(function(r){return r.cd==="quy-hoach"}).length+'</i></a></div>';
@@ -184,10 +185,11 @@ function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
   +'<label class="flt"><span>Loại hình công trình</span><select id="rsg"><option value="all">Tất cả</option>'+D.groups.filter(function(g){return GG[g.id]}).map(function(g){return '<option value="'+g.id+'"'+(resG===g.id?' selected':'')+'>'+esc(g.name)+'</option>'}).join("")+'</select></label>'
   +(T.length>1?'<label class="flt"><span>Loại tài nguyên</span><select id="rst"><option value="all">Tất cả</option>'+T.map(function(x){return '<option'+(resT===x?' selected':'')+'>'+esc(x)+'</option>'}).join("")+'</select></label>':'')
   +'</div><div class="fbar"><b>'+F.length+'</b> / '+L.length+' tài nguyên · trạng thái "Chờ đối chiếu" là nội dung tổng hợp từ nguồn công khai, chưa có chuyên gia xác thực</div></div>'+F.map(resCard).join("");}
- else h+='<div class="card empty"><b>Hạng mục đang được xây dựng.</b><br>'+(c.id==="chuyen-gia"?'Giảng viên, kiến trúc sư muốn có hồ sơ':'Bạn có tài nguyên phù hợp')+'? Gửi ở tab "Đóng góp" – nội dung được kiểm chứng trước khi đăng.</div>';
+ else if(c.id!=="the-loai")h+='<div class="card empty"><b>Hạng mục đang được xây dựng.</b><br>'+(c.id==="chuyen-gia"?'Giảng viên, kiến trúc sư muốn có hồ sơ':'Bạn có tài nguyên phù hợp')+'? Gửi ở tab "Đóng góp" – nội dung được kiểm chứng trước khi đăng.</div>';
  m.innerHTML=h;$("back").onclick=function(){view="home";render();setTimeout(function(){var g=document.querySelector(".cat-grid");if(g)g.scrollIntoView({block:"start"})},30);};
  var tm;if($("rsq"))$("rsq").oninput=function(){var v=this.value,p=this.selectionStart;clearTimeout(tm);tm=setTimeout(function(){resQ=v;render();var e=$("rsq");if(e){e.focus();e.setSelectionRange(p,p);}},250);};
  if($("rsg"))$("rsg").onchange=function(){resG=this.value;render();};if($("rst"))$("rst").onchange=function(){resT=this.value;render();};
+ Array.prototype.forEach.call(m.querySelectorAll(".gc"),function(b){b.onclick=function(){curG=b.getAttribute("data-g");view="group";render();window.scrollTo(0,0);};});
  Array.prototype.forEach.call(m.querySelectorAll(".cat-links a"),function(a){a.onclick=function(e){e.preventDefault();var g=a.getAttribute("data-go");
   if(g==="gt"){view="tools";toolCat="__gt";}else if(g==="shop"){view="tools";toolCat="Sách";}else if(g.indexOf("g:")===0){curG=g.slice(2);view="group";}
   else if(g.indexOf("vb:")===0){statusF=loaiF=gF=yF=cqF=vfF="all";qF="";cdF=g.slice(3);pageN=40;view="regs";}else if(g==="sl"){view="home";}
