@@ -148,7 +148,7 @@ var curCat=null,openRes=null;
 var adI=0,adTimer=null;
 function adList(){var now=new Date(),L=(D.ads||[]).filter(function(a){if(!(a.img||a.video))return false;if(!a.het_han)return true;var p=String(a.het_han).split("/");return new Date(+p[2],+p[1]-1,+p[0],23,59)>=now;});
  if(L.length)return L;
- return [{house:1,cls:"ad-h1",t:"Đặt quảng cáo trên Niu Phớt Diệt Nôm",x:"Tiếp cận đúng sinh viên kiến trúc, giảng viên và kiến trúc sư đang tra cứu quy chuẩn, vật liệu, công nghệ mỗi ngày.",cta:"Xem thông tin đặt quảng cáo →"},
+ return [{house:1,cls:"ad-h1",t:"Đặt quảng cáo trên Niu Phớt Diệt Nôm",x:"Tiếp cận đúng sinh viên kiến trúc, giảng viên và kiến trúc sư đang tra cứu quy chuẩn, vật liệu, công nghệ mỗi ngày.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h2",t:"Vật liệu · Phần mềm · Nội thất · Thiết bị",x:"Giới thiệu sản phẩm ngay tại trang chủ và trong hạng mục phù hợp. Doanh thu quảng cáo giúp web miễn phí cho người học.",cta:"Liên hệ hợp tác →"},
   {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}];}
 function adBox(){var L=adList();
