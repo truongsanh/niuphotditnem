@@ -536,3 +536,12 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 @media (max-width:700px){.acct-ct{padding:9px 11px}.acct-ct span{display:none}.acct-cta{flex-direction:column;align-items:stretch}}
 .hero .h1x{display:block;white-space:nowrap}
 @media (max-width:700px){.hero .h1x{white-space:normal;font-size:clamp(24px,7vw,30px)}}
+/* Máy tính: hộp Ủng hộ web / gian hàng nhỏ lại cho hài hòa (điện thoại giữ nguyên) */
+@media (min-width:701px){
+.dnp,.afx-pill{font-size:12.5px!important;padding:4px 12px 4px 4px!important;border-width:1.5px!important;gap:7px!important}
+.dnp .dnp-ic,.afx-ic{width:24px!important;height:24px!important;font-size:12px!important}
+.afx-pill{max-width:190px}
+.dnp::before{left:4px!important;width:24px!important;height:24px!important;margin-top:-12px!important}
+.dnp::after{left:14px!important}
+.afx{bottom:80px!important}.dnp{bottom:122px!important}.totop{bottom:170px}
+}
