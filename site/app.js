@@ -96,7 +96,7 @@ function regCard(r){
 }
 
 /* ---------- điều hướng ---------- */
-var NAVI={home:['<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/>',"Khám phá"],
+var NAVI={home:['<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',"Tra cứu"],
  regs:['<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',"Văn bản"],
  doan:['<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>',"Đồ án"],
  tools:['<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',"Dụng cụ"],
@@ -104,9 +104,9 @@ var NAVI={home:['<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 
  contrib:['<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',"Góp bài"],
  review:['<path d="M5 12l4 4 10-10"/>',"Duyệt"]};
 function nav(){
- var it=[["home","Khám phá"],["regs","Văn bản & Quy trình"],["doan","Đồ án tham khảo"],["tools","Sách & dụng cụ"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"]];
+ var it=[["home","Tra cứu"],["regs","Văn bản & Quy trình"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"],["tools","Dụng cụ học tập"]];
  if(isAdmin)it.push(["review","Duyệt bài"+(pending.length?" · "+pending.length:"")]);
- $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="home");var ic=NAVI[i[0]]||NAVI.home;
+ $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||(view==="cat"&&i[0]==="home")||(view==="doan"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="home");var ic=NAVI[i[0]]||NAVI.home;
   return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+' aria-label="'+esc(i[1])+'"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">'+ic[0]+'</svg><span class="nl">'+esc(i[1])+'</span><span class="ns">'+esc(ic[1])+'</span></button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
@@ -218,10 +218,10 @@ function tools(m){
  toolCat=null;
  var card=function(k){var mt=meta(k);return '<button class="tl-cd" data-k="'+esc(k)+'"><span class="tl-ic">'+mt[0]+'</span><span class="tl-ct"><b>'+esc(mt[1])+'</b><small>'+esc(mt[2])+'</small></span><span class="tl-cn">'+C[k].length+'</span></button>'};
  var books=order.filter(function(k){return k==="Sách"}),tools_=order.filter(function(k){return k!=="Sách"});
- var h='<div class="hero2"><h2>Sách &amp; dụng cụ tham khảo</h2><p class="mut" style="margin:6px 0 10px">Do KTS. Ngô Thế Trường Sanh chọn cho sinh viên Kiến trúc. Chọn một danh mục để xem chi tiết. Đây là <b>link tiếp thị</b>: giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
+ var h='<div class="hero2"><h2>Dụng cụ học tập</h2><p class="mut" style="margin:6px 0 10px">Do KTS. Ngô Thế Trường Sanh chọn cho sinh viên Kiến trúc. Chọn một danh mục để xem chi tiết. Đây là <b>link tiếp thị</b>: giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
  if(!A.length)h+='<p class="mut">Chưa có mục nào.</p>';
  var gtCard=GTL.length?'<button class="tl-cd" data-k="__gt"><span class="tl-ic" style="background:rgba(42,90,160,.12)">📘</span><span class="tl-ct"><b>Giáo trình &amp; sách chuyên ngành</b><small>Tổng hợp theo nhóm công trình, có tác giả, NXB, năm</small></span><span class="tl-cn">'+GTL.length+'</span></button>':'';
- if(books.length||gtCard)h+='<div class="tl-sec">Sách</div><div class="tl-cards">'+gtCard+books.map(card).join("")+'</div>';
+ h+='<p class="note">📘 Sách và giáo trình nằm ở <a href="#/cat/sach">hạng mục 3 · Sách – bài báo – tài liệu chuyên ngành</a>.</p>';
  if(tools_.length)h+='<div class="tl-sec">Dụng cụ</div><div class="tl-cards">'+tools_.map(card).join("")+'</div>';
  m.innerHTML=h;
  Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){toolCat=b.getAttribute("data-k");render();window.scrollTo(0,0);};});
@@ -340,7 +340,7 @@ var GF={url:"https://docs.google.com/forms/d/e/1FAIpQLSfgEE84c2_ucDyEz6Zq6FfwzVi
  gn:{"nha-o":"Nhà ở","luu-tru":"Lưu trú","giao-duc":"Giáo dục","van-hoa":"Văn hóa","van-phong":"Văn phòng","thuong-mai":"Thương mại","y-te":"Y tế","the-thao":"Thể thao","giao-thong":"Giao thông","cong-nghiep":"Công nghiệp","ton-giao":"Tôn giáo","nong-nghiep":"Nông nghiệp","ngoai-that":"Ngoại thất","ha-tang":"Hạ tầng","thiet-ke-chung":"Thiết kế chung","bao-ton":"Bảo tồn","khi-hau":"Khí hậu","dac-thu":"Đặc thù"},
  kn:{ly:"Nguyên lý",qt:"Quy tắc và quy chuẩn",sl:"Hình ảnh và số liệu tham khảo",gt:"Giáo trình",da:"Đồ án tham khảo"}};
 function contrib(m){
- var h='<div class="hero2"><h2>Đóng góp tài liệu</h2><p class="mut" style="margin:6px 0 14px">Gửi giáo trình, đồ án mẫu, nguyên lý, quy chuẩn hoặc hình ảnh, số liệu cho cẩm nang. Bài gửi được giảng viên duyệt trước khi đưa lên web.</p></div>';
+ var h='<div class="hero2"><h2>Đóng góp tài nguyên</h2><p class="mut" style="margin:6px 0 14px">Gửi tài nguyên cho 11 hạng mục của cẩm nang: giáo trình, đồ án, nguyên lý, quy chuẩn, công trình, vật liệu, hình ảnh, số liệu… Bài gửi được giảng viên duyệt trước khi đưa lên web.</p></div>';
  h+='<div class="steps"><div><b>1</b><span>Điền thông tin</span></div><div><b>2</b><span>Gửi cho giảng viên</span></div><div><b>3</b><span>Duyệt và đăng</span></div></div><div class="card">';
  h+='<div class="row"><div><label>Nhóm công trình *</label><select id="fg">'+D.groups.map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>'}).join("")+'</select></div><div><label>Loại nội dung *</label><select id="fk"><option value="ly">Nguyên lý</option><option value="qt">Quy tắc / quy chuẩn</option><option value="sl">Hình ảnh / số liệu tham khảo</option><option value="gt">Giáo trình</option><option value="da">Đồ án tham khảo</option></select></div></div>';
  h+='<label>Tiêu đề *</label><input type="text" id="ft" maxlength="150" placeholder="Ví dụ: Giáo trình Kiến trúc nhà ở, Đại học Duy Tân">';
