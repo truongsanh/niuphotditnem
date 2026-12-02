@@ -570,3 +570,17 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 .cc-res{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:12px;background:var(--acc-soft);margin:8px 0 12px}.cc-res b{color:var(--acc)}
 .cc-ok{color:#1f7a4d;font-weight:600}.cc-warn{color:#b0701f;font-weight:600}
 .cc-svg{width:100%;max-width:560px;height:auto;color:var(--acc);display:block;margin:6px 0}.cc-sq{max-width:300px}
+
+/* Theo dõi & chuông */
+.fl-star{margin-left:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:999px;padding:3px 10px;font:500 12px/1.4 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}
+.fl-star.on,.fl-btn.on{background:#fff3d6;border-color:#e3b341;color:#8a5a00}
+.fl-btn{margin-top:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 13px/1.3 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}
+.fl-bell{position:relative;margin-left:auto;margin-right:2px;border:1px solid var(--line);background:var(--surface);border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;flex:none}
+.fl-bell b{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#e5483b;color:#fff;font:700 10.5px/17px "Be Vietnam Pro",system-ui,sans-serif;padding:0 4px;box-sizing:border-box}
+.fl-bell+.acct{margin-left:0}
+.fl-box{max-width:440px;text-align:left;max-height:86vh;overflow:auto}
+.fl-h{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+.fl-it{display:flex;flex-direction:column;gap:2px;padding:9px 11px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;background:var(--surface2)}.fl-it span{font-size:12.5px;color:var(--mut)}
+.fl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.fl-row button{border:0;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
+@media (max-width:700px){.fl-bell{margin-left:auto}.fl-star{display:block;margin:6px 0 0;width:max-content}}

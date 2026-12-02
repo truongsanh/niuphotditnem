@@ -35,11 +35,12 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Giá trị: dễ hiểu ngay, hợp khảo sát thực địa và học lịch sử kiến trúc, dễ được chia sẻ.
   - Tương lai: lớp quy hoạch, ranh giới di sản, "tour kiến trúc" đi bộ.
 
-- [ ] **7. Theo dõi và thông báo cá nhân** – ⭐⭐ – thông báo trình duyệt miễn phí, email có gói free giới hạn – mô hình: Sonnet
+- [x] **7. Theo dõi và thông báo cá nhân** – ⭐⭐ – thông báo trình duyệt miễn phí, email có gói free giới hạn – mô hình: Sonnet
   - Lý do: robot phát hiện văn bản mới mỗi ngày nhưng mới chỉ báo cho chủ dự án.
   - Cách làm: người dùng bấm "Theo dõi" văn bản / nhóm công trình / tỉnh → nhận thông báo trình duyệt hoặc email tóm tắt mỗi tuần.
   - Giá trị: người dùng quay lại đều đặn.
   - Tương lai: kết nối **Zalo** – kênh phát triển người dùng mạnh nhất ở Việt Nam.
+  - ✅ Xong 02/12/2026 (bản miễn phí, lưu trong trình duyệt, không cần đăng nhập): nút ☆ Theo dõi trên văn bản / nhóm công trình / tỉnh, chuông 🔔 "Có gì mới" ở đầu trang (đổi trạng thái, đổi ngày hiệu lực, văn bản mới), thông báo trình duyệt khi mở web. CHƯA làm: đồng bộ danh sách theo dõi theo tài khoản, gửi thông báo khi đã đóng web (cần máy chủ đẩy thông báo), email tóm tắt hằng tuần, Zalo.
 
 - [ ] **6. Sơ đồ quan hệ văn bản và dòng thời gian hiệu lực** – ⭐⭐⭐ – miễn phí – mô hình: Sonnet
   - Lý do: câu hỏi hay gặp nhất là "văn bản này còn dùng được không, bị cái nào thay?"

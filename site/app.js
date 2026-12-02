@@ -92,7 +92,7 @@ function vfBadge(r){var k=vfKey(r);return k==="vf"?bd("b-ok","✓ Đã xác th�
 function regCard(r){
  var s=ST[r.st]||ST.kt;
  var ef=r.ef?(/^\d/.test(r.ef)?"Hiệu lực: "+r.ef:r.ef):"";
- return '<div class="card'+(isCore(r)?'':' kho')+'"><h4>'+esc(r.c)+'</h4><p style="margin:2px 0 6px">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh","📍 "+r.tinh,1):"")+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(ef?bd("",ef,1):"")+(r.y?bd("","Năm "+r.y,1):"")+vfBadge(r)+'</div>'+(r.note?'<p class="src" style="margin:4px 0">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div>';
+ return '<div class="card'+(isCore(r)?'':' kho')+'"><h4>'+esc(r.c)+(typeof flStar==="function"?flStar(r.id):"")+'</h4><p style="margin:2px 0 6px">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh","📍 "+r.tinh,1):"")+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(ef?bd("",ef,1):"")+(r.y?bd("","Năm "+r.y,1):"")+vfBadge(r)+'</div>'+(r.note?'<p class="src" style="margin:4px 0">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div>';
 }
 
 /* ---------- điều hướng ---------- */
@@ -112,7 +112,7 @@ function nav(){
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
 function render(){_render();try{pushNav()}catch(e){}}
-function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}try{miniSync()}catch(e){}},0);var m=$("main");
+function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}try{miniSync()}catch(e){}try{flPost();flBell()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="calc")return calcView(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
@@ -1073,6 +1073,56 @@ function appPaint(){var slot=$("appslot");if(!slot)return;slot.innerHTML=appCard
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();appDefer=e;appPaint();});
 window.addEventListener("appinstalled",function(){appDefer=null;var c=$("appcard");if(c)c.remove();});
 try{if("serviceWorker" in navigator&&/(^|\.)pages\.dev$|^localhost$|^127\./.test(location.hostname))window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}catch(e){}
+/* ---------- Theo dõi văn bản / nhóm công trình / tỉnh + chuông "Có gì mới" (lưu trong trình duyệt, miễn phí) ---------- */
+var FL={r:{},g:{},p:{}};
+function flLoad(){try{var j=JSON.parse(localStorage.getItem("nd_fl")||"null");if(j&&j.r)FL=j;}catch(e){}}
+function flSave(){try{localStorage.setItem("nd_fl",JSON.stringify(FL))}catch(e){}}
+function flRegSnap(r){return {st:r.st||"",ef:r.ef||""};}
+function flIds(fn){return (D.regs||[]).filter(fn).map(function(r){return r.id});}
+function flGroupIds(g){return flIds(function(r){return r.g.indexOf(g)>=0});}
+function flProvIds(p){return flIds(function(r){return r.tinh===p});}
+function flStar(id){var on=!!FL.r[id];return '<button class="fl-star'+(on?" on":"")+'" type="button" data-fr="'+esc(id)+'" title="'+(on?"Bỏ theo dõi":"Theo dõi văn bản này – báo khi đổi trạng thái hoặc hiệu lực")+'" aria-label="Theo dõi văn bản">'+(on?"★ Đang theo dõi":"☆ Theo dõi")+'</button>';}
+function flName(kind,id){if(kind==="r"){var r=regById(id);return r?r.c:id;}if(kind==="g"){var g=(D.groups||[]).filter(function(x){return x.id===id})[0];return g?g.name:id;}return id;}
+function flChanges(){var out=[],ST_N={hl:"Đang hiệu lực",sap:"Sắp có hiệu lực",thay:"Sắp bị thay thế",kt:"Cần kiểm tra",dt:"Dự thảo",hh:"Hết hiệu lực"};
+ Object.keys(FL.r).forEach(function(id){var r=regById(id),sn=FL.r[id];if(!r)return;
+  if((r.st||"")!==sn.st)out.push({k:"r",id:id,t:r.c,x:"Trạng thái: "+(ST_N[sn.st]||sn.st||"–")+" → "+(ST_N[r.st]||r.st)});
+  else if((r.ef||"")!==sn.ef)out.push({k:"r",id:id,t:r.c,x:"Hiệu lực: "+(sn.ef||"–")+" → "+(r.ef||"–")});});
+ [["g",flGroupIds],["p",flProvIds]].forEach(function(P){Object.keys(FL[P[0]]).forEach(function(id){var old=FL[P[0]][id],now=P[1](id);
+  now.filter(function(x){return old.indexOf(x)<0}).forEach(function(rid){var r=regById(rid);if(r)out.push({k:"n",id:rid,t:r.c,x:"Văn bản mới trong "+(P[0]==="g"?"nhóm ":"")+flName(P[0],id)+": "+String(r.n||"").slice(0,90)});});});});
+ var seen={};return out.filter(function(c){var k=c.k+c.id+c.x;if(seen[k])return false;seen[k]=1;return true;});}
+function flMarkSeen(){Object.keys(FL.r).forEach(function(id){var r=regById(id);if(r)FL.r[id]=flRegSnap(r);});
+ Object.keys(FL.g).forEach(function(id){FL.g[id]=flGroupIds(id);});Object.keys(FL.p).forEach(function(id){FL.p[id]=flProvIds(id);});flSave();}
+function flCount(){return Object.keys(FL.r).length+Object.keys(FL.g).length+Object.keys(FL.p).length;}
+function flBell(){var b=$("flbell");if(!b){var a=$("acct");if(!a)return;b=document.createElement("button");b.id="flbell";b.type="button";b.className="fl-bell";b.setAttribute("aria-label","Theo dõi và thông báo");a.parentNode.insertBefore(b,a);b.onclick=flPanel;}
+ var n=flChanges().length;b.innerHTML='🔔'+(n?'<b>'+(n>9?"9+":n)+'</b>':'');b.title=n?n+" thay đổi mới trong mục bạn theo dõi":"Theo dõi văn bản: bấm ☆ trên văn bản, nhóm công trình hoặc tỉnh";}
+function flToggle(kind,id){if(FL[kind][id])delete FL[kind][id];else FL[kind][id]=kind==="r"?flRegSnap(regById(id)||{}):(kind==="g"?flGroupIds(id):flProvIds(id));flSave();flRefresh();}
+function flRefresh(){Array.prototype.forEach.call(document.querySelectorAll(".fl-star"),function(b){var id=b.getAttribute("data-fr"),on=!!FL.r[id];b.classList.toggle("on",on);b.textContent=on?"★ Đang theo dõi":"☆ Theo dõi";});
+ Array.prototype.forEach.call(document.querySelectorAll(".fl-btn"),function(b){var k=b.getAttribute("data-fk"),id=b.getAttribute("data-fid"),on=!!FL[k][id];b.classList.toggle("on",on);b.textContent=on?"★ Đang theo dõi":"☆ Theo dõi "+(k==="g"?"nhóm này":"tỉnh này");});flBell();}
+function flPost(){Array.prototype.forEach.call(document.querySelectorAll(".fl-btn"),function(b){b.remove()});var h=document.querySelector("#main .hero2"),k=null,id=null;
+ if(view==="group"&&curG){k="g";id=curG;}else if(view==="regs"&&cqF&&cqF!=="all"&&cqF!=="tq"){k="p";id=cqF;}
+ if(!h||!k)return;var b=document.createElement("button");b.type="button";b.className="fl-btn";b.setAttribute("data-fk",k);b.setAttribute("data-fid",id);h.appendChild(b);flRefresh();}
+function flPanel(){var o=$("flm");if(o)o.remove();var ch=flChanges(),d=document.createElement("div");d.id="flm";d.className="lg-back";
+ var items=[];["r","g","p"].forEach(function(k){Object.keys(FL[k]).forEach(function(id){items.push({k:k,id:id})})});
+ var canN="Notification" in window,perm=canN?Notification.permission:"denied";
+ d.innerHTML='<div class="lg-box fl-box" role="dialog" aria-modal="true"><button class="lg-x" aria-label="Đóng">×</button><h3 class="lg-t" style="text-align:left">🔔 Theo dõi của bạn</h3>'
+  +(ch.length?'<div class="fl-h">Có gì mới ('+ch.length+')</div>'+ch.map(function(c){return '<a href="#" class="fl-it" data-k="'+c.k+'" data-id="'+esc(c.id)+'"><b>'+esc(c.t)+'</b><span>'+esc(c.x)+'</span></a>'}).join("")+'<button class="btn sm" id="flseen" type="button" style="margin:8px 0 14px">Đánh dấu đã xem</button>'
+   :'<p class="mut" style="margin:0 0 12px">'+(items.length?"Chưa có thay đổi nào trong các mục bạn theo dõi.":"Bạn chưa theo dõi mục nào. Bấm ☆ Theo dõi trên một văn bản, nhóm công trình hoặc tỉnh – khi trạng thái, hiệu lực đổi hoặc có văn bản mới, chuông sẽ báo.")+'</p>')
+  +(items.length?'<div class="fl-h">Đang theo dõi ('+items.length+')</div><div class="fl-list">'+items.map(function(x){return '<div class="fl-row"><span>'+({r:"📜 ",g:"🏛 ",p:"📍 "}[x.k])+esc(flName(x.k,x.id))+'</span><button type="button" data-un="'+x.k+'|'+esc(x.id)+'" aria-label="Bỏ theo dõi">×</button></div>'}).join("")+'</div>':'')
+  +(canN&&perm==="default"?'<button class="btn sm" id="flnotif" type="button" style="margin-top:12px">Bật thông báo của trình duyệt</button>':(perm==="granted"?'<p class="mut" style="font-size:12.5px;margin:12px 0 0">✅ Thông báo trình duyệt đã bật: khi bạn mở web mà có thay đổi, web sẽ nhắc.</p>':''))
+  +'<p class="mut" style="font-size:12px;margin:12px 0 0">Danh sách theo dõi lưu ngay trong trình duyệt này, không cần đăng nhập. Thông báo hiện khi bạn mở web (chưa gửi khi đóng web).</p></div>';
+ document.body.appendChild(d);var close=function(){d.remove()};
+ d.onclick=function(e){if(e.target===d||e.target.className==="lg-x")close();
+  var un=e.target.getAttribute&&e.target.getAttribute("data-un");if(un){var a=un.split("|");delete FL[a[0]][a.slice(1).join("|")];flSave();flRefresh();flPanel();return;}
+  var it=e.target.closest&&e.target.closest(".fl-it");if(it){e.preventDefault();close();var k=it.getAttribute("data-k"),id=it.getAttribute("data-id");var r=regById(id);if(r){qF=r.c;statusF=loaiF=cdF=gF=yF=cqF=vfF="all";pageN=40;view="regs";render();window.scrollTo(0,0);}return;}
+  if(e.target.id==="flseen"){flMarkSeen();flBell();flPanel();}
+  if(e.target.id==="flnotif"){Notification.requestPermission().then(function(){flPanel();flNotify();});}};}
+function flNotify(){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var n=flChanges().length;if(!n)return;
+ var day=new Date().toISOString().slice(0,10);if(localStorage.getItem("nd_fl_n")===day)return;localStorage.setItem("nd_fl_n",day);
+ var msg=n+" thay đổi mới trong mục bạn theo dõi";
+ if("serviceWorker" in navigator)navigator.serviceWorker.ready.then(function(r){r.showNotification("Niu Phớt Diệt Nôm",{body:msg,icon:"/img/icon-192.png",tag:"nd-fl"})}).catch(function(){new Notification("Niu Phớt Diệt Nôm",{body:msg})});else new Notification("Niu Phớt Diệt Nôm",{body:msg});}catch(e){}}
+document.addEventListener("click",function(e){var st=e.target.closest&&e.target.closest(".fl-star");if(st){e.preventDefault();e.stopPropagation();flToggle("r",st.getAttribute("data-fr"));return;}
+ var bt=e.target.closest&&e.target.closest(".fl-btn");if(bt){e.preventDefault();flToggle(bt.getAttribute("data-fk"),bt.getAttribute("data-fid"));}});
+flLoad();
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'
