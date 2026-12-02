@@ -939,16 +939,17 @@ fetch("data.json").then(function(r){return r.json();}).then(function(j){
 var ME=null,AUTH={google:false,facebook:false};
 var KIND_NAME={"tai-lieu":"Tài liệu","giao-trinh":"Giáo trình","cong-trinh":"Công trình","hinh-anh":"Hình ảnh","so-lieu":"Số liệu","van-ban":"Văn bản","khac":"Khác"};
 var ERR_MSG={"chua-cau-hinh":"Đăng nhập chưa được bật trên web này.","trang-thai":"Phiên đăng nhập đã hết hạn, bạn thử lại nhé.","google":"Không đăng nhập được bằng Gmail, thử lại sau.","facebook":"Không đăng nhập được bằng Facebook, thử lại sau.","may-chu":"Máy chủ đang bận, thử lại sau."};
-function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();}).catch(function(){ME=null;acctPaint();});}
+function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();if(view==="acc")acctView($("main"));}).catch(function(){ME=null;acctPaint();});}
 function acctPaint(){var el=$("acct");if(!el)return;
- if(ME){el.innerHTML='<button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
-  $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};}
+ if(ME){el.innerHTML='<button class="acct-ct" id="acctct" type="button"><b>＋</b><span>Đóng góp</span></button><button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
+  $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};
+  $("acctct").onclick=function(){view="contrib";render();window.scrollTo(0,0);};}
  else{el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';$("acctgo").onclick=loginModal;}}
 function acctMenu(){var o=$("acctmenu");if(o){o.remove();return;}
  var d=document.createElement("div");d.id="acctmenu";d.className="acct-menu";
- d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
+ d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div><button data-a="ct" class="am-ct">＋ Đóng góp tài liệu</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
  $("acct").appendChild(d);
- d.querySelector("button").onclick=function(){d.remove();view="acc";render();window.scrollTo(0,0);};
+ Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){d.remove();view=b.getAttribute("data-a")==="ct"?"contrib":"acc";render();window.scrollTo(0,0);};});
  setTimeout(function(){document.addEventListener("click",function f(){var x=$("acctmenu");if(x)x.remove();document.removeEventListener("click",f)})},0);}
 var G_LOGO='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.4-4.8 7.1l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 var F_LOGO='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
@@ -970,7 +971,7 @@ function acctView(m){
  if(!ME){
   h+='<div class="card acct-card lg-inline">'+loginBody()+'</div>';
  } else {
-  h+='<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
+  h+='<div class="card acct-cta"><div><b>Chia sẻ tài liệu cho cộng đồng kiến trúc</b><span>Giáo trình, công trình, hình ảnh, số liệu bạn gửi sẽ giúp sinh viên và kiến trúc sư khác tìm thấy, kèm tên bạn ở phần đóng góp.</span></div><button class="btn p" id="acctgo2" type="button">＋ Đóng góp ngay</button></div>'+'<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
    +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
    +'<h3 class="sv-s" style="margin-top:20px">Tài liệu và đóng góp của tôi</h3><div id="mylist" class="mut">Đang tải…</div>';
  }
@@ -981,6 +982,7 @@ function acctView(m){
     return '<div class="card mine-row"><div><b>'+esc(x.title)+'</b><div class="mut" style="font-size:12.5px">'+esc(KIND_NAME[x.kind]||"Tài liệu")+' · '+esc((catById(x.cat)||{}).t||"")+' · '+esc(String(x.created||"").slice(0,10))+'</div></div><div class="mine-act">'+st+' <button class="btn sm" data-del="'+esc(x.id)+'">Xóa</button></div></div>'}).join(""):'<p class="mut">Bạn chưa lưu tài liệu nào.</p>';
    Array.prototype.forEach.call(m.querySelectorAll("[data-del]"),function(b){b.onclick=function(){if(!confirm("Xóa tài liệu này?"))return;fetch("/api/item-delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:b.getAttribute("data-del")})}).then(function(){acctView(m)})};});
   }).catch(function(){$("mylist").textContent="Chưa tải được danh sách, thử lại sau."});
+  $("acctgo2").onclick=function(){view="contrib";render();window.scrollTo(0,0);};
   $("acctdel").onclick=function(){if(!confirm("Xóa tài khoản và toàn bộ tài liệu của bạn? Không thể hoàn tác."))return;fetch("/api/account-delete",{method:"POST"}).then(function(){ME=null;acctPaint();view="home";render();});};
  }
 }

@@ -525,3 +525,12 @@ body.afx-open .hbmini,body.chat-open .hbmini,body.fab-hide .hbmini{opacity:0;poi
 
 body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 .upd-top{margin:-8px 0 8px!important}@media (max-width:700px){.upd-top{margin:-8px 0 8px!important}}
+
+/* Nút đóng góp cho người đã đăng nhập */
+.acct{gap:8px}
+.acct-ct{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,#ff9a3c,#f0603a);color:#fff;font:700 13px/1 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(240,96,58,.35)}
+.acct-ct b{font-size:15px;line-height:1}.acct-ct:hover{filter:brightness(1.07)}
+.acct-menu .am-ct{color:#d4501f;font-weight:700}
+.acct-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;margin-bottom:14px;background:linear-gradient(120deg,rgba(255,154,60,.14),rgba(240,96,58,.1));border-color:rgba(240,96,58,.35)}
+.acct-cta div{display:flex;flex-direction:column;gap:4px}.acct-cta span{font-size:13px;color:var(--mut)}.acct-cta .btn{flex:none}
+@media (max-width:700px){.acct-ct{padding:9px 11px}.acct-ct span{display:none}.acct-cta{flex-direction:column;align-items:stretch}}
