@@ -560,3 +560,13 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 .appcard .ap-ic{font-size:24px;flex:none}.appcard div{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .appcard div span{font-size:12.5px;color:var(--mut)}.appcard .btn{flex:none}
 .ap-x{position:absolute;right:6px;top:6px;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--mut);font-size:17px;cursor:pointer}
+
+/* Công cụ tính & mô phỏng */
+.cc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}.cc-tabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.cc-tabs button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.cc-box{padding:18px}.cc-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.cc-f{display:flex;flex-direction:column;gap:5px;font-size:13px}.cc-f>span{color:var(--ink2)}.cc-f div{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:2px 10px}
+.cc-f input,.cc-f select{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);padding:8px 0;outline:none}.cc-f i{font-style:normal;color:var(--mut);font-size:12.5px}
+.cc-res{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:12px;background:var(--acc-soft);margin:8px 0 12px}.cc-res b{color:var(--acc)}
+.cc-ok{color:#1f7a4d;font-weight:600}.cc-warn{color:#b0701f;font-weight:600}
+.cc-svg{width:100%;max-width:560px;height:auto;color:var(--acc);display:block;margin:6px 0}.cc-sq{max-width:300px}

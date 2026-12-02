@@ -20,11 +20,12 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Giá trị: tiết kiệm thời gian rõ nhất.
   - Tương lai: nền cho "Đồ án của tôi" (mục 4); xuất PDF "căn cứ thiết kế" nộp kèm đồ án.
 
-- [ ] **8. Công cụ tính và mô phỏng trực quan** – ⭐⭐ – miễn phí – khoảng 1 buổi mỗi công cụ – mô hình: Sonnet
+- [x] **8. Công cụ tính và mô phỏng trực quan** – ⭐⭐ – miễn phí – khoảng 1 buổi mỗi công cụ – mô hình: Sonnet
   - Lý do: sinh viên hay tính sai kích thước cơ bản.
   - Cách làm: máy tính cầu thang (có hình vẽ), ram dốc, bán kính quay xe, khoảng cách công trình, chiếu sáng tự nhiên – chạy trên trình duyệt.
   - Giá trị: dùng hằng ngày, dễ lan truyền trong lớp học.
   - Tương lai: "hộp đồ nghề kiến trúc sư", xuất hình vào bản vẽ.
+  - ✅ Xong 02/12/2026 (đặt trong hạng mục 5 – Công nghệ và giải pháp kỹ thuật, view `calc`, #/calc): cầu thang, ram dốc, bán kính quay xe, mật độ xây dựng & hệ số sử dụng đất, chiếu sáng tự nhiên. Còn có thể thêm: khoảng cách PCCC, thoát nạn, thang cuốn, bãi đỗ xe.
 
 ## Giai đoạn 2 – Tiếp theo (1–2 tháng)
 
