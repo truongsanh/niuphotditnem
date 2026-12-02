@@ -404,7 +404,7 @@ table.meta td{padding:4px 0;border-top:1px solid var(--line)}
 #tnbar.min .tn-q,#tnbar.min .tn-a{display:none}#tnbar.min{width:auto;padding:8px 12px}#tnbar.min .tn-h{gap:12px;margin:0}
 @media (max-width:700px){#tnbar{padding:8px 10px;font-size:13px}.tn-q{margin:2px 0 6px}#tnbar .btn.sm{padding:6px 12px}}
 /* Ô quảng cáo trang chủ */
-.adbox{position:relative;margin:4px 0 18px;border-radius:16px;overflow:hidden;aspect-ratio:3/1;max-height:300px;background:var(--surface2);border:1px solid var(--line)}
+.adbox{position:relative;width:100%;box-sizing:border-box;margin:4px 0 18px;border-radius:16px;overflow:hidden;aspect-ratio:4/1;background:var(--surface2);border:1px solid var(--line)}
 .ad-track{position:absolute;inset:0}
 .ad-slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none;display:block;color:inherit;text-decoration:none}
 .ad-slide.on{opacity:1;pointer-events:auto}
@@ -422,7 +422,7 @@ table.meta td{padding:4px 0;border-top:1px solid var(--line)}
 .ad-h1{background:linear-gradient(120deg,#14574f,#1f7a6d 55%,#2c9a88)}
 .ad-h2{background:linear-gradient(120deg,#3b2f5c,#5a4690 60%,#7a63b8)}
 .ad-h3{background:linear-gradient(120deg,#7a4a12,#b0701f 60%,#d39a3c)}
-@media (max-width:700px){.adbox{aspect-ratio:16/8;border-radius:12px;margin:2px 0 14px}.ad-house{padding:30px 18px 22px;gap:12px}.ad-house img{height:44%}.ad-house span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media (max-width:700px){.adbox{aspect-ratio:16/8;width:100%;border-radius:12px;margin:2px 0 14px}.ad-house{padding:30px 18px 22px;gap:12px}.ad-house img{height:44%}.ad-house span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.ad-slide{transition:none}}
 .ad-h4{background:linear-gradient(120deg,#1d3b5c,#2a5aa0 60%,#4a7fc4)}
 .ad-h5{background:linear-gradient(120deg,#4a4a3a,#7a6f4f 60%,#a39366)}
