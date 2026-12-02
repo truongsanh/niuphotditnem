@@ -35,7 +35,7 @@ jobs:
           # Bí mật đăng nhập: khóa phiên và khóa nội bộ web↔bot tạo từ token Telegram (không cần nhập thêm); khóa OAuth lấy từ GitHub secrets nếu có
           TT=$(printf '%s' "$TG_TOK" | tr -d '[:space:]')
           SS=$(printf '%s-session' "$TT" | sha256sum | cut -c1-48); RK=$(printf '%s-rs-key' "$TT" | sha256sum | cut -c1-48)
-          put() { [ -n "$2" ] && printf '%s' "$2" | npx --yes wrangler@4 pages secret put "$1" --project-name=niuphotdietnom >/dev/null 2>&1 || true; }
+          put() { echo "secret $1: độ dài ${#2}"; [ -n "$2" ] && printf '%s' "$2" | npx --yes wrangler@4 pages secret put "$1" --project-name=niuphotdietnom 2>&1 | tail -2 || true; }
           put SESSION_SECRET "$SS"; put RS_KEY "$RK"
           put GOOGLE_CLIENT_ID "$G_ID"; put GOOGLE_CLIENT_SECRET "$G_SEC"; put FB_APP_ID "$F_ID"; put FB_APP_SECRET "$F_SEC"
           npx --yes wrangler@4 pages deploy site --project-name=niuphotdietnom --branch=main --commit-message="deploy-${GITHUB_SHA::7}" --commit-dirty=true
