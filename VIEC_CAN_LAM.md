@@ -7,11 +7,12 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
 
 ## Giai đoạn 1 – Ngay (1–2 tuần)
 
-- [ ] **10. Ứng dụng cài trên điện thoại, dùng được khi mất mạng** – ⭐ – miễn phí – nửa buổi – mô hình: Sonnet
+- [x] **10. Ứng dụng cài trên điện thoại, dùng được khi mất mạng** – ⭐ – miễn phí – nửa buổi – mô hình: Sonnet
   - Lý do: ở công trường, khi khảo sát hay mất sóng.
   - Cách làm: web cài được như ứng dụng (không qua kho ứng dụng); văn bản đã xem tự lưu để đọc khi mất mạng.
   - Giá trị: có biểu tượng trên màn hình chính, cảm giác như ứng dụng thật.
   - Tương lai: nền cho thông báo (mục 7); sau này có thể đưa lên kho ứng dụng.
+  - ✅ Xong 02/12/2026: `site/manifest.webmanifest`, `site/sw.js` (lưu trang + data.json để dùng khi mất mạng), thẻ mời cài ở trang chủ (Android/máy tính: nút Cài đặt; iPhone: hướng dẫn Chia sẻ → Thêm vào MH chính).
 
 - [ ] **1. Cửa vào "Tôi đang thiết kế gì?"** – ⭐⭐ – miễn phí – 1–2 buổi – mô hình: Sonnet
   - Lý do: người dùng mất nhiều bước mới gom đủ tài liệu cho một công trình.

@@ -19,6 +19,14 @@
 /favicon.*
   Cache-Control: public, max-age=604800
 
+# ứng dụng cài trên điện thoại: service worker và manifest luôn lấy bản mới
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600
+
 # dữ liệu và trang luôn kiểm tra bản mới
 /data.json
   Cache-Control: public, max-age=0, must-revalidate

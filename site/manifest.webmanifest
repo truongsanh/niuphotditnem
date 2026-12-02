@@ -1,0 +1,22 @@
+{
+  "name": "Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc",
+  "short_name": "Niu Phớt",
+  "description": "Cẩm nang tra cứu quy chuẩn, văn bản, nguyên lý thiết kế và tư liệu kiến trúc Việt Nam – miễn phí, dùng được cả khi mất mạng.",
+  "lang": "vi",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2ed",
+  "theme_color": "#14574f",
+  "categories": ["education", "reference", "productivity"],
+  "icons": [
+    {"src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Văn bản & Quy trình", "url": "/#/regs", "icons": [{"src": "/img/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Tài liệu của tôi", "url": "/#/acc", "icons": [{"src": "/img/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
