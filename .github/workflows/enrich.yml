@@ -1,0 +1,57 @@
+name: Tìm tư liệu mới cho các hạng mục (miễn phí)
+on:
+  # Hẹn giờ 6:00 sáng do bot Cloudflare (bot/wrangler.toml) gọi qua workflow_dispatch – lịch schedule của GitHub không chạy với repo này.
+  workflow_dispatch:
+    inputs:
+      hang_muc:
+        description: "Hạng mục muốn tìm (để trống = tự xoay vòng), ví dụ: du-an vat-lieu"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Đọc Wikipedia và đề xuất tư liệu mới
+        id: run
+        env:
+          HM: ${{ github.event.inputs.hang_muc }}
+        run: |
+          out=$(python scripts/enrich.py $HM)
+          echo "$out"
+          echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"
+          [ -f pr_title.txt ] && echo "title=$(cat pr_title.txt)" >> "$GITHUB_OUTPUT" || true
+          echo "day=$(TZ=Asia/Ho_Chi_Minh date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - name: Kiểm tra dữ liệu
+        if: steps.run.outputs.changed == '1'
+        run: python3 scripts/check_data.py
+      - name: Tạo đề xuất chờ duyệt
+        if: steps.run.outputs.changed == '1'
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/tu-lieu-${{ steps.run.outputs.day }}
+          delete-branch: true
+          commit-message: ${{ steps.run.outputs.title }}
+          title: ${{ steps.run.outputs.title }}
+          body-path: pr_body.md
+          add-paths: site/data.json
+      - name: Báo qua Telegram
+        if: steps.run.outputs.changed == '1'
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          if [ -n "$PR_URL" ]; then printf '\n\n👉 Đọc và duyệt: %s' "$PR_URL" >> tg.txt; fi
+          resp=$(curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@tg.txt" \
+            --data-urlencode "disable_web_page_preview=true")
+          echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }

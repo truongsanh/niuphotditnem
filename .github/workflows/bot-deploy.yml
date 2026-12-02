@@ -62,8 +62,9 @@ jobs:
             {"command":"kiemtralink","description":"🔗 Kiểm tra link trên web"},
             {"command":"shopee","description":"🛍 Cập nhật sản phẩm Shopee"},
             {"command":"quetvanban","description":"📜 Quét văn bản mới"},
+            {"command":"tulieu","description":"📚 Tìm tư liệu mới cho các hạng mục"},
             {"command":"nghiencuu","description":"📥 Dữ liệu nghiên cứu (CSV)"}]}' | grep -q '"ok":true'
-          curl -s "$API/sendMessage" -H 'content-type: application/json' -d "{\"chat_id\":\"${CHAT}\",\"text\":\"🤖 Bot Niu Phớt Diệt Nôm đã sẵn sàng.\\n\\nBấm các nút bên dưới để nhận báo cáo hoặc chạy robot ngay. Báo cáo tự động vẫn gửi như cũ.\",\"reply_markup\":{\"keyboard\":[[\"📊 Báo cáo ngay\"],[\"🔗 Kiểm tra link\",\"🛍 Cập nhật Shopee\"],[\"📜 Quét văn bản\",\"📥 Dữ liệu nghiên cứu\"]],\"resize_keyboard\":true,\"is_persistent\":true}}" | grep -q '"ok":true'
+          curl -s "$API/sendMessage" -H 'content-type: application/json' -d "{\"chat_id\":\"${CHAT}\",\"text\":\"🤖 Bot Niu Phớt Diệt Nôm đã sẵn sàng.\\n\\nBấm các nút bên dưới để nhận báo cáo hoặc chạy robot ngay. Mỗi sáng 6:00 robot tìm văn bản và tư liệu mới (gửi link duyệt), 17:00 gửi báo cáo tổng hợp.\",\"reply_markup\":{\"keyboard\":[[\"📊 Báo cáo ngay\"],[\"🔗 Kiểm tra link\",\"🛍 Cập nhật Shopee\"],[\"📜 Quét văn bản\",\"📚 Tìm tư liệu\"],[\"📥 Dữ liệu nghiên cứu\"]],\"resize_keyboard\":true,\"is_persistent\":true}}" | grep -q '"ok":true'
           curl -s "$API/setMyName" --data-urlencode "name=Niu Phớt Diệt Nôm" | grep -q '"ok":true' && echo "Đã đặt tên bot"
           curl -s "$API/setMyShortDescription" --data-urlencode "short_description=Bot điều khiển và báo cáo của Niu Phớt Diệt Nôm – cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam" >/dev/null
           echo "Bot đã nối Telegram: ${WORKER_URL}"

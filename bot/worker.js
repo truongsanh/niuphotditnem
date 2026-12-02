@@ -9,8 +9,8 @@ const REPO = "truongsanh/niuphotditnem";
 function jobsFor(cron, when) {
   const m = when.getUTCMinutes();
   if (cron === "8,23,38,53 * * * *") return m % 30 === 8 ? [["shop-sync.yml"]] : [["contrib-sync.yml"]];
-  if (cron === "54 22 * * *") return [["daily-scan.yml"]];               // 5:54 sáng
-  if (cron === "1 10 * * *") return [["daily-report.yml"]];              // 17:01
+  if (cron === "0 23 * * *") return [["daily-scan.yml"], ["enrich.yml"]];  // 6:00 sáng: văn bản + tư liệu
+  if (cron === "0 10 * * *") return [["daily-report.yml"]];              // 17:00
   if (cron === "17 1 * * 1") return [["check-links.yml"]];               // 8:17 sáng thứ Hai
   return [];
 }
@@ -22,9 +22,10 @@ const BUTTONS = {
   "📥 Dữ liệu nghiên cứu": ["research-export.yml", {}, "⏳ Đang xuất dữ liệu khảo sát, thực nghiệm, đánh giá AI ra tệp CSV…"],
   "🛍 Cập nhật Shopee": ["shop-sync.yml", { thu_telegram: "true" }, "⏳ Đang đọc gian hàng Shopee và cập nhật Sách & dụng cụ…"],
   "📜 Quét văn bản": ["daily-scan.yml", {}, "⏳ Robot đang quét văn bản mới của Bộ Xây dựng. Có văn bản mới sẽ báo kèm link duyệt."],
+  "📚 Tìm tư liệu": ["enrich.yml", {}, "⏳ Robot đang đọc Wikipedia tìm tư liệu mới cho các hạng mục. Có kết quả sẽ báo kèm link duyệt."],
 };
-const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm tra link", "/shopee": "🛍 Cập nhật Shopee", "/quetvanban": "📜 Quét văn bản", "/nghiencuu": "📥 Dữ liệu nghiên cứu" };
-const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản", "📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
+const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm tra link", "/shopee": "🛍 Cập nhật Shopee", "/quetvanban": "📜 Quét văn bản", "/nghiencuu": "📥 Dữ liệu nghiên cứu", "/tulieu": "📚 Tìm tư liệu" };
+const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản", "📚 Tìm tư liệu"], ["📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
 
 async function dispatch(env, wf, inputs = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, {
