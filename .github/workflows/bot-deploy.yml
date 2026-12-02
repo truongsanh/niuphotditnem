@@ -46,6 +46,7 @@ jobs:
           printf '%s' "$CHAT" | npx --yes wrangler@4 secret put TG_CHAT
           printf '%s' "$SECRET" | npx --yes wrangler@4 secret put TG_SECRET
           printf '%s' "$GHD" | tr -d '[:space:]' | npx --yes wrangler@4 secret put GH_TOKEN
+          printf '%s' "$(printf '%s-rs-key' "$TOKEN" | sha256sum | cut -c1-48)" | npx --yes wrangler@4 secret put RS_KEY
       - name: Nối Telegram (webhook, lệnh, nút bấm)
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

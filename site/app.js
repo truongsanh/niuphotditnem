@@ -113,7 +113,7 @@ function nav(){
 }
 function render(){_render();try{pushNav()}catch(e){}}
 function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}},0);var m=$("main");
- if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="cat")return catView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
+ if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
 function searchBox(val,ph){return '<div class="search"><input id="q" value="'+esc(val||"")+'" placeholder="'+esc(ph)+'"><button class="btn p" id="go">Tìm kiếm</button></div>';}
@@ -226,7 +226,8 @@ function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
   +(T.length>1?'<label class="flt"><span>Loại tài nguyên</span><select id="rst"><option value="all">Tất cả</option>'+T.map(function(x){return '<option'+(resT===x?' selected':'')+'>'+esc(x)+'</option>'}).join("")+'</select></label>':'')
   +'</div><div class="fbar"><b>'+F.length+'</b> / '+L.length+' tài nguyên · trạng thái "Chờ đối chiếu" là nội dung tổng hợp từ nguồn công khai, chưa có chuyên gia xác thực</div></div>'+F.map(resCard).join("");}
  else if(c.id!=="the-loai")h+='<div class="card empty"><b>Hạng mục đang được xây dựng.</b><br>'+(c.id==="chuyen-gia"?'Giảng viên, kiến trúc sư muốn có hồ sơ':'Bạn có tài nguyên phù hợp')+'? Gửi ở tab "Đóng góp" – nội dung được kiểm chứng trước khi đăng.</div>';
- m.innerHTML=h;if($("ctc"))$("ctc").onclick=function(){contribCat=c.id;view="contrib";render();window.scrollTo(0,0);};$("back").onclick=function(){view="home";render();setTimeout(function(){var g=document.querySelector(".cat-grid");if(g)g.scrollIntoView({block:"start"})},30);};
+ h+=communityBlock(c);
+ m.innerHTML=h;communityLoad(c);if($("ctc"))$("ctc").onclick=function(){contribCat=c.id;view="contrib";render();window.scrollTo(0,0);};$("back").onclick=function(){view="home";render();setTimeout(function(){var g=document.querySelector(".cat-grid");if(g)g.scrollIntoView({block:"start"})},30);};
  var tm;if($("rsq"))$("rsq").oninput=function(){var v=this.value,p=this.selectionStart;clearTimeout(tm);tm=setTimeout(function(){resQ=v;render();var e=$("rsq");if(e){e.focus();e.setSelectionRange(p,p);}},250);};
  if($("rsg"))$("rsg").onchange=function(){resG=this.value;render();};if($("rst"))$("rst").onchange=function(){resT=this.value;render();};
  Array.prototype.forEach.call(m.querySelectorAll(".gc"),function(b){b.onclick=function(){curG=b.getAttribute("data-g");view="group";render();window.scrollTo(0,0);};});
@@ -283,9 +284,10 @@ function doan(m){var E=allEntries().filter(function(e){return e.k==="da"}),cnt={
 function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
  var sec=function(ic,t,body){return '<section class="ab-sec"><h3><span>'+ic+'</span>'+t+'</h3>'+body+'</section>'};
  var h='<div class="tl-bc"><a href="#" class="ab-back">← Trang chủ</a></div><div class="hero2"><h2>Giới thiệu dự án</h2><p class="mut" style="margin:6px 0 4px">Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam trên nền tảng số, do Công ty Noron Group phát triển.</p></div>';
- h+='<div class="ab-nav"><a href="#ab-dn" class="hot">Ủng hộ</a><a href="#ab-da">Dự án</a><a href="#ab-web">Về web</a><a href="#ab-me">Về tôi</a><a href="#ab-nc">Nghiên cứu</a><a href="#ab-qc">Quảng cáo</a><a href="#ab-dv">Đơn vị</a></div>';
+ h+='<div class="ab-nav"><a href="#ab-dn" class="hot">Ủng hộ</a><a href="#ab-da">Dự án</a><a href="#ab-web">Về web</a><a href="#ab-bm">Bảo mật</a><a href="#ab-me">Về tôi</a><a href="#ab-nc">Nghiên cứu</a><a href="#ab-qc">Quảng cáo</a><a href="#ab-dv">Đơn vị</a></div>';
  h+='<div id="ab-web">'+sec("🌐","Về trang web này",'<p>Niu Phớt Diệt Nôm là cẩm nang tra cứu dữ liệu kiến trúc Việt Nam, miễn phí cho sinh viên, giảng viên và kiến trúc sư. Mục tiêu: mọi tài nguyên được tổ chức theo 11 hạng mục, có nguồn rõ ràng và trạng thái hiệu lực, để người dùng tìm đúng thứ cần trong vài phút.</p><ul class="ab-ul"><li><b>11 hạng mục tra cứu:</b> thể loại công trình, văn bản – quy chuẩn, sách, đồ án, công nghệ, vật liệu, công trình tiêu biểu, phong cách, chuyên gia, thư viện ảnh, quy hoạch</li><li><b>'+D.regs.length+'</b> văn bản pháp luật, quy chuẩn, tiêu chuẩn; robot tự tìm văn bản mới mỗi ngày, người duyệt trước khi đăng</li><li><b>Trợ lý AI</b> trả lời theo dữ liệu của cẩm nang, luôn dẫn nguồn để kiểm chứng</li><li><b>Miễn phí cho người học.</b> Chi phí vận hành được hỗ trợ bởi quảng cáo phù hợp ngành (xem mục Quảng cáo bên dưới)</li></ul><p class="mut">Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc. Luôn đối chiếu bản còn hiệu lực khi thiết kế.</p>')+'</div>';
- h+='<div id="ab-da">'+sec("🧭","Về dự án",'<p>Web giúp sinh viên và kiến trúc sư tra cứu nhanh nguyên lý thiết kế, quy chuẩn – tiêu chuẩn, văn bản pháp luật và quy trình thủ tục xây dựng tại một nơi.</p><ul class="ab-ul"><li><b>'+D.regs.length+'</b> văn bản, quy chuẩn có ghi nguồn và trạng thái hiệu lực</li><li>Robot tự tìm văn bản mới mỗi ngày từ các trang chính thống, admin duyệt trước khi đăng</li><li>Trợ lý AI trả lời theo dữ liệu của cẩm nang</li><li>Quy trình từ quy hoạch, xin phép đến hoàn công</li></ul>')+'</div>';
+ h+='<div id="ab-bm">'+sec("🔒","Bảo mật và dữ liệu cá nhân",'<p>Tra cứu không cần đăng nhập. Chỉ khi bạn đăng nhập bằng Gmail hoặc Facebook, web lưu:</p><ul class="ab-ul"><li><b>Tên hiển thị, email và ảnh đại diện</b> lấy từ tài khoản bạn chọn</li><li><b>Tài liệu và đóng góp</b> bạn gửi lên cẩm nang</li></ul><ul class="ab-ul"><li>Mật khẩu Gmail hoặc Facebook <b>không</b> được web lưu hay nhìn thấy</li><li>Dữ liệu được lưu trên hạ tầng Cloudflare, chỉ dùng để vận hành tài khoản và hiển thị tài liệu</li><li>Bạn có thể <b>xóa tài liệu</b> hoặc <b>xóa toàn bộ tài khoản và dữ liệu</b> ngay tại trang Đăng nhập</li><li>Tài liệu đã đăng công khai thì ghi tên người gửi; bạn có thể yêu cầu gỡ bất cứ lúc nào</li></ul><p class="mut" style="font-size:12.5px">Đây là bản chính sách tóm tắt, đang chờ luật sư rà soát theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>')+'</div>';
+  h+='<div id="ab-da">'+sec("🧭","Về dự án",'<p>Web giúp sinh viên và kiến trúc sư tra cứu nhanh nguyên lý thiết kế, quy chuẩn – tiêu chuẩn, văn bản pháp luật và quy trình thủ tục xây dựng tại một nơi.</p><ul class="ab-ul"><li><b>'+D.regs.length+'</b> văn bản, quy chuẩn có ghi nguồn và trạng thái hiệu lực</li><li>Robot tự tìm văn bản mới mỗi ngày từ các trang chính thống, admin duyệt trước khi đăng</li><li>Trợ lý AI trả lời theo dữ liệu của cẩm nang</li><li>Quy trình từ quy hoạch, xin phép đến hoàn công</li></ul>')+'</div>';
  h+='<div id="ab-me">'+sec("👤","Về tôi – người sáng lập",'<div class="ab-person"><div class="ab-av">'+esc((me.ten||"KTS").replace(/^KTS\.\s*/,"").split(" ").slice(-1)[0].charAt(0))+'</div><div><b>'+esc(me.ten||"")+'</b><div class="mut">'+esc(me.vai||"")+'</div>'+(me.gt?'<p style="margin:8px 0 0">'+esc(me.gt)+'</p>':'')+(me.lienhe?'<p class="mut" style="margin:6px 0 0">Liên hệ: '+esc(me.lienhe)+'</p>':'')+'</div></div>')+'</div>';
  h+='<div id="ab-qc">'+sec("📣","Quảng cáo – đồng hành cùng nền tảng",'<p>Niu Phớt Diệt Nôm miễn phí cho người dùng. Chi phí vận hành (máy chủ, trợ lý AI, cập nhật dữ liệu) được hỗ trợ bởi doanh nghiệp, nhà xuất bản, giảng viên và kiến trúc sư phù hợp với ngành kiến trúc – xây dựng. Mọi quảng cáo đều ghi nhãn "Quảng cáo".</p><div class="ad-tbl"><table><thead><tr><th>Vị trí</th><th>Đối tượng xem</th><th>Định dạng</th></tr></thead><tbody>'
   +'<tr><td><b>Ô trình chiếu trang chủ</b> (dưới thanh tiêu đề)</td><td>Toàn bộ người dùng</td><td>Ảnh ngang 3:1 (ví dụ 1500×500 px) hoặc video ngắn dưới 10 giây, không tiếng</td></tr>'
@@ -403,6 +405,7 @@ function contrib(m){
  if(cc&&CK[cc.id]&&$("fk"))$("fk").value=CK[cc.id];
 }
 async function send(){
+ try{var fk0=$("fk")?$("fk").value:"ly";}catch(e){}
  var v=function(i){return $(i).value.trim()},cc2=contribCat?catById(contribCat):null,o={g:v("fg"),k:v("fk"),t:v("ft"),x:(cc2?"[Hạng mục: "+cc2.t+"] ":"")+v("fx"),s:v("fs"),l:v("flk"),by:v("fb")},msg=$("fmsg");
  if(!o.t||!o.x||!o.s||!o.by){msg.textContent="Cần điền tiêu đề, mô tả, nguồn và người gửi.";return;}
  if(o.l&&!/^https?:\/\//i.test(o.l)){msg.textContent="Liên kết phải bắt đầu bằng https://";return;}
@@ -764,7 +767,7 @@ function navApply(s,y){navLock=true;try{
  else _render();}catch(e){console.error(e)}navLock=false;
  setTimeout(function(){window.scrollTo(0,y||0)},30);}
 function navFromHash(){var h=decodeURIComponent((location.hash||"").replace(/^#\/?/,"")),p=h.split("/"),v=p[0]||"home",a=p.slice(1).join("/");
- var ok={home:1,group:1,cat:1,"khao-sat":1,"thuc-nghiem":1,regs:1,steps:1,doan:1,tools:1,about:1,contrib:1,mine:1,search:1,review:1};if(!ok[v])v="home";
+ var ok={home:1,group:1,cat:1,acc:1,"khao-sat":1,"thuc-nghiem":1,regs:1,steps:1,doan:1,tools:1,about:1,contrib:1,mine:1,search:1,review:1};if(!ok[v])v="home";
  var s=navState();s.v=v;s.g=v==="group"?a:"";s.t=v==="tools"?a:"";s.d=v==="doan"?a:"";s.c=v==="cat"?a:"";s.q=v==="search"?a:"";
  if(v==="group"&&!(D.groups||[]).some(function(g){return g.id===a}))s.v="home";if(v==="cat"&&!(D.cats||[]).some(function(c){return c.id===a}))s.v="home";return s;}
 window.addEventListener("popstate",function(e){var p=document.getElementById("cpanel");
@@ -926,9 +929,65 @@ function tnView(m){var Ts=D.tasks||[];
 setTimeout(function(){try{rsFlush();tnBar();}catch(e){}},1500);
 (function(){var b=document.createElement("button");b.id="totop";b.className="totop";b.setAttribute("aria-label","Lên đầu trang");b.textContent="↑";document.body.appendChild(b);b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};window.addEventListener("scroll",function(){b.classList.toggle("on",window.scrollY>600)},{passive:true});})();
 idbAll().then(function(a){MY=a||[];});
+acctLoad();
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
  D=j;try{if(location.hash&&location.hash.length>2){var s0=navFromHash();navApply(s0,0);history.replaceState({s:navState(),y:0},"",location.hash);}else render();}catch(e){render();}try{chatInit();}catch(e){console.error(e)}
  try{liveShop()}catch(e){}
  if(typeof claude!=="undefined"&&claude.use)initDb();
 }).catch(function(){$("main").innerHTML='<div class="card">Không tải được dữ liệu.</div>';});
+/* ---------- Tài khoản (Gmail, Facebook) và tài liệu cộng đồng ---------- */
+var ME=null,AUTH={google:false,facebook:false};
+var KIND_NAME={"tai-lieu":"Tài liệu","giao-trinh":"Giáo trình","cong-trinh":"Công trình","hinh-anh":"Hình ảnh","so-lieu":"Số liệu","van-ban":"Văn bản","khac":"Khác"};
+var ERR_MSG={"chua-cau-hinh":"Đăng nhập chưa được bật trên web này.","trang-thai":"Phiên đăng nhập đã hết hạn, bạn thử lại nhé.","google":"Không đăng nhập được bằng Gmail, thử lại sau.","facebook":"Không đăng nhập được bằng Facebook, thử lại sau.","may-chu":"Máy chủ đang bận, thử lại sau."};
+function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();}).catch(function(){ME=null;acctPaint();});}
+function acctPaint(){var el=$("acct");if(!el)return;
+ if(ME){el.innerHTML='<button class="acct-btn" id="acctgo" title="Tài khoản của tôi">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'<span>'+esc((ME.name||"Tài khoản").split(" ").slice(-1)[0])+'</span></button>';}
+ else el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';
+ $("acctgo").onclick=function(){view="acc";render();window.scrollTo(0,0);};}
+function acctView(m){
+ var q=new URLSearchParams((location.hash.split("?")[1])||""),err=q.get("err");
+ var h='<div class="hero2"><h2>'+(ME?'Tài khoản của tôi':'Đăng nhập')+'</h2></div>';
+ if(err)h+='<div class="notice" style="margin:0 0 12px"><i>!</i><div>'+esc(ERR_MSG[err]||"Có lỗi, thử lại sau.")+'</div></div>';
+ if(!ME){
+  h+='<div class="card acct-card"><p>Tra cứu vẫn <b>miễn phí, không cần đăng nhập</b>. Đăng nhập để:</p><ul class="ab-ul"><li>Lưu tài liệu lên cẩm nang để mọi người cùng tìm thấy</li><li>Xem lại các tài liệu và đóng góp của bạn</li><li>Theo dõi trạng thái duyệt bài</li></ul>'
+   +'<div class="acct-btns">'+(AUTH.google?'<a class="btn p" href="/auth/google">Đăng nhập bằng Gmail</a>':'<span class="mut">Đăng nhập Gmail: đang chờ bật</span>')
+   +(AUTH.facebook?'<a class="btn" href="/auth/facebook">Đăng nhập bằng Facebook</a>':'<span class="mut">Đăng nhập Facebook: đang chờ bật</span>')+'</div>'
+   +'<p class="mut" style="font-size:12.5px;margin:12px 0 0">Khi đăng nhập, web chỉ lưu tên, email và ảnh đại diện để hiển thị tài khoản và tài liệu của bạn. Bạn có thể xóa toàn bộ dữ liệu bất cứ lúc nào ở trang này. Xem <a href="#/about">chính sách bảo mật</a>.</p></div>';
+ } else {
+  h+='<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
+   +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
+   +'<h3 class="sv-s" style="margin-top:20px">Tài liệu và đóng góp của tôi</h3><div id="mylist" class="mut">Đang tải…</div>';
+ }
+ m.innerHTML=h;
+ if(ME){
+  fetch("/api/mine").then(function(r){return r.json()}).then(function(j){var L=j.items||[];
+   $("mylist").innerHTML=L.length?L.map(function(x){var st=x.status==="ok"?'<span class="bd b-ok">Đã đăng</span>':x.status==="tu-choi"?'<span class="bd b-hh">Chưa đăng</span>':'<span class="bd b-cho">Chờ duyệt</span>';
+    return '<div class="card mine-row"><div><b>'+esc(x.title)+'</b><div class="mut" style="font-size:12.5px">'+esc(KIND_NAME[x.kind]||"Tài liệu")+' · '+esc((catById(x.cat)||{}).t||"")+' · '+esc(String(x.created||"").slice(0,10))+'</div></div><div class="mine-act">'+st+' <button class="btn sm" data-del="'+esc(x.id)+'">Xóa</button></div></div>'}).join(""):'<p class="mut">Bạn chưa lưu tài liệu nào.</p>';
+   Array.prototype.forEach.call(m.querySelectorAll("[data-del]"),function(b){b.onclick=function(){if(!confirm("Xóa tài liệu này?"))return;fetch("/api/item-delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:b.getAttribute("data-del")})}).then(function(){acctView(m)})};});
+  }).catch(function(){$("mylist").textContent="Chưa tải được danh sách, thử lại sau."});
+  $("acctdel").onclick=function(){if(!confirm("Xóa tài khoản và toàn bộ tài liệu của bạn? Không thể hoàn tác."))return;fetch("/api/account-delete",{method:"POST"}).then(function(){ME=null;acctPaint();view="home";render();});};
+ }
+}
+function communityBlock(c){
+ var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
+ h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'
+  +'<label>Loại tài liệu</label><select id="cfk">'+Object.keys(KIND_NAME).map(function(k){return '<option value="'+k+'">'+KIND_NAME[k]+'</option>'}).join("")+'</select>'
+  +'<label>Tiêu đề *</label><input id="cft" maxlength="200" placeholder="Ví dụ: Giáo trình Nguyên lý nhà ở, nhà xuất bản…">'
+  +'<label>Liên kết (https, nếu có)</label><input id="cfu" maxlength="400" placeholder="https://…">'
+  +'<label>Ghi chú ngắn</label><textarea id="cfn" maxlength="1000" rows="3" placeholder="Vì sao tài liệu này hữu ích, nội dung chính…"></textarea>'
+  +'<div class="acts"><button class="btn p" id="cfs">Gửi để duyệt</button><span class="mut" id="cfm"></span></div></div></details>'
+  :'<div class="card empty cong-login">Muốn lưu tài liệu cho mọi người cùng xem? <a href="#/acc">Đăng nhập bằng Gmail hoặc Facebook</a> (tra cứu vẫn miễn phí).</div>';
+ return h;}
+function communityLoad(c){
+ fetch("/api/community?cat="+encodeURIComponent(c.id)).then(function(r){return r.json()}).then(function(j){var L=j.items||[];
+  var n=$("cong-n");if(n)n.textContent=L.length+" tài liệu";
+  var box=$("conglist");if(!box)return;
+  box.innerHTML=L.length?L.map(function(x){return '<div class="card entry cong-card"><h4>'+esc(x.title)+'</h4><div class="badges">'+bd("b-ly",KIND_NAME[x.kind]||"Tài liệu")+bd("",x.by||"Thành viên",1)+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<div class="src">'+(x.src?esc(x.src)+' · ':'')+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener ugc">Mở liên kết ↗</a>':'')+'</div></div>'}).join(""):'<p class="mut">Chưa có tài liệu cộng đồng cho hạng mục này. Bạn có thể là người đầu tiên lưu!</p>';
+ }).catch(function(){var b=$("conglist");if(b)b.innerHTML='<p class="mut">Chưa tải được tài liệu cộng đồng.</p>'});
+ if(ME){var go=$("cfs");if(go)go.onclick=function(){var t=$("cft").value.trim(),u=$("cfu").value.trim(),msg=$("cfm");
+  if(t.length<4){msg.textContent="Tiêu đề cần ít nhất 4 ký tự.";return;}
+  if(u&&!/^https:\/\//i.test(u)){msg.textContent="Liên kết phải bắt đầu bằng https://";return;}
+  msg.textContent="Đang gửi…";
+  fetch("/api/community",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({cat:c.id,kind:$("cfk").value,title:t,url:u,note:$("cfn").value.trim(),src:""})}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){msg.textContent=x.ok?x.j.msg:"Chưa gửi được, thử lại sau.";if(x.ok){$("cft").value="";$("cfu").value="";$("cfn").value="";}});};}
+}
 })();

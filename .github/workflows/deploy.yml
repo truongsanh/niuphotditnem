@@ -32,6 +32,12 @@ jobs:
           python3 scripts/build_static.py   # trang tĩnh cho Google + sitemap.xml + robots.txt
           CF_KV_TOKEN="$(printf '%s' "$CF_KV" | tr -d '[:space:]') $(printf '%s' "$CF_WORKERS" | tr -d '[:space:]')" bash scripts/cf_kv_bind.sh   # gắn kho dữ liệu nghiên cứu (KV) nếu có quyền
           npx --yes wrangler@4 pages project create niuphotdietnom --production-branch=main >/dev/null 2>&1 || true   # dự án mới (tên mới), có rồi thì bỏ qua
+          # Bí mật đăng nhập: khóa phiên và khóa nội bộ web↔bot tạo từ token Telegram (không cần nhập thêm); khóa OAuth lấy từ GitHub secrets nếu có
+          TT=$(printf '%s' "$TG_TOK" | tr -d '[:space:]')
+          SS=$(printf '%s-session' "$TT" | sha256sum | cut -c1-48); RK=$(printf '%s-rs-key' "$TT" | sha256sum | cut -c1-48)
+          put() { [ -n "$2" ] && printf '%s' "$2" | npx --yes wrangler@4 pages secret put "$1" --project-name=niuphotdietnom >/dev/null 2>&1 || true; }
+          put SESSION_SECRET "$SS"; put RS_KEY "$RK"
+          put GOOGLE_CLIENT_ID "$G_ID"; put GOOGLE_CLIENT_SECRET "$G_SEC"; put FB_APP_ID "$F_ID"; put FB_APP_SECRET "$F_SEC"
           npx --yes wrangler@4 pages deploy site --project-name=niuphotdietnom --branch=main --commit-message="deploy-${GITHUB_SHA::7}" --commit-dirty=true
       - name: Link cũ niuphotditnem.pages.dev tự chuyển sang link mới
         continue-on-error: true

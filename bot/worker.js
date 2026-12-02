@@ -50,12 +50,20 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/research")) return research(request, env, url);
+    if (url.pathname.startsWith("/c/")) return community(request, env, url);
     if (request.method === "GET") return new Response("Bot Niu Phớt Diệt Nôm đang chạy.", { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (url.pathname !== "/tg" || request.headers.get("x-telegram-bot-api-secret-token") !== env.TG_SECRET) return new Response("forbidden", { status: 403 });
     let u; try { u = await request.json(); } catch { return new Response("ok"); }
     const msg = u.message;
     if (!msg || String(msg.chat?.id) !== String(env.TG_CHAT)) return new Response("ok");     // chỉ chủ dự án được ra lệnh
     const text = (msg.text || "").trim().split("@")[0];
+    const mod = text.match(/^\/(duyet|tuchoi)\s+(\S+)/);
+    if (mod) {                                  // /duyet <mã> hoặc /tuchoi <mã> – duyệt tài liệu cộng đồng
+      const st = mod[1] === "duyet" ? "ok" : "tu-choi";
+      const r = await env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main")).fetch("https://do/i/status", { method: "POST", body: JSON.stringify({ id: mod[2], status: st }) });
+      await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? (st === "ok" ? "✅ Đã duyệt tài liệu " + mod[2] + ". Tài liệu đã hiện trên web." : "🚫 Đã từ chối tài liệu " + mod[2] + ".") : "❌ Không tìm thấy mã " + mod[2] });
+      return new Response("ok");
+    }
     const key = ALIAS[text] || text;
     if (BUTTONS[key]) {
       const [wf, inputs, reply] = BUTTONS[key];
@@ -107,6 +115,9 @@ export class ResearchStore extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS rec (id TEXT PRIMARY KEY, kind TEXT, ts TEXT, iph TEXT, body TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS users (uid TEXT PRIMARY KEY, provider TEXT, pid TEXT, name TEXT, email TEXT, avatar TEXT, created TEXT, last TEXT)");
+    this.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_pid ON users (provider, pid)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, url TEXT, note TEXT, src TEXT, by TEXT, status TEXT, created TEXT)");
   }
   async fetch(request) {
     const p = new URL(request.url).pathname;
@@ -121,7 +132,87 @@ export class ResearchStore extends DurableObject {
       const c = {}; for (const r of this.sql.exec("SELECT kind, COUNT(*) AS n FROM rec GROUP BY kind")) c[r.kind] = r.n;
       return new Response(JSON.stringify({ ok: true, store: true, counts: c }));
     }
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
+    const rnd = () => crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    const now = () => new Date().toISOString();
+    if (p === "/u/upsert") {
+      const b = await request.json();
+      const ex = [...this.sql.exec("SELECT uid FROM users WHERE provider = ? AND pid = ?", b.provider, b.pid)][0];
+      if (ex) { this.sql.exec("UPDATE users SET name = ?, email = ?, avatar = ?, last = ? WHERE uid = ?", b.name || "", b.email || "", b.avatar || "", now(), ex.uid); return J({ ok: true, uid: ex.uid, new: false }); }
+      const uid = rnd();
+      this.sql.exec("INSERT INTO users (uid, provider, pid, name, email, avatar, created, last) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", uid, b.provider, b.pid, b.name || "", b.email || "", b.avatar || "", now(), now());
+      const total = [...this.sql.exec("SELECT COUNT(*) AS n FROM users")][0].n;
+      return J({ ok: true, uid, new: true, provider: b.provider, name: b.name, email: b.email, total });
+    }
+    if (p === "/u/get") {
+      const uid = new URL(request.url).searchParams.get("uid") || "";
+      const u = [...this.sql.exec("SELECT uid, provider, name, email, avatar, created FROM users WHERE uid = ?", uid)][0];
+      return J(u ? { ok: true, user: u } : { ok: false, user: null });
+    }
+    if (p === "/u/delete") {
+      const b = await request.json();
+      if (!b.uid) return J({ ok: false }, 400);
+      this.sql.exec("DELETE FROM items WHERE uid = ?", b.uid);
+      this.sql.exec("DELETE FROM users WHERE uid = ?", b.uid);
+      return J({ ok: true });
+    }
+    if (p === "/i/add") {
+      const b = await request.json();
+      if (!b.uid) return J({ ok: false, error: "login" }, 401);
+      const id = rnd();
+      this.sql.exec("INSERT INTO items (id, uid, kind, cat, title, url, note, src, by, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'cho', ?)", id, b.uid, String(b.kind || "tai-lieu").slice(0, 20), String(b.cat || "").slice(0, 40), String(b.title || "").slice(0, 200), String(b.url || "").slice(0, 400), String(b.note || "").slice(0, 2000), String(b.src || "").slice(0, 300), String(b.by || "").slice(0, 100), now());
+      return J({ ok: true, id });
+    }
+    if (p === "/i/list") {
+      const cat = new URL(request.url).searchParams.get("cat") || "";
+      const rows = [...this.sql.exec("SELECT id, kind, cat, title, url, note, src, by, created FROM items WHERE status = 'ok' AND (? = '' OR cat = ?) ORDER BY created DESC LIMIT 200", cat, cat)];
+      return J({ ok: true, items: rows });
+    }
+    if (p === "/i/mine") {
+      const uid = new URL(request.url).searchParams.get("uid") || "";
+      return J({ ok: true, items: [...this.sql.exec("SELECT id, kind, cat, title, url, status, created FROM items WHERE uid = ? ORDER BY created DESC LIMIT 200", uid)] });
+    }
+    if (p === "/i/status") {
+      const b = await request.json();
+      const n = [...this.sql.exec("SELECT COUNT(*) AS n FROM items WHERE id = ?", b.id)][0].n;
+      if (!n) return J({ ok: false }, 404);
+      this.sql.exec("UPDATE items SET status = ? WHERE id = ?", b.status, b.id);
+      return J({ ok: true });
+    }
+    if (p === "/i/delete") {
+      const b = await request.json();
+      this.sql.exec("DELETE FROM items WHERE id = ? AND uid = ?", b.id, b.uid);
+      return J({ ok: true });
+    }
     if (p === "/all") return new Response("[" + [...this.sql.exec("SELECT body FROM rec ORDER BY ts")].map(r => r.body).join(",") + "]");
     return new Response("not found", { status: 404 });
   }
+}
+
+// ---- 4) Tài khoản người dùng và tài liệu cộng đồng ----
+// Chỉ trang web (Pages Functions) gọi, kèm khóa x-rs-key. Lưu trong cùng kho Durable Object.
+// Đăng ký mới -> báo Telegram. Tài liệu mới -> báo Telegram kèm lệnh /duyet <mã> hoặc /tuchoi <mã>.
+async function community(request, env, url) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  if (!env.RS_KEY || request.headers.get("x-rs-key") !== env.RS_KEY) return json({ ok: false, error: "forbidden" }, 403);
+  const stub = env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main"));
+  const call = async (path, body) => (await stub.fetch("https://do" + path, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined })).json();
+  const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+  const p = url.pathname, q = url.searchParams;
+  if (request.method === "POST" && p === "/c/user") {
+    const r = await call("/u/upsert", body);
+    if (r.new) await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `👤 Người đăng ký mới\n${r.name || "(không tên)"}${r.email ? " · " + r.email : ""}\nĐăng nhập bằng: ${r.provider === "google" ? "Gmail" : "Facebook"}\nTổng số tài khoản: ${r.total}` });
+    return json({ ok: true, uid: r.uid });
+  }
+  if (request.method === "GET" && p === "/c/user") return json(await call("/u/get?uid=" + encodeURIComponent(q.get("uid") || "")));
+  if (request.method === "POST" && p === "/c/item") {
+    const r = await call("/i/add", body);
+    if (r.ok) await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `📚 Tài liệu cộng đồng mới chờ duyệt\nMã: ${r.id}\nHạng mục: ${body.cat || "-"} · loại: ${body.kind || "tài liệu"}\nTiêu đề: ${body.title}\nNgười gửi: ${body.by || "-"}\nLink: ${body.url || "(không có)"}\n\nDuyệt: /duyet ${r.id}\nTừ chối: /tuchoi ${r.id}` });
+    return json(r);
+  }
+  if (request.method === "GET" && p === "/c/items") return json(await call("/i/list?cat=" + encodeURIComponent(q.get("cat") || "")));
+  if (request.method === "GET" && p === "/c/mine") return json(await call("/i/mine?uid=" + encodeURIComponent(q.get("uid") || "")));
+  if (request.method === "POST" && p === "/c/delete") return json(await call("/i/delete", body));
+  if (request.method === "POST" && p === "/c/account-delete") return json(await call("/u/delete", body));
+  return json({ ok: false, error: "not_found" }, 404);
 }

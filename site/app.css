@@ -447,3 +447,18 @@ body.chat-open .totop{display:none!important}
 .ct-contrib{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;background:var(--acc-soft);border:1px dashed var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 16px}
 .ct-contrib>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
 .ct-contrib b{font-size:14.5px}.ct-contrib span{font-size:12.5px;color:var(--ink2);line-height:1.45}
+
+/* Tài khoản và tài liệu cộng đồng */
+.acct{display:flex;align-items:center;margin-left:auto;margin-right:8px}
+.acct-btn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px 5px 5px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.acct-btn img,.acct-ph{width:28px;height:28px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:var(--acc-soft);color:var(--acc);font-weight:700}
+.acct-in{padding:7px 14px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.acct-card{padding:18px}.acct-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acct-me{display:flex;align-items:center;gap:12px}.acct-me img{width:52px;height:52px;border-radius:50%;object-fit:cover}.acct-me div{display:flex;flex-direction:column}
+.mine-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.mine-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cong-list{display:grid;gap:10px;margin-bottom:14px}
+.cong-login{margin:4px 0 14px}.cong-form{margin:4px 0 0}
+.cong-form label{display:block;font-size:12.5px;margin:10px 0 4px;color:var(--ink2)}
+.cong-form input,.cong-form select,.cong-form textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--surface2);color:inherit}
+@media (max-width:700px){.acct{margin-left:auto;margin-right:0}.acct-btn span:last-child{display:none}.acct-btn{padding:4px}}
