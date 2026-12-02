@@ -10,7 +10,7 @@ try: L=json.load(sys.stdin)
 except Exception: L=[]
 print(next((x['id'] for x in L if x.get('title','').endswith('$T')),''))"; }
 MAIN="${CLOUDFLARE_API_TOKEN:-}"; id=""
-for TK in "$MAIN" "${CF_KV_TOKEN:-}"; do   # thử khóa đăng web trước, sau đó khóa Workers (CF_KV_TOKEN)
+for TK in "$MAIN" ${CF_KV_TOKEN:-}; do   # thử khóa đăng web, rồi khóa KV riêng (CLOUDFLARE_KV_TOKEN) và khóa Workers
   [ -z "$TK" ] && continue
   export CLOUDFLARE_API_TOKEN="$TK"
   id=$(find_id)
