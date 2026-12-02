@@ -146,7 +146,8 @@ function group(m){
  m.innerHTML=h;$("back").onclick=function(){curCat="the-loai";view="cat";render();window.scrollTo(0,0);};if($("allvb"))$("allvb").onclick=function(){gF=g.id;statusF=loaiF=cdF=yF=cqF="all";qF="";pageN=40;view="regs";render();window.scrollTo(0,0);};
  Array.prototype.forEach.call(m.querySelectorAll(".secnav a"),function(a){a.onclick=function(ev){ev.preventDefault();var t=document.getElementById(a.getAttribute("data-s"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
 }
-var curCat=null,openRes=null;
+var curCat=null,openRes=null,contribCat=null;
+var CK={"van-ban":"qt","sach":"gt","do-an":"da","thu-vien":"sl"};
 /* ---------- Ô quảng cáo trang chủ (doanh nghiệp tài trợ chi phí vận hành) ----------
    data.json "ads": [{"ten":"Tên DN","img":"img/qc/x.jpg" hoặc "video":"img/qc/x.mp4","link":"https://…","het_han":"31/12/2026"}]
    Chưa có quảng cáo thật thì hiện các ô mời đặt quảng cáo. */
@@ -216,6 +217,7 @@ function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
   extra='<div class="cat-links"><a href="#" data-go="gt">📘 Giáo trình & sách chuyên ngành <i>'+nb+'</i></a><a href="#" data-go="shop">📚 Sách kiến trúc (gian hàng) <i>'+ns+'</i></a></div>';}
  if(c.id==="quy-hoach")extra='<div class="cat-links"><a href="#" data-go="g:ha-tang">🗺️ Quy hoạch & hạ tầng kỹ thuật</a><a href="#" data-go="g:ngoai-that">🌳 Ngoại thất & cảnh quan</a><a href="#" data-go="vb:quy-hoach">📜 Văn bản quy hoạch – đô thị <i>'+D.regs.filter(function(r){return r.cd==="quy-hoach"}).length+'</i></a></div>';
  if(c.id==="thu-vien"){var ns2=E.filter(function(e){return e.k==="sl"}).length;if(ns2)extra='<div class="cat-links"><a href="#" data-go="sl">📐 Hình ảnh, số liệu trong các nhóm công trình <i>'+ns2+'</i></a></div>';}
+ extra='<div class="ct-contrib"><div><b>Có tài liệu cho hạng mục này?</b><span>Gửi giáo trình, công trình, hình ảnh hoặc số liệu. Bài được duyệt trước khi đăng, và tên bạn sẽ ghi trong mục đóng góp.</span></div><button class="btn p" id="ctc">+ Đóng góp cho hạng mục này</button></div>'+extra;
  var T=[];L.forEach(function(x){if(x.rt&&T.indexOf(x.rt)<0)T.push(x.rt)});var GG={};L.forEach(function(x){(x.g||[]).forEach(function(g){GG[g]=1})});
  var t=nrm(resQ),F=L.filter(function(x){return (resG==="all"||(x.g||[]).indexOf(resG)>=0)&&(resT==="all"||x.rt===resT)&&(!t||t.split(/\s+/).every(function(w){return nrm([x.t,x.x,x.d,x.au,x.loc,x.mat,x.tech,(x.kw||[]).join(" ")].join(" ")).indexOf(w)>=0}))});
  var h='<div class="crumb"><button class="btn sm" id="back">← 11 hạng mục</button></div><div class="hero2"><h2>'+esc(c.ic)+' '+c.n+' · '+esc(c.t)+'</h2><p class="mut" style="margin:6px 0 0">'+esc(c.x)+'</p></div>'+extra;
@@ -224,7 +226,7 @@ function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
   +(T.length>1?'<label class="flt"><span>Loại tài nguyên</span><select id="rst"><option value="all">Tất cả</option>'+T.map(function(x){return '<option'+(resT===x?' selected':'')+'>'+esc(x)+'</option>'}).join("")+'</select></label>':'')
   +'</div><div class="fbar"><b>'+F.length+'</b> / '+L.length+' tài nguyên · trạng thái "Chờ đối chiếu" là nội dung tổng hợp từ nguồn công khai, chưa có chuyên gia xác thực</div></div>'+F.map(resCard).join("");}
  else if(c.id!=="the-loai")h+='<div class="card empty"><b>Hạng mục đang được xây dựng.</b><br>'+(c.id==="chuyen-gia"?'Giảng viên, kiến trúc sư muốn có hồ sơ':'Bạn có tài nguyên phù hợp')+'? Gửi ở tab "Đóng góp" – nội dung được kiểm chứng trước khi đăng.</div>';
- m.innerHTML=h;$("back").onclick=function(){view="home";render();setTimeout(function(){var g=document.querySelector(".cat-grid");if(g)g.scrollIntoView({block:"start"})},30);};
+ m.innerHTML=h;if($("ctc"))$("ctc").onclick=function(){contribCat=c.id;view="contrib";render();window.scrollTo(0,0);};$("back").onclick=function(){view="home";render();setTimeout(function(){var g=document.querySelector(".cat-grid");if(g)g.scrollIntoView({block:"start"})},30);};
  var tm;if($("rsq"))$("rsq").oninput=function(){var v=this.value,p=this.selectionStart;clearTimeout(tm);tm=setTimeout(function(){resQ=v;render();var e=$("rsq");if(e){e.focus();e.setSelectionRange(p,p);}},250);};
  if($("rsg"))$("rsg").onchange=function(){resG=this.value;render();};if($("rst"))$("rst").onchange=function(){resT=this.value;render();};
  Array.prototype.forEach.call(m.querySelectorAll(".gc"),function(b){b.onclick=function(){curG=b.getAttribute("data-g");view="group";render();window.scrollTo(0,0);};});
@@ -387,6 +389,8 @@ var GF={url:"https://docs.google.com/forms/d/e/1FAIpQLSfgEE84c2_ucDyEz6Zq6FfwzVi
  kn:{ly:"Nguyên lý",qt:"Quy tắc và quy chuẩn",sl:"Hình ảnh và số liệu tham khảo",gt:"Giáo trình",da:"Đồ án tham khảo"}};
 function contrib(m){
  var h='<div class="hero2"><h2>Đóng góp tài nguyên</h2><p class="mut" style="margin:6px 0 14px">Gửi tài nguyên cho 11 hạng mục của cẩm nang: giáo trình, đồ án, nguyên lý, quy chuẩn, công trình, vật liệu, hình ảnh, số liệu… Bài gửi được giảng viên duyệt trước khi đưa lên web.</p></div>';
+ var cc=contribCat?catById(contribCat):null;
+ if(cc)h+='<div class="notice" style="margin:0 0 12px"><i>📌</i><div>Bạn đang đóng góp cho hạng mục <b>'+esc(cc.t)+'</b>. <a href="#" id="ctx">Bỏ chọn</a></div></div>';
  h+='<div class="steps"><div><b>1</b><span>Điền thông tin</span></div><div><b>2</b><span>Gửi cho giảng viên</span></div><div><b>3</b><span>Duyệt và đăng</span></div></div><div class="card">';
  h+='<div class="row"><div><label>Nhóm công trình *</label><select id="fg">'+D.groups.map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>'}).join("")+'</select></div><div><label>Loại nội dung *</label><select id="fk"><option value="ly">Nguyên lý</option><option value="qt">Quy tắc / quy chuẩn</option><option value="sl">Hình ảnh / số liệu tham khảo</option><option value="gt">Giáo trình</option><option value="da">Đồ án tham khảo</option></select></div></div>';
  h+='<label>Tiêu đề *</label><input type="text" id="ft" maxlength="150" placeholder="Ví dụ: Giáo trình Kiến trúc nhà ở, Đại học Duy Tân">';
@@ -395,10 +399,11 @@ function contrib(m){
  h+='<label>Người gửi *</label><input type="text" id="fb" maxlength="100" placeholder="Họ tên, lớp, mã sinh viên">';
  h+='<div class="acts"><button class="btn p" id="fsend">Gửi đóng góp</button><span class="mut" id="fmsg"></span></div></div>';
  h+='<p class="note">Cần nộp file nặng (PDF, ảnh đồ án)? Tải lên Google Drive rồi dán liên kết vào ô trên. Hoặc <a href="'+GF.view+'" target="_blank" rel="noopener">mở biểu mẫu gốc ↗</a>.</p>';
- m.innerHTML=h;$("fsend").onclick=send;
+ m.innerHTML=h;$("fsend").onclick=send;if($("ctx"))$("ctx").onclick=function(e){e.preventDefault();contribCat=null;render();};
+ if(cc&&CK[cc.id]&&$("fk"))$("fk").value=CK[cc.id];
 }
 async function send(){
- var v=function(i){return $(i).value.trim()},o={g:v("fg"),k:v("fk"),t:v("ft"),x:v("fx"),s:v("fs"),l:v("flk"),by:v("fb")},msg=$("fmsg");
+ var v=function(i){return $(i).value.trim()},cc2=contribCat?catById(contribCat):null,o={g:v("fg"),k:v("fk"),t:v("ft"),x:(cc2?"[Hạng mục: "+cc2.t+"] ":"")+v("fx"),s:v("fs"),l:v("flk"),by:v("fb")},msg=$("fmsg");
  if(!o.t||!o.x||!o.s||!o.by){msg.textContent="Cần điền tiêu đề, mô tả, nguồn và người gửi.";return;}
  if(o.l&&!/^https?:\/\//i.test(o.l)){msg.textContent="Liên kết phải bắt đầu bằng https://";return;}
  var f=new URLSearchParams();f.append("entry."+GF.f.g,GF.gn[o.g]||o.g);f.append("entry."+GF.f.k,GF.kn[o.k]);
