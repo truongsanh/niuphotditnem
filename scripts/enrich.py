@@ -142,7 +142,11 @@ def src_wiki(cat):
                    "Wikipedia tiếng Việt (CC BY-SA); tóm tắt tự động", au=s.get("description"), d=d)
 
 
-NEWS_Q = {"du-an": ["công trình kiến trúc khánh thành", "giải thưởng kiến trúc Việt Nam"],
+NEWS_REL = {"du-an": r"kiến trúc|giải thưởng kiến trúc|bảo tồn|di tích|tòa nhà|công trình biểu tượng",
+            "vat-lieu": r"vật liệu|bê tông|gạch|thép|kính|xi măng|gỗ",
+            "cong-nghe": r"BIM|công nghệ xây dựng|kết cấu|nhà thông minh|in 3D|tiết kiệm năng lượng|công trình xanh",
+            "quy-hoach": r"quy hoạch|đô thị|cảnh quan|phân khu"}
+NEWS_Q = {"du-an": ["\"công trình kiến trúc\"", "\"giải thưởng kiến trúc\""],
           "vat-lieu": ["vật liệu xây dựng mới", "vật liệu xanh xây dựng"],
           "cong-nghe": ["công nghệ BIM xây dựng Việt Nam", "công nghệ xây dựng mới"],
           "quy-hoach": ["quy hoạch đô thị phê duyệt", "đồ án quy hoạch phân khu"]}
@@ -158,6 +162,7 @@ def src_news(cat):
             title = re.sub(r"<!\[CDATA\[|\]\]>", "", g("title")).strip()
             link, srcn, pub = g("link").strip(), re.sub(r"<.*?>", "", g("source")).strip(), g("pubDate").strip()
             if not link.startswith("https://") or len(title) < 25: continue
+            if not re.search(NEWS_REL.get(cat, "."), title, re.I): continue
             title = re.sub(r"\s+-\s+[^-]{2,60}$", "", title)
             try: day = datetime.strptime(pub[:16], "%a, %d %b %Y").strftime("%d/%m/%Y")
             except Exception: day = TODAY
@@ -188,11 +193,13 @@ def src_books(cat):
 
 def src_openalex(cat):
     for q in ["Vietnam architecture", "Vietnamese vernacular architecture", "Hanoi urban planning", "Hue heritage architecture", "Vietnam housing design"]:
-        j = get_json("https://api.openalex.org/works?" + urllib.parse.urlencode({"search": q, "filter": "from_publication_date:2022-01-01,type:article", "sort": "publication_date:desc", "per-page": "15"})) or {}
+        j = get_json("https://api.openalex.org/works?" + urllib.parse.urlencode({"filter": "from_publication_date:2022-01-01,type:article,title_and_abstract.search:" + q, "sort": "publication_date:desc", "per-page": "15"})) or {}
         time.sleep(1.5)
         for w in j.get("results", []):
             t = (w.get("title") or "").strip()
             if len(t) < 15: continue
+            if not (re.search(r"architect|urban|housing|heritage site|vernacular|dwelling|landscape|built environment|kiến trúc|đô thị|nhà rường|pagoda|temple", t, re.I)
+                    and re.search(r"viet|hanoi|ha noi|hue|huế|saigon|ho chi minh|da nang|mekong|hoi an", t, re.I)): continue
             au = ", ".join(a.get("author", {}).get("display_name", "") for a in w.get("authorships", [])[:3])
             venue = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or "tạp chí khoa học"
             y = w.get("publication_year")
@@ -207,16 +214,18 @@ def src_openalex(cat):
 
 
 def src_commons(cat):
-    for q in ["Architecture of Vietnam", "Buildings in Hanoi", "Buildings in Ho Chi Minh City", "Architecture of Huế",
-              "French colonial architecture in Vietnam", "Pagodas in Vietnam", "Đình in Vietnam", "Vernacular architecture in Vietnam"]:
-        j = get_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": q, "srnamespace": "14", "srlimit": "8", "format": "json"})) or {}
+    parents = ["Category:Buildings in Hanoi", "Category:Buildings in Ho Chi Minh City", "Category:French colonial architecture in Vietnam",
+               "Category:Buddhist temples in Vietnam", "Category:Đình in Vietnam", "Category:Architecture of Huế", "Category:Buildings in Da Nang",
+               "Category:Churches in Vietnam", "Category:Museums in Vietnam"]
+    for par in parents:
+        j = get_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "list": "categorymembers", "cmtitle": par, "cmtype": "subcat", "cmlimit": "60", "format": "json", "formatversion": "2"})) or {}
         time.sleep(1.5)
-        for m in j.get("query", {}).get("search", []):
+        for m in j.get("query", {}).get("categorymembers", []):
             t = m["title"]
+            if re.search(r"^Category:(Buildings|Interiors|Maps|Views|Streets|People|Videos|Drawings by|Photographs by)|\bby (year|month|decade|street|district)\b", t, re.I): continue
             ci = get_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "prop": "categoryinfo", "titles": t, "format": "json", "formatversion": "2"})) or {}
             time.sleep(1.2)
-            info = ((ci.get("query", {}).get("pages") or [{}])[0]).get("categoryinfo", {})
-            files = info.get("files", 0)
+            files = ((ci.get("query", {}).get("pages") or [{}])[0]).get("categoryinfo", {}).get("files", 0)
             if files < 15: continue
             name = t.replace("Category:", "")
             url = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(t.replace(" ", "_"))
