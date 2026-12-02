@@ -59,6 +59,8 @@ def main():
         if r.get("url"): items.append((r["url"], f"Văn bản {r['c']}"))
     for e in d["entries"]:
         if e.get("link"): items.append((e["link"], f"Mục tra cứu: {e['t'][:50]}"))
+    for x in d.get("res", []):
+        if x.get("url"): items.append((x["url"], f"Tài nguyên: {x['t'][:50]}"))
     for a in d["aff"]:
         if a.get("link"): items.append((a["link"], f"Sản phẩm: {a.get('ten', '')[:50]}"))
     if d.get("affShop", {}).get("link"): items.append((d["affShop"]["link"], "Gian hàng Shopee"))
