@@ -18,11 +18,12 @@ function jobsFor(cron, when) {
 const BUTTONS = {
   "📊 Báo cáo ngay": ["daily-report.yml", { kieu: "theo-yeu-cau" }, "⏳ Đang lập báo cáo tổng hợp, khoảng 30 giây nữa sẽ có…"],
   "🔗 Kiểm tra link": ["check-links.yml", { luon_bao: "1" }, "⏳ Đang mở thử gần 500 link, khoảng 1 phút nữa sẽ có kết quả…"],
+  "📥 Dữ liệu nghiên cứu": ["research-export.yml", {}, "⏳ Đang xuất dữ liệu khảo sát, thực nghiệm, đánh giá AI ra tệp CSV…"],
   "🛍 Cập nhật Shopee": ["shop-sync.yml", { thu_telegram: "true" }, "⏳ Đang đọc gian hàng Shopee và cập nhật Sách & dụng cụ…"],
   "📜 Quét văn bản": ["daily-scan.yml", {}, "⏳ Robot đang quét văn bản mới của Bộ Xây dựng. Có văn bản mới sẽ báo kèm link duyệt."],
 };
-const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm tra link", "/shopee": "🛍 Cập nhật Shopee", "/quetvanban": "📜 Quét văn bản" };
-const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản"]], resize_keyboard: true, is_persistent: true };
+const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm tra link", "/shopee": "🛍 Cập nhật Shopee", "/quetvanban": "📜 Quét văn bản", "/nghiencuu": "📥 Dữ liệu nghiên cứu" };
+const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản", "📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
 
 async function dispatch(env, wf, inputs = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, {
@@ -61,7 +62,7 @@ export default {
     } else {
       await tg(env, "sendMessage", {
         chat_id: env.TG_CHAT, reply_markup: KEYBOARD,
-        text: "🤖 Bot Niu Phớt Diệt Nôm\n\nBấm nút bên dưới:\n📊 Báo cáo ngay – báo cáo tổng hợp lúc này\n🔗 Kiểm tra link – mở thử mọi link trên web\n🛍 Cập nhật Shopee – lấy sản phẩm mới từ gian hàng\n📜 Quét văn bản – tìm văn bản mới của Bộ Xây dựng\n\nBáo cáo tự động vẫn gửi như cũ: 17h00 mỗi ngày, văn bản mới buổi sáng, link hỏng sáng thứ Hai.",
+        text: "🤖 Bot Niu Phớt Diệt Nôm\n\nBấm nút bên dưới:\n📊 Báo cáo ngay – báo cáo tổng hợp lúc này\n🔗 Kiểm tra link – mở thử mọi link trên web\n🛍 Cập nhật Shopee – lấy sản phẩm mới từ gian hàng\n📜 Quét văn bản – tìm văn bản mới của Bộ Xây dựng\n📥 Dữ liệu nghiên cứu – nhận tệp CSV khảo sát, thực nghiệm, đánh giá AI\n\nBáo cáo tự động vẫn gửi như cũ: 17h00 mỗi ngày, văn bản mới buổi sáng, link hỏng sáng thứ Hai.",
       });
     }
     return new Response("ok");

@@ -1,0 +1,30 @@
+name: Xuất dữ liệu nghiên cứu
+# Xuất khảo sát (PL1), thực nghiệm (PL3, PL4), đánh giá trợ lý AI từ kho KV ra CSV và gửi qua Telegram.
+# Chạy: nút "📥 Dữ liệu nghiên cứu" trên bot Telegram, hoặc tab Actions -> Run workflow.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đọc kho KV và tạo CSV
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_WORKERS: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          export CF_TOKENS="$(printf '%s' "$CF_TOKEN" | tr -d '[:space:]') $(printf '%s' "$CF_WORKERS" | tr -d '[:space:]')"
+          A=$(printf '%s' "$CF_ACC" | tr -d '[:space:]'); printf '%s' "$A" | grep -Eq '^[0-9a-f]{32}$' && export CF_ACCOUNT="$A"
+          python3 scripts/research_export.py
+      - name: Gửi Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TOKEN=$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]'); CHAT=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')
+          curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@research_tg.txt" | grep -q '"ok":true' || { echo "::error::Telegram từ chối"; exit 1; }
+          for f in research_out/*.csv; do [ -f "$f" ] || continue
+            curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendDocument" -F "chat_id=${CHAT}" -F "document=@${f}" | grep -q '"ok":true' && echo "Đã gửi $f" || echo "::warning::Không gửi được $f"; done
