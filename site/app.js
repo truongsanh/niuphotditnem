@@ -119,10 +119,10 @@ function searchBox(val,ph){return '<div class="search"><input id="q" value="'+es
 function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if(e.key==="Enter")showSearch();};}
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
- var h='<div class="hero"><h1>Tra cứu nguyên lý thiết kế và hệ thống quy chuẩn, tiêu chuẩn kiến trúc theo loại hình công trình</h1><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
+ var h=adBox()+'<div class="hero"><h1>Tra cứu nguyên lý thiết kế và hệ thống quy chuẩn, tiêu chuẩn kiến trúc theo loại hình công trình</h1><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
  h+=catGrid();
  h+='<p class="note" id="dbnote">'+esc(window.__dbnote||"")+'</p>';
- m.innerHTML=h;bindSearch();bindCatGrid(m);
+ m.innerHTML=h;bindSearch();bindCatGrid(m);adStart(m);
 }
 function group(m){
  var g=D.groups.filter(function(x){return x.id===curG})[0];if(!g){view="home";return render();}
@@ -142,6 +142,32 @@ function group(m){
  Array.prototype.forEach.call(m.querySelectorAll(".secnav a"),function(a){a.onclick=function(ev){ev.preventDefault();var t=document.getElementById(a.getAttribute("data-s"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
 }
 var curCat=null,openRes=null;
+/* ---------- Ô quảng cáo trang chủ (doanh nghiệp tài trợ chi phí vận hành) ----------
+   data.json "ads": [{"ten":"Tên DN","img":"img/qc/x.jpg" hoặc "video":"img/qc/x.mp4","link":"https://…","het_han":"31/12/2026"}]
+   Chưa có quảng cáo thật thì hiện các ô mời đặt quảng cáo. */
+var adI=0,adTimer=null;
+function adList(){var now=new Date(),L=(D.ads||[]).filter(function(a){if(!(a.img||a.video))return false;if(!a.het_han)return true;var p=String(a.het_han).split("/");return new Date(+p[2],+p[1]-1,+p[0],23,59)>=now;});
+ if(L.length)return L;
+ return [{house:1,cls:"ad-h1",t:"Đặt quảng cáo trên Niu Phớt Diệt Nôm",x:"Tiếp cận đúng sinh viên kiến trúc, giảng viên và kiến trúc sư đang tra cứu quy chuẩn, vật liệu, công nghệ mỗi ngày.",cta:"Xem thông tin đặt quảng cáo →"},
+  {house:1,cls:"ad-h2",t:"Vật liệu · Phần mềm · Nội thất · Thiết bị",x:"Giới thiệu sản phẩm ngay tại trang chủ và trong hạng mục phù hợp. Doanh thu quảng cáo giúp web miễn phí cho người học.",cta:"Liên hệ hợp tác →"},
+  {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}];}
+function adBox(){var L=adList();
+ return '<div class="adbox" id="adbox" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="ad-tag">Quảng cáo</span><div class="ad-track">'+L.map(function(a,i){
+  var inner=a.house?'<div class="ad-house '+a.cls+'">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="">':'')+'<div><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><i>'+esc(a.cta)+'</i></div></div>'
+   :a.video?'<video src="'+esc(a.video)+'" muted loop playsinline preload="metadata"'+(a.img?' poster="'+esc(a.img)+'"':'')+'></video>':'<img src="'+esc(a.img)+'" alt="'+esc(a.ten||"Quảng cáo")+'" loading="'+(i?"lazy":"eager")+'">';
+  var href=a.house?"#/about":(/^https:\/\//.test(a.link||"")?a.link:"#");
+  return '<a class="ad-slide'+(i===adI%L.length?' on':'')+'" href="'+esc(href)+'"'+(a.house?' data-house="1"':' target="_blank" rel="sponsored noopener"')+' data-i="'+i+'">'+inner+'</a>';}).join("")+'</div>'
+  +(L.length>1?'<div class="ad-dots">'+L.map(function(a,i){return '<button aria-label="Quảng cáo '+(i+1)+'" data-i="'+i+'"'+(i===adI%L.length?' class="on"':'')+'></button>'}).join("")+'</div>':'')+'</div>';}
+function adStart(m){var box=$("adbox");if(!box)return;var S=box.querySelectorAll(".ad-slide"),Dt=box.querySelectorAll(".ad-dots button"),n=S.length;clearInterval(adTimer);
+ var show=function(k){adI=(k+n)%n;Array.prototype.forEach.call(S,function(s,i){s.classList.toggle("on",i===adI);var v=s.querySelector("video");if(v){if(i===adI){try{v.play()}catch(e){}}else v.pause();}});Array.prototype.forEach.call(Dt,function(d,i){d.classList.toggle("on",i===adI)});};
+ show(adI);if(n<2)return;
+ var go=function(){adTimer=setInterval(function(){if(!document.body.contains(box)){clearInterval(adTimer);return;}show(adI+1)},5500)};go();
+ box.onmouseenter=function(){clearInterval(adTimer)};box.onmouseleave=go;
+ Array.prototype.forEach.call(Dt,function(d){d.onclick=function(e){e.preventDefault();show(+d.getAttribute("data-i"))};});
+ var x0=null;box.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;clearInterval(adTimer)},{passive:true});
+ box.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){show(adI+(dx<0?1:-1));box.dataset.sw="1";setTimeout(function(){box.dataset.sw=""},300);}x0=null;go();});
+ Array.prototype.forEach.call(S,function(a){a.addEventListener("click",function(e){if(box.dataset.sw){e.preventDefault();return;}if(a.getAttribute("data-house")){e.preventDefault();view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}});});}
+
 /* ---------- 11 hạng mục cấp 1 (mô hình tổ chức tài nguyên của luận văn) ---------- */
 var VS={"xt":["Đã xác thực","b-ok"],"cho":["Chờ đối chiếu","b-cho"],"robot":["Robot đề xuất","b-cho"]};
 function resAll(){return D.res||[];}
@@ -243,9 +269,10 @@ function doan(m){var E=allEntries().filter(function(e){return e.k==="da"}),cnt={
 function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
  var sec=function(ic,t,body){return '<section class="ab-sec"><h3><span>'+ic+'</span>'+t+'</h3>'+body+'</section>'};
  var h='<div class="tl-bc"><a href="#" class="ab-back">← Trang chủ</a></div><div class="hero2"><h2>Giới thiệu dự án</h2><p class="mut" style="margin:6px 0 4px">Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam trên nền tảng số, do Công ty Noron Group phát triển.</p></div>';
- h+='<div class="ab-nav"><a href="#ab-dn" class="hot">Ủng hộ</a><a href="#ab-da">Dự án</a><a href="#ab-me">Người sáng lập</a><a href="#ab-nc">Nghiên cứu</a><a href="#ab-dv">Đơn vị</a></div>';
+ h+='<div class="ab-nav"><a href="#ab-dn" class="hot">Ủng hộ</a><a href="#ab-da">Dự án</a><a href="#ab-me">Người sáng lập</a><a href="#ab-nc">Nghiên cứu</a><a href="#ab-qc">Quảng cáo</a><a href="#ab-dv">Đơn vị</a></div>';
  h+='<div id="ab-da">'+sec("🧭","Về dự án",'<p>Web giúp sinh viên và kiến trúc sư tra cứu nhanh nguyên lý thiết kế, quy chuẩn – tiêu chuẩn, văn bản pháp luật và quy trình thủ tục xây dựng tại một nơi.</p><ul class="ab-ul"><li><b>'+D.regs.length+'</b> văn bản, quy chuẩn có ghi nguồn và trạng thái hiệu lực</li><li>Robot tự tìm văn bản mới mỗi ngày từ các trang chính thống, admin duyệt trước khi đăng</li><li>Trợ lý AI trả lời theo dữ liệu của cẩm nang</li><li>Quy trình từ quy hoạch, xin phép đến hoàn công</li></ul>')+'</div>';
  h+='<div id="ab-me">'+sec("👤","Người sáng lập",'<div class="ab-person"><div class="ab-av">'+esc((me.ten||"KTS").replace(/^KTS\.\s*/,"").split(" ").slice(-1)[0].charAt(0))+'</div><div><b>'+esc(me.ten||"")+'</b><div class="mut">'+esc(me.vai||"")+'</div>'+(me.gt?'<p style="margin:8px 0 0">'+esc(me.gt)+'</p>':'')+(me.lienhe?'<p class="mut" style="margin:6px 0 0">Liên hệ: '+esc(me.lienhe)+'</p>':'')+'</div></div>')+'</div>';
+ h+='<div id="ab-qc">'+sec("📣","Đặt quảng cáo – đồng hành cùng nền tảng",'<p>Niu Phớt Diệt Nôm miễn phí cho người dùng. Chi phí vận hành (máy chủ, trợ lý AI, cập nhật dữ liệu) được hỗ trợ bởi doanh nghiệp quảng cáo phù hợp với ngành kiến trúc – xây dựng.</p><ul class="ab-ul"><li><b>Vị trí:</b> ô trình chiếu ảnh/video ngay đầu trang chủ (luôn ghi nhãn "Quảng cáo")</li><li><b>Định dạng:</b> ảnh ngang tỉ lệ 3:1 (ví dụ 1500×500 px) hoặc video ngắn không tiếng, dưới 10 giây</li><li><b>Phù hợp:</b> vật liệu, nội thất, thiết bị, phần mềm, đào tạo, sách chuyên ngành</li><li><b>Nguyên tắc:</b> nội dung trung thực, không ảnh hưởng tính khách quan của dữ liệu tra cứu</li></ul><p><b>Liên hệ:</b> '+esc((D.about||{}).quangcao||"Công ty Noron Group – thông tin liên hệ đang cập nhật")+'</p>')+'</div>';
  h+='<div id="ab-nc">'+sec("🧪","Tham gia nghiên cứu",'<p>Nền tảng là môi trường ứng dụng và đánh giá mô hình tổ chức tài nguyên số chuyên ngành kiến trúc (11 hạng mục cấp 1, siêu dữ liệu, liên kết đa chiều, trợ lý AI). Bạn có thể góp dữ liệu nghiên cứu ẩn danh:</p><ul class="ab-ul"><li><a href="#/khao-sat">Khảo sát nhu cầu tra cứu</a> – khoảng 5 phút</li><li><a href="#/thuc-nghiem">Thực nghiệm tra cứu</a> – '+((D.tasks||[]).length)+' nhiệm vụ, có mã người tham gia do người hướng dẫn cấp</li><li>Chấm điểm câu trả lời của Trợ lý AI ngay dưới mỗi câu trả lời</li></ul><p class="mut">Không thu họ tên, email; chỉ ghi câu trả lời, thời gian thực hiện và các bước tra cứu.</p>')+'</div>';
  h+='<div id="ab-dv">'+sec("🏛️","Đơn vị phát triển",'<div class="ab-orgs"><div class="ab-org"><span class="lg"><img src="img/noron-group.png" alt="Noron Group"></span><b>Công ty Noron Group</b><span class="mut">Phát triển và vận hành nền tảng · Academy | Architecture | Store</span></div></div>')+'</div>';
  var qr=/^https?:|^img\//.test(dn.qr||"")?dn.qr:"",hasBank=dn.stk&&dn.nh;
