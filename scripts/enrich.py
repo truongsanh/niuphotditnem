@@ -200,6 +200,7 @@ def src_openalex(cat):
             if len(t) < 15: continue
             if not (re.search(r"architect|urban|housing|heritage site|vernacular|dwelling|landscape|built environment|kiến trúc|đô thị|nhà rường|pagoda|temple", t, re.I)
                     and re.search(r"viet|hanoi|ha noi|hue|huế|saigon|ho chi minh|da nang|mekong|hoi an", t, re.I)): continue
+            if re.search(r"data|software|network|blockchain|neural|deep learning|integrity|enterprise|cloud|microservice|protein|clinical", t, re.I): continue
             au = ", ".join(a.get("author", {}).get("display_name", "") for a in w.get("authorships", [])[:3])
             venue = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or "tạp chí khoa học"
             y = w.get("publication_year")
