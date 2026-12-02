@@ -153,21 +153,20 @@ var CK={"van-ban":"qt","sach":"gt","do-an":"da","thu-vien":"sl"};
    Chưa có quảng cáo thật thì hiện các ô mời đặt quảng cáo. */
 var adI=0,adTimer=null;
 function adList(){var now=new Date(),L=(D.ads||[]).filter(function(a){if(!(a.img||a.video))return false;if(!a.het_han)return true;var p=String(a.het_han).split("/");return new Date(+p[2],+p[1]-1,+p[0],23,59)>=now;});
- if(L.length)return L;
- return [
+ return L.concat([
   {house:1,cls:"ad-h1",t:"Đặt quảng cáo trên Niu Phớt Diệt Nôm",x:"Tiếp cận đúng sinh viên kiến trúc, giảng viên và kiến trúc sư đang tra cứu quy chuẩn, vật liệu, công nghệ mỗi ngày.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h2",t:"Giáo trình & sách chuyên ngành",x:"Đưa sách, giáo trình của nhà xuất bản đến đúng người học và người hành nghề, gắn ngay với hạng mục Sách – bài báo.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h3",t:"Giáo sư · Nhà nghiên cứu",x:"Giới thiệu công trình, bài báo, hội thảo và khóa học của quý thầy cô đến sinh viên và đồng nghiệp trong ngành.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h4",t:"Kiến trúc sư · Văn phòng thiết kế",x:"Giới thiệu hồ sơ năng lực, dự án tiêu biểu tại mục Giảng viên – chuyên gia – tác giả.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h5",t:"Vật liệu · Nội thất · Thiết bị",x:"Đưa sản phẩm đến đúng hạng mục Vật liệu và Công nghệ, nơi kiến trúc sư tra cứu trước khi chọn.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h6",t:"Phần mềm · BIM · Đào tạo",x:"Khóa học, phần mềm thiết kế và công cụ BIM cho sinh viên và kiến trúc sư.",cta:"Liên hệ: 0935 6666 00 →"},
-  {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}];}
+  {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}]);}
 function adBox(L,x){L=L||adList();
  return '<div class="hbn'+(x?" hbn-s":"")+'" id="hbn" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="hbn-tag">Quảng cáo</span><div class="hbn-track">'+L.map(function(a,i){
   var inner=a.house?'<div class="hbn-house '+a.cls+'">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="">':'')+'<div><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><i>'+esc(a.cta)+'</i></div></div>'
    :a.video?'<video src="'+esc(a.video)+'" muted loop playsinline preload="metadata"'+(a.img?' poster="'+esc(a.img)+'"':'')+'></video>':'<img src="'+esc(a.img)+'" alt="'+esc(a.ten||"Quảng cáo")+'" loading="'+(i?"lazy":"eager")+'">';
-  var href=a.house?"#/about":(/^https:\/\//.test(a.link||"")?a.link:"#");
-  return '<a class="hbn-slide'+(i===adI%L.length?' on':'')+'" href="'+esc(href)+'"'+(a.house?' data-house="1"':' target="_blank" rel="sponsored noopener"')+' data-i="'+i+'" data-mt="'+esc(a.mini||a.ten||a.t||"")+'" data-lg="'+esc(a.logo||(a.house?"":a.img)||"")+'">'+inner+'</a>';}).join("")+'</div>'
+  var intl=/^#\//.test(a.link||""),href=a.house?"#/about":(intl||/^https:\/\//.test(a.link||"")?a.link:"#");
+  return '<a class="hbn-slide'+(i===adI%L.length?' on':'')+'" href="'+esc(href)+'"'+(a.house?' data-house="1"':intl?' data-intl="1"':' target="_blank" rel="sponsored noopener"')+' data-i="'+i+'" data-mt="'+esc(a.mini||a.ten||a.t||"")+'" data-lg="'+esc(a.logo||(a.house?"":a.img)||"")+'">'+inner+'</a>';}).join("")+'</div>'
   +(L.length>1?'<div class="hbn-dots">'+L.map(function(a,i){return '<button aria-label="Quảng cáo '+(i+1)+'" data-i="'+i+'"'+(i===adI%L.length?' class="on"':'')+'></button>'}).join("")+'</div>':'')+'</div>';}
 function adStart(m){var box=$("hbn");if(!box)return;var S=box.querySelectorAll(".hbn-slide"),Dt=box.querySelectorAll(".hbn-dots button"),n=S.length;clearInterval(adTimer);
  var show=function(k){adI=(k+n)%n;Array.prototype.forEach.call(S,function(s,i){s.classList.toggle("on",i===adI);var v=s.querySelector("video");if(v){if(i===adI){try{v.play()}catch(e){}}else v.pause();}});Array.prototype.forEach.call(Dt,function(d,i){d.classList.toggle("on",i===adI)});};
@@ -177,7 +176,7 @@ function adStart(m){var box=$("hbn");if(!box)return;var S=box.querySelectorAll("
  Array.prototype.forEach.call(Dt,function(d){d.onclick=function(e){e.preventDefault();show(+d.getAttribute("data-i"))};});
  var x0=null;box.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;clearInterval(adTimer)},{passive:true});
  box.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){show(adI+(dx<0?1:-1));box.dataset.sw="1";setTimeout(function(){box.dataset.sw=""},300);}x0=null;go();});
- Array.prototype.forEach.call(S,function(a){a.addEventListener("click",function(e){if(box.dataset.sw){e.preventDefault();return;}if(a.getAttribute("data-house")){e.preventDefault();view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}});});}
+ Array.prototype.forEach.call(S,function(a){a.addEventListener("click",function(e){if(box.dataset.sw){e.preventDefault();return;}if(a.getAttribute("data-intl")){e.preventDefault();try{location.hash=a.getAttribute("href").replace(/^#/,"");navApply(navFromHash(),0);window.scrollTo(0,0);}catch(_){}return;}if(a.getAttribute("data-house")){e.preventDefault();view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}});});}
 
 /* ---------- 11 hạng mục cấp 1 (mô hình tổ chức tài nguyên) ---------- */
 var VS={"xt":["Đã xác thực","b-ok"],"cho":["Chờ đối chiếu","b-cho"],"robot":["Robot đề xuất","b-cho"]};
@@ -1033,13 +1032,13 @@ var sadHide=false;
 function sadCtx(){if(view==="cat")return curCat;if(view==="group")return "the-loai";if(view==="regs"||view==="steps")return "van-ban";if(view==="doan")return "do-an";if(view==="tools")return "tools";return "";}
 function stripAd(){var old=$("hbn");if(old&&view!=="home")old.remove();
  var k=sadCtx();if(!k||sadHide||!D||!(k in SAD1))return;
- var L=adList().filter(function(a){return !a.cat||a.cat===k}),f=SAD1[k]%L.length;L=L.slice(f).concat(L.slice(0,f));
+ var L=adList().filter(function(a){return !a.cat||a.cat===k});L=L.filter(function(a){return a.cat===k}).concat(L.filter(function(a){return a.cat!==k}));
  var w=document.createElement("div");w.className="hbn-w";w.innerHTML=adBox(L,1)+'<button class="hbn-x" aria-label="Ẩn quảng cáo" title="Ẩn quảng cáo">×</button>';
  var m=$("main");m.insertBefore(w,m.firstChild);adI=0;adStart(m);
  w.querySelector(".hbn-x").onclick=function(){sadHide=true;clearInterval(adTimer);w.remove()};}
 /* ---------- Hộp quảng cáo nổi góc trái: luôn hiện ở mọi trang như các nút Trợ lý AI / Ủng hộ / gian hàng (bấm × để ẩn) ---------- */
 var miniHide=false,miniT=null,miniI=0,miniL=[];
-function miniItem(a){return a.house?{t:a.t,lg:a.logo||"",house:1}:{t:a.mini||a.ten||"Quảng cáo",lg:a.logo||a.img||"",href:/^https:\/\//.test(a.link||"")?a.link:""};}
+function miniItem(a){return a.house?{t:a.t,lg:a.logo||"",house:1}:{t:a.mini||a.ten||"Quảng cáo",lg:a.logo||a.img||"",href:/^(https:\/\/|#\/)/.test(a.link||"")?a.link:""};}
 function miniSync(){var el=$("hbmini");
  if(!D||miniHide){if(el)el.classList.remove("on");clearInterval(miniT);miniT=null;return;}
  miniL=adList().map(miniItem);if(!miniL.length)return;
@@ -1047,7 +1046,7 @@ function miniSync(){var el=$("hbmini");
   el.innerHTML='<button class="hbm-go" type="button"><span class="hbm-ic">📣</span><span class="hbm-tx"><small>Quảng cáo</small><b></b></span></button><button class="hbm-x" type="button" aria-label="Ẩn quảng cáo">×</button>';
   document.body.appendChild(el);
   el.querySelector(".hbm-go").onclick=function(){var c=miniL[miniI%miniL.length];if(!c)return;
-   if(c.house){view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}else if(c.href)window.open(c.href,"_blank","noopener");};
+   if(c.house){view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}else if(/^#\//.test(c.href)){location.hash=c.href.replace(/^#/,"");try{navApply(navFromHash(),0)}catch(_){}window.scrollTo(0,0);}else if(c.href)window.open(c.href,"_blank","noopener");};
   el.querySelector(".hbm-x").onclick=function(){miniHide=true;el.classList.remove("on");clearInterval(miniT);miniT=null;};}
  var fill=function(){var c=miniL[miniI%miniL.length];if(!c)return;var t=el.querySelector("b"),ic=el.querySelector(".hbm-ic"),k=c.lg+"|"+c.t;
   if(el.getAttribute("data-k")===k)return;el.setAttribute("data-k",k);
