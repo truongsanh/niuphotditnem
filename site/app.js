@@ -1039,7 +1039,7 @@ function stripAd(){var old=$("hbn");if(old&&view!=="home")old.remove();
  w.querySelector(".hbn-x").onclick=function(){sadHide=true;clearInterval(adTimer);w.remove()};}
 /* ---------- Hộp quảng cáo nổi góc trái: luôn hiện ở mọi trang như các nút Trợ lý AI / Ủng hộ / gian hàng (bấm × để ẩn) ---------- */
 var miniHide=false,miniT=null,miniI=0,miniL=[];
-function miniItem(a){return a.house?{t:a.t,lg:a.logo||"",house:1}:{t:a.mini||a.ten||"Quảng cáo",lg:a.logo||a.img||"",href:/^(https:\/\/|#\/)/.test(a.link||"")?a.link:""};}
+function miniItem(a){return a.house?{t:a.t,lg:a.logo||"img/noron-group.png",house:1}:{t:a.mini||a.ten||"Quảng cáo",lg:a.logo||a.img||"",href:/^(https:\/\/|#\/)/.test(a.link||"")?a.link:""};}
 function miniSync(){var el=$("hbmini");
  if(!D||miniHide){if(el)el.classList.remove("on");clearInterval(miniT);miniT=null;return;}
  miniL=adList().map(miniItem);if(!miniL.length)return;
