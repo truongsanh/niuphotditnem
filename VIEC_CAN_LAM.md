@@ -14,7 +14,7 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Tương lai: nền cho thông báo (mục 7); sau này có thể đưa lên kho ứng dụng.
   - ✅ Xong 02/12/2026: `site/manifest.webmanifest`, `site/sw.js` (lưu trang + data.json để dùng khi mất mạng), thẻ mời cài ở trang chủ (Android/máy tính: nút Cài đặt; iPhone: hướng dẫn Chia sẻ → Thêm vào MH chính).
 
-- [ ] **1. Cửa vào "Tôi đang thiết kế gì?"** – ⭐⭐ – miễn phí – 1–2 buổi – mô hình: Sonnet
+- [~] ~~**1. Cửa vào "Tôi đang thiết kế gì?"**~~ – **KHÔNG LÀM** (chủ dự án quyết định 02/12/2026: làm thay đổi ý đồ tổ chức 11 hạng mục) – ⭐⭐ – miễn phí – 1–2 buổi – mô hình: Sonnet
   - Lý do: người dùng mất nhiều bước mới gom đủ tài liệu cho một công trình.
   - Cách làm: chọn loại công trình + quy mô + tỉnh → ghép sẵn văn bản bắt buộc, nguyên lý, công trình mẫu, sách (dữ liệu đã có).
   - Giá trị: tiết kiệm thời gian rõ nhất.
@@ -76,7 +76,7 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
 
 ## Định hướng chung (luôn ghi nhớ)
 
-- [ ] Đổi cửa vào chính của web từ "11 hạng mục" sang "việc người dùng đang làm": **Tôi đang thiết kế gì? / Tôi cần kiểm tra gì? / Tôi muốn học, tham khảo gì?** (giữ 11 hạng mục làm lớp dữ liệu bên dưới).
+- [~] ~~Đổi cửa vào chính của web từ "11 hạng mục" sang "việc người dùng đang làm": **Tôi đang thiết kế gì? / Tôi cần kiểm tra gì? / Tôi muốn học, tham khảo gì?** (giữ 11 hạng mục làm lớp dữ liệu bên dưới).~~ – **KHÔNG LÀM**: giữ nguyên ý đồ 11 hạng mục là cửa vào chính.
 - [ ] Làm nổi bật **lớp tin cậy**: robot đề xuất → chờ đối chiếu → giảng viên đã duyệt.
 - [ ] Tìm **người duyệt chuyên môn** (giảng viên, KTS) và **kênh tiếp cận người dùng Việt** (Zalo, các khoa kiến trúc) – yếu tố quyết định thành bại.
 
