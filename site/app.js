@@ -121,6 +121,10 @@ function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
  var h=adBox()+'<div class="hero"><h1>Tra cứu tài nguyên số chuyên ngành kiến trúc</h1><div class="notice" style="margin:0 0 16px;max-width:720px"><i>!</i><div>Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc – hãy đối chiếu bản còn hiệu lực khi thiết kế (quy chuẩn thay đổi nhiều trong 2026–2027).</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
+ var dts=[];(D.regs||[]).forEach(function(r){if(r.auto)dts.push(r.auto)});(D.res||[]).forEach(function(x){if(x.lv)dts.push(x.lv)});
+ var upd=dts.map(function(x){var q=String(x).split("/");return q.length===3?q[2]+q[1]+q[0]:""}).sort().pop();
+ var updTxt=upd?upd.slice(6,8)+"/"+upd.slice(4,6)+"/"+upd.slice(0,4):"";
+ h+='<p class="upd">Dữ liệu cập nhật lần gần nhất: '+esc(updTxt||"đang cập nhật")+' · '+D.regs.length+' văn bản, '+(D.res||[]).length+' tài nguyên</p>';
  h+=catGrid();
  h+='<p class="note" id="dbnote">'+esc(window.__dbnote||"")+'</p>';
  m.innerHTML=h;bindSearch();bindCatGrid(m);adStart(m);
@@ -915,6 +919,7 @@ function tnView(m){var Ts=D.tasks||[];
  if($("pl4"))$("pl4").onsubmit=function(e){e.preventDefault();var f=e.target,out={method:TN.method,grp:TN.grp,tasks:TN.done};PL4.forEach(function(o,i){var c=f.querySelector('[name="p'+i+'"]:checked');out["p"+(i+1)]=c?+c.value:null;});out.note=(f.pt.value||"").trim();
   rsSend("post",out,TN.pid).then(function(){TN.post=1;tnSave();render();window.scrollTo(0,0);});};}
 setTimeout(function(){try{rsFlush();tnBar();}catch(e){}},1500);
+(function(){var b=document.createElement("button");b.id="totop";b.className="totop";b.setAttribute("aria-label","Lên đầu trang");b.textContent="↑";document.body.appendChild(b);b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};window.addEventListener("scroll",function(){b.classList.toggle("on",window.scrollY>600)},{passive:true});})();
 idbAll().then(function(a){MY=a||[];});
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
  D=j;try{if(location.hash&&location.hash.length>2){var s0=navFromHash();navApply(s0,0);history.replaceState({s:navState(),y:0},"",location.hash);}else render();}catch(e){render();}try{chatInit();}catch(e){console.error(e)}
