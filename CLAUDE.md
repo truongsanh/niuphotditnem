@@ -16,7 +16,7 @@ Cẩm nang tra cứu dữ liệu Kiến trúc (đề tài NCKH, Khoa Kiến trú
 - Mã dùng chung cho cả hai bản: tính năng chỉ có trên Claude đi qua `claude.use(...)`; tính năng chỉ có trên Cloudflare đi qua `/api/*` (`functions/api/chat.js` – Workers AI, `functions/api/shop.js`). Luôn để trang chạy được khi thiếu một trong hai.
 - `scripts/scan.py` – robot quét văn bản Bộ Xây dựng 05:53 hằng ngày (GitHub Actions), mở PR chờ duyệt + báo Telegram. `scripts/bo_qua.txt` – số hiệu không đề xuất lại.
 - `scripts/contrib_sync.py`, `tools/duyet_bai_apps_script.gs` – bài đóng góp qua Google Form/Sheet, đăng bài có Duyệt=Có.
-- `.github/workflows/claude-scan-telegram.yml` – báo Telegram khi tác vụ Claude 5:53 sáng mở PR từ nhánh `claude/quet-*`.
+- `.github/workflows/claude-scan-telegram.yml` – báo Telegram khi tác vụ Claude 5:53 sáng mở PR từ nhánh `claude/quet-*`. Tác vụ Claude 5:53 = scheduled task `trig_01G3PhvUQmCu7R5cRr9uEBX9`, chạy trong phiên cố định `session_01JWjhSm8uhvYMp3jms8JwJA` (có sẵn repo, đẩy được nhánh). Tác vụ cũ `trig_0154r9erHYZxyvDtYgdpDAts` đã tắt vì phiên mới mỗi lần không có quyền push (403).
 - `scripts/shop_sync.py` – đồng bộ gian hàng Shopee (chạy tay có ô "Gửi tin thử" Telegram).
 - `scripts/daily_report.py` + `.github/workflows/daily-report.yml` – tóm tắt cuối ngày gửi Telegram 17h00 (web, dữ liệu, truy cập Cloudflare Web Analytics, thay đổi trong ngày, PR chờ duyệt, robot). Số liệu truy cập cần secret CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) hoặc thêm quyền đó cho CLOUDFLARE_API_TOKEN.
 - `scripts/build_static.py` – sinh trang tĩnh cho Google lúc đăng web (/nhom/<id>/, /van-ban/<slug>/, /van-ban/, /quy-trinh/, sitemap.xml, robots.txt). Không commit các tệp sinh ra. Chỉ văn bản "dùng được" (isCore) có trang riêng.
