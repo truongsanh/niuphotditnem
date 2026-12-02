@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   notify:
-    if: startsWith(github.head_ref, 'claude/quet-')
+    if: startsWith(github.head_ref, 'claude/quet-') || startsWith(github.head_ref, 'claude/bosung-')
     runs-on: ubuntu-latest
     steps:
       - name: Gửi Telegram
