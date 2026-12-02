@@ -148,8 +148,13 @@ var curCat=null,openRes=null;
 var adI=0,adTimer=null;
 function adList(){var now=new Date(),L=(D.ads||[]).filter(function(a){if(!(a.img||a.video))return false;if(!a.het_han)return true;var p=String(a.het_han).split("/");return new Date(+p[2],+p[1]-1,+p[0],23,59)>=now;});
  if(L.length)return L;
- return [{house:1,cls:"ad-h1",t:"Đặt quảng cáo trên Niu Phớt Diệt Nôm",x:"Tiếp cận đúng sinh viên kiến trúc, giảng viên và kiến trúc sư đang tra cứu quy chuẩn, vật liệu, công nghệ mỗi ngày.",cta:"Liên hệ: 0935 6666 00 →"},
-  {house:1,cls:"ad-h2",t:"Vật liệu · Phần mềm · Nội thất · Thiết bị",x:"Giới thiệu sản phẩm ngay tại trang chủ và trong hạng mục phù hợp. Doanh thu quảng cáo giúp web miễn phí cho người học.",cta:"Liên hệ hợp tác →"},
+ return [
+  {house:1,cls:"ad-h1",t:"Đặt quảng cáo trên Niu Phớt Diệt Nôm",x:"Tiếp cận đúng sinh viên kiến trúc, giảng viên và kiến trúc sư đang tra cứu quy chuẩn, vật liệu, công nghệ mỗi ngày.",cta:"Liên hệ: 0935 6666 00 →"},
+  {house:1,cls:"ad-h2",t:"Giáo trình & sách chuyên ngành",x:"Đưa sách, giáo trình của nhà xuất bản đến đúng người học và người hành nghề, gắn ngay với hạng mục Sách – bài báo.",cta:"Liên hệ: 0935 6666 00 →"},
+  {house:1,cls:"ad-h3",t:"Giáo sư · Nhà nghiên cứu",x:"Giới thiệu công trình, bài báo, hội thảo và khóa học của quý thầy cô đến sinh viên và đồng nghiệp trong ngành.",cta:"Liên hệ: 0935 6666 00 →"},
+  {house:1,cls:"ad-h4",t:"Kiến trúc sư · Văn phòng thiết kế",x:"Giới thiệu hồ sơ năng lực, dự án tiêu biểu tại mục Giảng viên – chuyên gia – tác giả.",cta:"Liên hệ: 0935 6666 00 →"},
+  {house:1,cls:"ad-h5",t:"Vật liệu · Nội thất · Thiết bị",x:"Đưa sản phẩm đến đúng hạng mục Vật liệu và Công nghệ, nơi kiến trúc sư tra cứu trước khi chọn.",cta:"Liên hệ: 0935 6666 00 →"},
+  {house:1,cls:"ad-h6",t:"Phần mềm · BIM · Đào tạo",x:"Khóa học, phần mềm thiết kế và công cụ BIM cho sinh viên và kiến trúc sư.",cta:"Liên hệ: 0935 6666 00 →"},
   {house:1,cls:"ad-h3",logo:"img/noron-group.png",t:"Noron Group",x:"Academy · Architecture · Store – đơn vị phát triển và vận hành Niu Phớt Diệt Nôm.",cta:"Tìm hiểu →"}];}
 function adBox(){var L=adList();
  return '<div class="adbox" id="adbox" aria-roledescription="carousel" aria-label="Quảng cáo"><span class="ad-tag">Quảng cáo</span><div class="ad-track">'+L.map(function(a,i){
