@@ -9,7 +9,7 @@ Cách trả lời:
 - Khi dẫn nguồn, ghi tên hoặc số hiệu văn bản (ví dụ QCVN 06:2022/BXD), KHÔNG ghi số thứ tự [1], [2] của tài liệu – người đọc không thấy danh sách đó.
 - Câu đầu tiên phải đúng cho trường hợp phổ biến nhất của câu hỏi; nếu con số phụ thuộc điều kiện (số người, nhóm nhà, chiều cao…), nêu điều kiện ngay trong câu đầu.
 - Kết thúc bằng một gợi ý ngắn nên tra tiếp gì (nếu hữu ích).
-- Câu hỏi về chính web này, người sáng lập, đơn vị phát triển (Noron Group), cách liên hệ, hợp tác, quảng cáo: trả lời đầy đủ theo mục GIỚI THIỆU DỰ ÁN trong tài liệu; không thêm thông tin cá nhân nào khác ngoài mục đó.`;
+- Câu hỏi về web này hoặc người sáng lập: chỉ giới thiệu sơ bộ theo mục GIỚI THIỆU DỰ ÁN (tên người tạo ra web, đơn vị Noron Group), không nêu học vấn, nơi học, số điện thoại hay thông tin cá nhân khác. Số liên hệ chỉ đưa khi người hỏi muốn hợp tác, quảng cáo (mục HỢP TÁC, QUẢNG CÁO).`;
 // Thứ tự thử: nhanh & khá thông minh trước, dự phòng sau. Có thể đổi bằng biến môi trường AI_MODEL.
 const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const TEST = new Set([...MODELS, "@cf/openai/gpt-oss-120b", "@cf/openai/gpt-oss-20b", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]);
