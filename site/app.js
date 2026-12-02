@@ -120,13 +120,14 @@ function searchBox(val,ph){return '<div class="search"><input id="q" value="'+es
 function bindSearch(){$("go").onclick=showSearch;$("q").onkeydown=function(e){if(e.key==="Enter")showSearch();};}
 function home(m){
  var E=allEntries(),mx=Math.max.apply(null,D.groups.map(function(g){return E.filter(function(e){return e.g===g.id}).length}))||1;
- var h='<p class="upd upd-top">Dữ liệu cập nhật lần gần nhất: '+esc(updStamp()||updTxt||"đang cập nhật")+' · '+D.regs.length+' văn bản, '+(D.res||[]).length+' tài nguyên</p>'+adBox()+'<div class="hero"><h1 class="h1x">Tra cứu tài nguyên số <span class="hl">chuyên ngành kiến trúc</span></h1><div class="notice nt-s"><i>!</i><div>Công cụ tra cứu nhanh – hãy đối chiếu văn bản gốc còn hiệu lực khi thiết kế.</div></div>'+searchBox("","Ví dụ: thoát nạn, bậc thang, bể bơi, QCVN 06…")+'<div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
+ var h='<p class="upd upd-top">Dữ liệu cập nhật lần gần nhất: '+esc(updStamp()||updTxt||"đang cập nhật")+' · '+D.regs.length+' văn bản, '+(D.res||[]).length+' tài nguyên</p>'+adBox()+'<div class="hero"><h1 class="h1x">Tra cứu tài nguyên số <span class="hl">chuyên ngành kiến trúc</span></h1><div class="notice nt-s"><i>!</i><div>Công cụ tra cứu nhanh – hãy đối chiếu văn bản gốc còn hiệu lực khi thiết kế.</div></div>'+'<div class="sq2"><div class="sq-c"><span class="sq-l">🔎 Tìm kiếm tài liệu</span>'+searchBox("","Ví dụ: thoát nạn, QCVN 06…")+'</div><div class="sq-c sq-ai"><span class="sq-l">✨ Hỏi Trợ lý AI</span><div class="search"><input id="aiq" placeholder="Hỏi bằng câu tự nhiên…" maxlength="300"><button class="btn p" id="aigo" type="button">Hỏi</button></div></div></div><div class="rs-cta"><a href="#/khao-sat">📝 Tham gia khảo sát nhu cầu tra cứu (5 phút)</a><a href="#/thuc-nghiem">🧪 Thực nghiệm tra cứu</a></div></div>';
  var dts=[];(D.regs||[]).forEach(function(r){if(r.auto)dts.push(r.auto)});(D.res||[]).forEach(function(x){if(x.lv)dts.push(x.lv)});
  var upd=dts.map(function(x){var q=String(x).split("/");return q.length===3?q[2]+q[1]+q[0]:""}).sort().pop();
  var updTxt=upd?upd.slice(6,8)+"/"+upd.slice(4,6)+"/"+upd.slice(0,4):"";
  h+=catGrid();
  h+='<p class="note" id="dbnote">'+esc(window.__dbnote||"")+'</p>';
- m.innerHTML=h;bindSearch();bindCatGrid(m);adStart(m);
+ m.innerHTML=h;bindSearch();bindCatGrid(m);adStart(m);var aiAsk=function(){var q=($("aiq").value||"").trim();try{chatToggle(true)}catch(e){}if(q){$("aiq").value="";setTimeout(function(){try{chatSend(q)}catch(e){}},60);}};
+ $("aigo").onclick=aiAsk;$("aiq").onkeydown=function(e){if(e.key==="Enter")aiAsk();};
 }
 function group(m){
  var g=D.groups.filter(function(x){return x.id===curG})[0];if(!g){view="home";return render();}

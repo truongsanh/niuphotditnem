@@ -545,3 +545,12 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 .dnp::after{left:14px!important}
 .afx{bottom:80px!important}.dnp{bottom:122px!important}.totop{bottom:170px}
 }
+
+/* Hai lựa chọn tìm kiếm: tìm tài liệu + hỏi Trợ lý AI */
+.sq2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 4px;max-width:880px}
+.sq-c{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sq-l{font-size:12.5px;font-weight:600;color:var(--ink2,var(--ink));padding-left:6px}
+.sq-c .search{max-width:none;padding:3px 3px 3px 14px;font-size:14px}.sq-c .search .btn{padding:7px 14px}
+.sq-ai .search{border-color:rgba(42,111,168,.45);background:linear-gradient(120deg,rgba(31,143,123,.08),rgba(42,111,168,.1))}
+.sq-ai .search .btn{background:linear-gradient(110deg,var(--acc),#2a6fa8);border-color:transparent}
+@media (max-width:700px){.sq2{grid-template-columns:1fr;gap:10px}}
