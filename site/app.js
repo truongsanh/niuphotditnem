@@ -167,7 +167,7 @@ function adBox(L,x){L=L||adList();
   var inner=a.house?'<div class="hbn-house '+a.cls+'">'+(a.logo?'<img src="'+esc(a.logo)+'" alt="">':'')+'<div><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span><i>'+esc(a.cta)+'</i></div></div>'
    :a.video?'<video src="'+esc(a.video)+'" muted loop playsinline preload="metadata"'+(a.img?' poster="'+esc(a.img)+'"':'')+'></video>':'<img src="'+esc(a.img)+'" alt="'+esc(a.ten||"Quảng cáo")+'" loading="'+(i?"lazy":"eager")+'">';
   var href=a.house?"#/about":(/^https:\/\//.test(a.link||"")?a.link:"#");
-  return '<a class="hbn-slide'+(i===adI%L.length?' on':'')+'" href="'+esc(href)+'"'+(a.house?' data-house="1"':' target="_blank" rel="sponsored noopener"')+' data-i="'+i+'">'+inner+'</a>';}).join("")+'</div>'
+  return '<a class="hbn-slide'+(i===adI%L.length?' on':'')+'" href="'+esc(href)+'"'+(a.house?' data-house="1"':' target="_blank" rel="sponsored noopener"')+' data-i="'+i+'" data-mt="'+esc(a.mini||a.ten||a.t||"")+'" data-lg="'+esc(a.logo||(a.house?"":a.img)||"")+'">'+inner+'</a>';}).join("")+'</div>'
   +(L.length>1?'<div class="hbn-dots">'+L.map(function(a,i){return '<button aria-label="Quảng cáo '+(i+1)+'" data-i="'+i+'"'+(i===adI%L.length?' class="on"':'')+'></button>'}).join("")+'</div>':'')+'</div>';}
 function adStart(m){var box=$("hbn");if(!box)return;var S=box.querySelectorAll(".hbn-slide"),Dt=box.querySelectorAll(".hbn-dots button"),n=S.length;clearInterval(adTimer);
  var show=function(k){adI=(k+n)%n;Array.prototype.forEach.call(S,function(s,i){s.classList.toggle("on",i===adI);var v=s.querySelector("video");if(v){if(i===adI){try{v.play()}catch(e){}}else v.pause();}});Array.prototype.forEach.call(Dt,function(d,i){d.classList.toggle("on",i===adI)});};
@@ -784,7 +784,7 @@ function checkUpdate(){if(BUILD.indexOf("__")===0||location.protocol==="file:")r
    b.innerHTML='Web vừa được cập nhật. <button>Tải lại để dùng bản mới</button>';b.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(b);}}).catch(function(){});}
 setInterval(checkUpdate,3*60*1000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate()});
 function chatInit(){
- var b=document.createElement("button");b.id="cbtn";b.className="cbtn";b.innerHTML='<span class="dot"></span>Trợ lý AI';b.onclick=function(){chatToggle(true)};
+ var b=document.createElement("button");b.id="cbtn";b.className="cbtn";b.innerHTML='<span class="cb-ic">✨</span><span class="cb-tx">Trợ lý AI</span><span class="dot"></span>';b.onclick=function(){chatToggle(true)};
  var p=document.createElement("div");p.id="cpanel";p.className="cpanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trợ lý AI");
  p.innerHTML='<div class="chd"><div><b>Trợ lý AI Niu Phớt</b><small>Hỏi về quy chuẩn, tiêu chuẩn, thủ tục, thiết kế</small></div><button id="cx" aria-label="Đóng">×</button></div><div class="cbody" id="cbody"></div><div class="cin"><textarea id="cq" placeholder="Nhập câu hỏi…" rows="1"></textarea><button id="csend">Gửi</button></div><div class="cnote">AI có thể sai – đối chiếu văn bản gốc. Câu hỏi được ghi ẩn danh để đánh giá, cải thiện trợ lý.</div>';
  document.body.appendChild(b);document.body.appendChild(p);
@@ -1004,7 +1004,10 @@ function miniSync(){var box=$("hbn"),el=$("hbmini");
   document.body.appendChild(el);
   el.querySelector(".hbm-go").onclick=function(){var b=$("hbn"),a=b&&b.querySelector(".hbn-slide.on");if(a)a.click();};
   el.querySelector(".hbm-x").onclick=function(){miniHide=true;el.classList.remove("on");clearInterval(miniT);miniT=null;};}
- var fill=function(){var b=$("hbn"),a=b&&b.querySelector(".hbn-slide.on b"),t=el.querySelector("b"),n=a?a.textContent:"";if(t&&t.textContent!==n){t.textContent=n;t.classList.remove("in");void t.offsetWidth;t.classList.add("in");}};
+ var fill=function(){var b=$("hbn"),a=b&&b.querySelector(".hbn-slide.on");if(!a)return;var t=el.querySelector("b"),n=a.getAttribute("data-mt")||"",lg=a.getAttribute("data-lg")||"",ic=el.querySelector(".hbm-ic"),k=lg+"|"+n;
+  if(el.getAttribute("data-k")===k)return;el.setAttribute("data-k",k);
+  ic.innerHTML=lg?'<img src="'+esc(lg)+'" alt="">':"📣";ic.classList.toggle("lg",!!lg);
+  t.textContent=n;t.classList.remove("in");void t.offsetWidth;t.classList.add("in");};
  fill();requestAnimationFrame(function(){el.classList.add("on")});
  if(!miniT)miniT=setInterval(function(){if(!$("hbn")){miniSync();return;}fill();},1000);}
 window.addEventListener("scroll",function(){try{miniSync()}catch(e){}},{passive:true});
