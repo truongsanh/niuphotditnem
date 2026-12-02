@@ -80,7 +80,7 @@ export default {
   },
 };
 
-// ---- 3) Kho dữ liệu nghiên cứu của luận văn (khảo sát PL1, thực nghiệm PL3–4, đánh giá trợ lý AI) ----
+// ---- 3) Kho dữ liệu khảo sát người dùng (khảo sát PL1, thực nghiệm PL3–4, đánh giá trợ lý AI) ----
 // Trang web gửi bản ghi ẩn danh tới POST /research; lưu trong Durable Object (SQLite, gói miễn phí).
 // Xuất: GET /research/export?key=TG_SECRET (workflow research-export.yml), đếm: GET /research/count.
 const RS_KINDS = new Set(["survey", "task", "post", "ai"]);

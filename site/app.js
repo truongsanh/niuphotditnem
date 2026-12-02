@@ -84,7 +84,7 @@ function regLinks(r){
  if(u&&news)out.push('<a href="'+esc(u)+'" target="_blank" rel="noopener">Tin báo ↗</a>');
  return out.join(" · ");
 }
-/* Kiểm chứng văn bản (luận văn 3.3.5): robot đề xuất ≠ đã xác thực */
+/* Kiểm chứng văn bản (mục kiểm chứng): robot đề xuất ≠ đã xác thực */
 var GOV=/(\.gov\.vn|chinhphu\.vn|quochoi\.vn|vbpl\.vn)(\/|$)/i;
 function vfKey(r){return r.vf?"vf":r.auto?"auto":(r.url&&GOV.test(String(r.url).replace(/^https:\/\/([^\/]+).*/,"$1")+"/"))?"gov":"none";}
 var VFO=[["vf","Đã xác thực (người kiểm chứng)"],["auto","Robot thu thập, đã duyệt đăng"],["gov","Có link nguồn chính thức"],["none","Tổng hợp, chưa xác thực"]];
@@ -179,7 +179,7 @@ function adStart(m){var box=$("hbn");if(!box)return;var S=box.querySelectorAll("
  box.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){show(adI+(dx<0?1:-1));box.dataset.sw="1";setTimeout(function(){box.dataset.sw=""},300);}x0=null;go();});
  Array.prototype.forEach.call(S,function(a){a.addEventListener("click",function(e){if(box.dataset.sw){e.preventDefault();return;}if(a.getAttribute("data-house")){e.preventDefault();view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}});});}
 
-/* ---------- 11 hạng mục cấp 1 (mô hình tổ chức tài nguyên của luận văn) ---------- */
+/* ---------- 11 hạng mục cấp 1 (mô hình tổ chức tài nguyên) ---------- */
 var VS={"xt":["Đã xác thực","b-ok"],"cho":["Chờ đối chiếu","b-cho"],"robot":["Robot đề xuất","b-cho"]};
 function resAll(){return D.res||[];}
 function resById(id){return resAll().filter(function(x){return x.id===id})[0];}
@@ -831,7 +831,7 @@ function affPaint(tick){var el=document.getElementById("aff");if(!el)return;var 
  c.querySelector(".afx-all").onclick=function(e){e.preventDefault();affOpen=false;view="tools";render();window.scrollTo(0,0);};
  c.querySelector(".afx-off").onclick=function(e){e.preventDefault();affOff=true;el.remove();};
  try{mstripPaint()}catch(e){}}
-/* ---------- Công cụ nghiên cứu của luận văn: khảo sát (PL1), thực nghiệm (PL3, PL4), đánh giá trợ lý AI ---------- */
+/* ---------- Công cụ khảo sát người dùng: khảo sát (PL1), thực nghiệm (PL3, PL4), đánh giá trợ lý AI ---------- */
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var RSID=lsGet("rs_sid","")||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));lsSet("rs_sid",RSID);
@@ -843,7 +843,7 @@ function rsSend(kind,data,pid){var body={kind:kind,data:data,pid:pid||"",sid:RSI
  return post(RS_BOT).catch(function(){return post("/api/research")}).catch(function(){keep();return false;});}
 function rsFlush(){var q=lsGet("rs_queue",[]);if(!q.length)return;lsSet("rs_queue",[]);q.forEach(function(b){rsSend(b.kind,b.data,b.pid)});}
 function rsDownload(){var q=lsGet("rs_queue",[]);var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(q,null,1)],{type:"application/json"}));a.download="du-lieu-nghien-cuu.json";a.click();}
-/* --- Đánh giá câu trả lời AI (thang 0–3 như mục 4.4.4 của luận văn) --- */
+/* --- Đánh giá câu trả lời AI (thang 0–3) --- */
 function aiRate(box,info){rsSend("ai",info,TN&&TN.pid);
  var d=document.createElement("div");d.className="ai-rate";d.innerHTML='<span>Câu trả lời có đúng nhu cầu?</span>'+[["0","Không"],["1","Chưa đủ"],["2","Phần lớn"],["3","Đầy đủ"]].map(function(x){return '<button data-v="'+x[0]+'">'+x[1]+'</button>'}).join("");
  box.appendChild(d);Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){var v=+b.getAttribute("data-v");rsSend("ai",{q:info.q,rating:v,ms:info.ms,via:info.via,refs:info.refs},TN&&TN.pid);d.innerHTML='<span>Cảm ơn bạn đã đánh giá ('+v+'/3).</span>';};});}
