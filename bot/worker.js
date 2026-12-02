@@ -22,7 +22,7 @@ const BUTTONS = {
   "📥 Dữ liệu nghiên cứu": ["research-export.yml", {}, "⏳ Đang xuất dữ liệu khảo sát, thực nghiệm, đánh giá AI ra tệp CSV…"],
   "🛍 Cập nhật Shopee": ["shop-sync.yml", { thu_telegram: "true" }, "⏳ Đang đọc gian hàng Shopee và cập nhật Sách & dụng cụ…"],
   "📜 Quét văn bản": ["daily-scan.yml", {}, "⏳ Robot đang quét văn bản mới của Bộ Xây dựng. Có văn bản mới sẽ báo kèm link duyệt."],
-  "📚 Tìm tư liệu": ["enrich.yml", {}, "⏳ Robot đang đọc Wikipedia tìm tư liệu mới cho các hạng mục. Có kết quả sẽ báo kèm link duyệt."],
+  "📚 Tìm tư liệu": ["enrich.yml", {}, "⏳ Robot đang đọc Wikipedia tìm tư liệu mới cho các danh mục. Có kết quả sẽ báo kèm link duyệt."],
 };
 const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm tra link", "/shopee": "🛍 Cập nhật Shopee", "/quetvanban": "📜 Quét văn bản", "/nghiencuu": "📥 Dữ liệu nghiên cứu", "/tulieu": "📚 Tìm tư liệu" };
 const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản", "📚 Tìm tư liệu"], ["📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
@@ -208,7 +208,7 @@ async function community(request, env, url) {
   if (request.method === "GET" && p === "/c/user") return json(await call("/u/get?uid=" + encodeURIComponent(q.get("uid") || "")));
   if (request.method === "POST" && p === "/c/item") {
     const r = await call("/i/add", body);
-    if (r.ok) await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `📚 Tài liệu cộng đồng mới chờ duyệt\nMã: ${r.id}\nHạng mục: ${body.cat || "-"} · loại: ${body.kind || "tài liệu"}\nTiêu đề: ${body.title}\nNgười gửi: ${body.by || "-"}\nLink: ${body.url || "(không có)"}\n\nDuyệt: /duyet ${r.id}\nTừ chối: /tuchoi ${r.id}` });
+    if (r.ok) await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `📚 Tài liệu cộng đồng mới chờ duyệt\nMã: ${r.id}\nDanh mục: ${body.cat || "-"} · loại: ${body.kind || "tài liệu"}\nTiêu đề: ${body.title}\nNgười gửi: ${body.by || "-"}\nLink: ${body.url || "(không có)"}\n\nDuyệt: /duyet ${r.id}\nTừ chối: /tuchoi ${r.id}` });
     return json(r);
   }
   if (request.method === "GET" && p === "/c/items") return json(await call("/i/list?cat=" + encodeURIComponent(q.get("cat") || "")));

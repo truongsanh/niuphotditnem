@@ -1,10 +1,10 @@
-name: Tìm tư liệu mới cho các hạng mục (miễn phí)
+name: Tìm tư liệu mới cho các danh mục (miễn phí)
 on:
   # Hẹn giờ 6:00 sáng do bot Cloudflare (bot/wrangler.toml) gọi qua workflow_dispatch – lịch schedule của GitHub không chạy với repo này.
   workflow_dispatch:
     inputs:
       hang_muc:
-        description: "Hạng mục muốn tìm (để trống = tự xoay vòng), ví dụ: du-an vat-lieu"
+        description: "Danh mục muốn tìm (để trống = tự xoay vòng), ví dụ: du-an vat-lieu"
         required: false
         default: ""
 permissions:

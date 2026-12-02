@@ -14,7 +14,7 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Tương lai: nền cho thông báo (mục 7); sau này có thể đưa lên kho ứng dụng.
   - ✅ Xong 02/12/2026: `site/manifest.webmanifest`, `site/sw.js` (lưu trang + data.json để dùng khi mất mạng), thẻ mời cài ở trang chủ (Android/máy tính: nút Cài đặt; iPhone: hướng dẫn Chia sẻ → Thêm vào MH chính).
 
-- [~] ~~**1. Cửa vào "Tôi đang thiết kế gì?"**~~ – **KHÔNG LÀM** (chủ dự án quyết định 02/12/2026: làm thay đổi ý đồ tổ chức 11 hạng mục) – ⭐⭐ – miễn phí – 1–2 buổi – mô hình: Sonnet
+- [~] ~~**1. Cửa vào "Tôi đang thiết kế gì?"**~~ – **KHÔNG LÀM** (chủ dự án quyết định 02/12/2026: làm thay đổi ý đồ tổ chức 11 danh mục) – ⭐⭐ – miễn phí – 1–2 buổi – mô hình: Sonnet
   - Lý do: người dùng mất nhiều bước mới gom đủ tài liệu cho một công trình.
   - Cách làm: chọn loại công trình + quy mô + tỉnh → ghép sẵn văn bản bắt buộc, nguyên lý, công trình mẫu, sách (dữ liệu đã có).
   - Giá trị: tiết kiệm thời gian rõ nhất.
@@ -25,7 +25,7 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Cách làm: máy tính cầu thang (có hình vẽ), ram dốc, bán kính quay xe, khoảng cách công trình, chiếu sáng tự nhiên – chạy trên trình duyệt.
   - Giá trị: dùng hằng ngày, dễ lan truyền trong lớp học.
   - Tương lai: "hộp đồ nghề kiến trúc sư", xuất hình vào bản vẽ.
-  - ✅ Xong 02/12/2026 (đặt trong hạng mục 5 – Công nghệ và giải pháp kỹ thuật, view `calc`, #/calc): cầu thang, ram dốc, bán kính quay xe, mật độ xây dựng & hệ số sử dụng đất, chiếu sáng tự nhiên. Còn có thể thêm: khoảng cách PCCC, thoát nạn, thang cuốn, bãi đỗ xe.
+  - ✅ Xong 02/12/2026 (đặt trong danh mục 5 – Công nghệ và giải pháp kỹ thuật, view `calc`, #/calc): cầu thang, ram dốc, bán kính quay xe, mật độ xây dựng & hệ số sử dụng đất, chiếu sáng tự nhiên. Còn có thể thêm: khoảng cách PCCC, thoát nạn, thang cuốn, bãi đỗ xe.
 
 ## Giai đoạn 2 – Tiếp theo (1–2 tháng)
 
@@ -71,14 +71,14 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
 - [ ] **9. Hỏi đáp cộng đồng có chuyên gia duyệt** – ⭐⭐⭐ – miễn phí về máy, tốn công kết nối con người – mô hình: Sonnet
   - Lý do: AI có thể sai; người dùng tin chuyên gia thật hơn.
   - Cách làm: AI soạn nháp câu hỏi hay → giảng viên/KTS kiểm tra → gắn nhãn xanh "Đã đối chiếu" → thành kho tri thức để AI dùng lại.
-  - Giá trị: kho tri thức tự lớn lên; chuyên gia có chỗ thể hiện (gắn với hạng mục Chuyên gia).
+  - Giá trị: kho tri thức tự lớn lên; chuyên gia có chỗ thể hiện (gắn với danh mục Chuyên gia).
   - Tương lai: mạng lưới cố vấn, hợp tác chính thức với các khoa kiến trúc.
 
 ---
 
 ## Định hướng chung (luôn ghi nhớ)
 
-- [~] ~~Đổi cửa vào chính của web từ "11 hạng mục" sang "việc người dùng đang làm": **Tôi đang thiết kế gì? / Tôi cần kiểm tra gì? / Tôi muốn học, tham khảo gì?** (giữ 11 hạng mục làm lớp dữ liệu bên dưới).~~ – **KHÔNG LÀM**: giữ nguyên ý đồ 11 hạng mục là cửa vào chính.
+- [~] ~~Đổi cửa vào chính của web từ "11 danh mục" sang "việc người dùng đang làm": **Tôi đang thiết kế gì? / Tôi cần kiểm tra gì? / Tôi muốn học, tham khảo gì?** (giữ 11 danh mục làm lớp dữ liệu bên dưới).~~ – **KHÔNG LÀM**: giữ nguyên ý đồ 11 danh mục là cửa vào chính.
 - [ ] Làm nổi bật **lớp tin cậy**: robot đề xuất → chờ đối chiếu → giảng viên đã duyệt.
 - [ ] Tìm **người duyệt chuyên môn** (giảng viên, KTS) và **kênh tiếp cận người dùng Việt** (Zalo, các khoa kiến trúc) – yếu tố quyết định thành bại.
 

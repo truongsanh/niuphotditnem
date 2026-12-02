@@ -1,6 +1,6 @@
 import { sessionUid, botCall, json } from "../lib/auth.js";
 const KINDS = new Set(["tai-lieu", "giao-trinh", "cong-trinh", "hinh-anh", "so-lieu", "van-ban", "khac"]);
-// GET: danh sách tài liệu đã duyệt (công khai) theo hạng mục
+// GET: danh sách tài liệu đã duyệt (công khai) theo danh mục
 export async function onRequestGet({ request, env }) {
   const cat = new URL(request.url).searchParams.get("cat") || "";
   const r = await botCall(env, "/c/items?cat=" + encodeURIComponent(cat));

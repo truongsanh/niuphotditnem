@@ -82,7 +82,7 @@ def main():
         if not str(a.get("link", "")).startswith("https://"): err(f"sản phẩm #{i} ({a.get('ten')}): link phải là https://")
     FY = {"", "Nguyên lý", "Quy chuẩn", "Thủ tục", "Tài liệu", "Địa phương"}
     step_ids = {"s%s" % s.get("n") for s in d["steps"]}
-    # 11 hạng mục cấp 1 + tài nguyên có siêu dữ liệu 
+    # 11 danh mục cấp 1 + tài nguyên có siêu dữ liệu 
     cat_ids = {c.get("id") for c in d.get("cats", [])}
     res_ids = set()
     for x in d.get("res", []):
@@ -91,7 +91,7 @@ def main():
             if not x.get(k): err(f"{tag}: thiếu '{k}'")
         if x.get("id") in res_ids or x.get("id") in ent_ids: err(f"{tag}: trùng id")
         res_ids.add(x.get("id"))
-        if cat_ids and x.get("cat") not in cat_ids: err(f"{tag}: hạng mục '{x.get('cat')}' không tồn tại")
+        if cat_ids and x.get("cat") not in cat_ids: err(f"{tag}: danh mục '{x.get('cat')}' không tồn tại")
         if x.get("url") and not str(x["url"]).startswith("https://"): err(f"{tag}: link phải là https://")
         if x.get("vs", "cho") not in ("cho", "xt", "robot"): err(f"{tag}: trạng thái xác minh '{x.get('vs')}' lạ")
         for g in x.get("g", []):

@@ -8,7 +8,7 @@ workers_dev = true
 # giờ UTC (Việt Nam = UTC+7). Phải khớp hàm jobsFor() trong worker.js
 crons = [
   "8,23,38,53 * * * *",   # phút 8,38: Shopee · phút 23,53: duyệt bài đóng góp
-  "0 23 * * *",           # 6:00 sáng: quét văn bản mới + tìm tư liệu các hạng mục
+  "0 23 * * *",           # 6:00 sáng: quét văn bản mới + tìm tư liệu các danh mục
   "0 10 * * *",           # 17:00: tóm tắt cuối ngày
   "17 1 * * 1",           # 8:17 sáng thứ Hai: kiểm tra link
 ]

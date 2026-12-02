@@ -1,7 +1,7 @@
-"""Robot MIỄN PHÍ bổ sung tư liệu cho các hạng mục (chạy trên GitHub Actions, gọi bởi bot Cloudflare lúc 6:00 sáng).
+"""Robot MIỄN PHÍ bổ sung tư liệu cho các danh mục (chạy trên GitHub Actions, gọi bởi bot Cloudflare lúc 6:00 sáng).
 
 Nguồn miễn phí, không cần khóa: Wikipedia tiếng Việt, Google Tin tức (RSS), Google Books, OpenAlex (bài báo khoa học),
-Wikimedia Commons (bộ sưu tập ảnh tự do). Mỗi ngày xoay vòng 2 hạng mục, mỗi hạng mục tối đa
+Wikimedia Commons (bộ sưu tập ảnh tự do). Mỗi ngày xoay vòng 2 danh mục, mỗi danh mục tối đa
 MAX_PER_CAT mục mới chưa có trong site/data.json. Mục mới có vs="robot" (nhãn "Robot đề xuất") và chỉ được đăng khi
 chủ dự án duyệt Pull Request. Không lấy thông tin liên lạc cá nhân – chỉ phần tóm tắt bách khoa của Wikipedia.
 
@@ -17,7 +17,7 @@ SUMMARY = "https://vi.wikipedia.org/api/rest_v1/page/summary/"
 UA = "Mozilla/5.0 (compatible; tu-lieu-kien-truc-bot/1.0; doc Wikipedia de tom tat tu lieu kien truc)"
 MAX_PER_CAT = 4
 
-# Hạng mục -> thể loại Wikipedia + từ khóa tìm dự phòng (sach, thu-vien dùng nguồn khác, xem SOURCES).
+# Danh mục -> thể loại Wikipedia + từ khóa tìm dự phòng (sach, thu-vien dùng nguồn khác, xem SOURCES).
 CATS = {
     "chuyen-gia": {"pre": "cg", "rt": "Hồ sơ cá nhân", "name": "Giảng viên – chuyên gia – tác giả",
                    "cats": ["Thể loại:Kiến trúc sư Việt Nam", "Thể loại:Kiến trúc sư Pháp"],

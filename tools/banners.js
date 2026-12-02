@@ -1,6 +1,6 @@
-// Sinh 12 ảnh banner 1500×500 (tỉ lệ 3:1) cho ô quảng cáo: 1 poster giới thiệu web + 11 hạng mục.
+// Sinh 12 ảnh banner 1500×500 (tỉ lệ 3:1) cho ô quảng cáo: 1 poster giới thiệu web + 11 danh mục.
 // Chạy: node tools/banners.js  → ghi ra site/img/qc/*.jpg  (cần Playwright + Chromium có sẵn trong môi trường).
-// Vùng an toàn để không bị cắt ở mọi khung (trang chủ 4:1, trang hạng mục 5:1, điện thoại 2:1): x 270–1230, y 100–400.
+// Vùng an toàn để không bị cắt ở mọi khung (trang chủ 4:1, trang danh mục 5:1, điện thoại 2:1): x 270–1230, y 100–400.
 const { chromium } = require("playwright");
 const path = require("path");
 const OUT = path.join(__dirname, "..", "site", "img", "qc");
@@ -31,7 +31,7 @@ const M = {
 };
 
 const B = [
-  { f: "00-niu-phot-diet-nom", m: "poster", chip: "CẨM NANG KIẾN TRÚC ONLINE · MIỄN PHÍ", t: "Niu Phớt Diệt Nôm", x: "Cẩm nang tra cứu dữ liệu Kiến trúc online", y: "11 hạng mục · 1.000+ văn bản · Trợ lý AI", c: ["#0b2a26", "#14574f", "#2c9a88"], poster: 1 },
+  { f: "00-niu-phot-diet-nom", m: "poster", chip: "CẨM NANG KIẾN TRÚC ONLINE · MIỄN PHÍ", t: "Niu Phớt Diệt Nôm", x: "Cẩm nang tra cứu dữ liệu Kiến trúc online", y: "11 danh mục · 1.000+ văn bản · Trợ lý AI", c: ["#0b2a26", "#14574f", "#2c9a88"], poster: 1 },
   { f: "01-the-loai", id: "the-loai", n: "01", t: "Thể loại công trình", x: "18 nhóm công trình: nguyên lý, quy chuẩn, số liệu, giáo trình", c: ["#0e3f39", "#14574f", "#2c9a88"] },
   { f: "02-van-ban", id: "van-ban", n: "02", t: "Văn bản & quy chuẩn", x: "Luật, nghị định, QCVN, TCVN – có trạng thái hiệu lực", c: ["#132748", "#1f3a68", "#3c6fb4"] },
   { f: "03-sach", id: "sach", n: "03", t: "Sách & bài báo", x: "Giáo trình, tạp chí, bài báo khoa học chuyên ngành", c: ["#2f1d4d", "#5a3a8a", "#8b6cc4"] },
@@ -63,7 +63,7 @@ p{font-size:${b.poster ? 27 : 25}px;line-height:1.35;opacity:.94;font-weight:500
 .brand i{font-style:normal;width:34px;height:34px;border-radius:9px;background:#fff;color:${b.c[1]};display:flex;align-items:center;justify-content:center;font-family:"Source Serif 4",serif;font-weight:700;font-size:21px}
 ${b.poster ? ".brand{display:none}" : ""}
 </style></head><body><div class="grid"></div><div class="glow"></div>
-<div class="txt"><span class="chip">${b.poster ? b.chip : "HẠNG MỤC " + b.n}</span><h1>${b.t}</h1><p>${b.x}</p>${b.y ? `<div class="y">${b.y}</div>` : `<span class="cta">Khám phá ngay →</span>`}</div>
+<div class="txt"><span class="chip">${b.poster ? b.chip : "DANH MỤC " + b.n}</span><h1>${b.t}</h1><p>${b.x}</p>${b.y ? `<div class="y">${b.y}</div>` : `<span class="cta">Khám phá ngay →</span>`}</div>
 <div class="art">${M[b.m || b.id]}</div></body></html>`;
 
 (async () => {
