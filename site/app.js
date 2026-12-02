@@ -941,13 +941,12 @@ var KIND_NAME={"tai-lieu":"Tài liệu","giao-trinh":"Giáo trình","cong-trinh"
 var ERR_MSG={"chua-cau-hinh":"Đăng nhập chưa được bật trên web này.","trang-thai":"Phiên đăng nhập đã hết hạn, bạn thử lại nhé.","google":"Không đăng nhập được bằng Gmail, thử lại sau.","facebook":"Không đăng nhập được bằng Facebook, thử lại sau.","may-chu":"Máy chủ đang bận, thử lại sau."};
 function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();if(view==="acc")acctView($("main"));}).catch(function(){ME=null;acctPaint();});}
 function acctPaint(){var el=$("acct");if(!el)return;
- if(ME){el.innerHTML='<button class="acct-ct" id="acctct" type="button"><b>＋</b><span>Đóng góp</span></button><button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
-  $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};
-  $("acctct").onclick=function(){view="contrib";render();window.scrollTo(0,0);};}
+ if(ME){el.innerHTML='<button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
+  $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};}
  else{el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';$("acctgo").onclick=loginModal;}}
 function acctMenu(){var o=$("acctmenu");if(o){o.remove();return;}
  var d=document.createElement("div");d.id="acctmenu";d.className="acct-menu";
- d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div><button data-a="ct" class="am-ct">＋ Đóng góp tài liệu</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
+ d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div><button data-a="ct" class="am-ct">＋ Thêm tư liệu cá nhân</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
  $("acct").appendChild(d);
  Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){d.remove();view=b.getAttribute("data-a")==="ct"?"contrib":"acc";render();window.scrollTo(0,0);};});
  setTimeout(function(){document.addEventListener("click",function f(){var x=$("acctmenu");if(x)x.remove();document.removeEventListener("click",f)})},0);}
@@ -971,7 +970,7 @@ function acctView(m){
  if(!ME){
   h+='<div class="card acct-card lg-inline">'+loginBody()+'</div>';
  } else {
-  h+='<div class="card acct-cta"><div><b>Chia sẻ tài liệu cho cộng đồng kiến trúc</b><span>Giáo trình, công trình, hình ảnh, số liệu bạn gửi sẽ giúp sinh viên và kiến trúc sư khác tìm thấy, kèm tên bạn ở phần đóng góp.</span></div><button class="btn p" id="acctgo2" type="button">＋ Đóng góp ngay</button></div>'+'<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
+  h+='<div class="card acct-cta"><div><b>Thêm tư liệu cá nhân của bạn</b><span>Giáo trình, công trình, hình ảnh, số liệu bạn thêm vào sẽ được lưu cho bạn, và giúp sinh viên, kiến trúc sư khác tìm thấy nếu được duyệt.</span></div><button class="btn p" id="acctgo2" type="button">＋ Thêm tư liệu</button></div>'+'<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
    +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
    +'<h3 class="sv-s" style="margin-top:20px">Tài liệu và đóng góp của tôi</h3><div id="mylist" class="mut">Đang tải…</div>';
  }
