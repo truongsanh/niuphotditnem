@@ -893,7 +893,11 @@ function chatInit(){
 }
 var affOpen=false,affT=null;
 function affPool(){var L=(D&&D.aff||[]).filter(function(a){return /^https?:\/\//.test(a.link||"")});
- var g=view==="group"?curG:null,P=L.filter(function(a){return g&&a.nhom===g}),O=L.filter(function(a){return !a.nhom||a.nhom==="chung"});return P.length?P.concat(O):O.length?O:L;}
+ var g=view==="group"?curG:null,P=L.filter(function(a){return g&&a.nhom===g}),O=L.filter(function(a){return !a.nhom||a.nhom==="chung"});var base=P.length?P.concat(O):O.length?O:L;return sachFirst(base);}
+/* Ưu tiên sách: cứ 3 lượt gợi ý thì 2 lượt là sách (xen kẽ với dụng cụ khác) */
+function sachFirst(L){var B=L.filter(function(a){return a.loai==="Sách"}),O=L.filter(function(a){return a.loai!=="Sách"});if(!B.length||!O.length)return L;
+ var r=[],bi=0,oi=0,n=L.length;while(r.length<n){for(var k=0;k<2&&r.length<n;k++)r.push(B[bi++%B.length]);if(r.length<n)r.push(O[oi++%O.length]);if(oi>=O.length&&bi>=B.length&&r.length>=n)break;}
+ var seen={},out=[];r.forEach(function(a){if(!seen[a.link]){seen[a.link]=1;out.push(a)}});return out.length?out:L;}
 function dnShow(){if(document.getElementById("dnp"))return;var b=document.createElement("button");b.id="dnp";b.className="dnp";b.title="Ủng hộ vận hành web";
  b.innerHTML='<span class="dnp-ic">🤍</span><span class="dnp-tx">Ủng hộ web</span>';document.body.appendChild(b);
  b.onclick=function(){affOpen=false;try{affPaint()}catch(e){}view="about";render();setTimeout(function(){var t=document.getElementById("ab-dn");if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-80,behavior:"smooth"});},60);};}
