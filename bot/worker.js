@@ -65,6 +65,13 @@ export default {
       await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? (st === "ok" ? "✅ Đã duyệt tài liệu " + mod[2] + ". Tài liệu đã hiện trên web." : "🚫 Đã từ chối tài liệu " + mod[2] + ".") : "❌ Không tìm thấy mã " + mod[2] });
       return new Response("ok");
     }
+    if (/^\/dsadmin\b/.test(text)) {            // /dsadmin – liệt kê quản trị viên
+      const st0 = env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main"));
+      const r = await (await st0.fetch("https://do/a/stats")).json();
+      const L = r.adminList || [];
+      await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: L.length ? "🛡 Quản trị viên (" + L.length + "):\n" + L.map(a => "• " + (a.name || "(không tên)") + (a.email ? " · " + a.email : "") + " · từ " + String(a.since || "").slice(0, 10)).join("\n") + "\n\nThu hồi: /boadmin <email>" : "Chưa có quản trị viên nào. Chủ web vẫn duyệt bài được bằng /duyet và /tuchoi trong Telegram." });
+      return new Response("ok");
+    }
     const adm = text.match(/^\/(admin|boadmin)\s+(\S+)/);
     if (adm) {                                  // /admin <mã> cấp quyền quản trị · /boadmin <email> thu hồi
       const st = env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main"));
@@ -220,7 +227,8 @@ export class ResearchStore extends DurableObject {
     }
     if (p === "/a/revoke") {
       const b = await request.json();
-      this.sql.exec("DELETE FROM admins WHERE uid IN (SELECT uid FROM users WHERE email = ?)", String(b.email || ""));
+      if (b.uid) this.sql.exec("DELETE FROM admins WHERE uid = ?", String(b.uid));
+      else this.sql.exec("DELETE FROM admins WHERE uid IN (SELECT uid FROM users WHERE email = ?)", String(b.email || ""));
       return J({ ok: true });
     }
     if (p === "/a/pending") {
@@ -231,7 +239,8 @@ export class ResearchStore extends DurableObject {
       return J({ ok: true, users: one("SELECT COUNT(*) AS n FROM users"), admins: one("SELECT COUNT(*) AS n FROM admins"),
         pending: one("SELECT COUNT(*) AS n FROM items WHERE status = 'cho'"), approved: one("SELECT COUNT(*) AS n FROM items WHERE status = 'ok'"), rejected: one("SELECT COUNT(*) AS n FROM items WHERE status = 'tu-choi'"),
         research: one("SELECT COUNT(*) AS n FROM rec"),
-        recent: [...this.sql.exec("SELECT name, email, provider, created, last FROM users ORDER BY created DESC LIMIT 30")] });
+        recent: [...this.sql.exec("SELECT uid, name, email, provider, created, last, (SELECT 1 FROM admins a WHERE a.uid = users.uid) AS adm FROM users ORDER BY created DESC LIMIT 30")],
+        adminList: [...this.sql.exec("SELECT a.uid, a.since, u.name, u.email, u.provider FROM admins a LEFT JOIN users u ON u.uid = a.uid ORDER BY a.since")] });
     }
     if (p === "/all") return new Response("[" + [...this.sql.exec("SELECT body FROM rec ORDER BY ts")].map(r => r.body).join(",") + "]");
     return new Response("not found", { status: 404 });
@@ -270,6 +279,11 @@ async function community(request, env, url) {
   }
   if (request.method === "GET" && p === "/c/admin-pending") return json(await call("/a/pending"));
   if (request.method === "GET" && p === "/c/admin-stats") return json(await call("/a/stats"));
+  if (request.method === "POST" && p === "/c/admin-revoke") {
+    await call("/a/revoke", { uid: body.uid });
+    await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: "🛡 Đã thu hồi quyền quản trị (từ trang Quản trị web)." });
+    return json({ ok: true });
+  }
   if (request.method === "POST" && p === "/c/admin-item") return json(await call("/i/status", { id: body.id, status: body.status === "ok" ? "ok" : body.status === "cho" ? "cho" : "tu-choi" }));
   return json({ ok: false, error: "not_found" }, 404);
 }
