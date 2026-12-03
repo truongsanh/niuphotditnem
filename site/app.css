@@ -621,3 +621,11 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 .csug button{transition:background .15s ease,border-color .15s ease,transform .15s ease}.csug button:hover{transform:translateY(-1px)}
 .csug .csug-q{animation:cmFade .35s ease both}.csug .csug-q:nth-of-type(2){animation-delay:.04s}.csug .csug-q:nth-of-type(3){animation-delay:.08s}.csug .csug-q:nth-of-type(4){animation-delay:.12s}.csug .csug-q:nth-of-type(5){animation-delay:.16s}
 @media (prefers-reduced-motion:reduce){.cm-in,.cm-x,.csug,.csug .csug-q,.typing i,.caret{animation:none!important}}
+
+.wi{display:inline;opacity:0;animation:wiIn .45s ease forwards}@keyframes wiIn{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+.csug .csug-q{animation:none!important}
+@media (prefers-reduced-motion:reduce){.wi{opacity:1;animation:none}}
+
+[id^="en-"],[id^="rs-"],[id^="st-"],[id^="rg-"]{scroll-margin-top:150px}
+@media (max-width:700px){[id^="en-"],[id^="rs-"],[id^="st-"],[id^="rg-"]{scroll-margin-top:110px}}
+.card.flash{animation:enFlash 1.6s ease}
