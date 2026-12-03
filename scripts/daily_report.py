@@ -109,15 +109,21 @@ def analytics():
     if not CF_TOKEN:
         return {"err": "chưa có khóa Cloudflare để đọc số liệu"}
     try:
-        f = lambda s: {"AND": [{"datetime_geq": s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
-                               {"datetime_leq": NOW.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
+        f = lambda s, e=None: {"AND": [{"datetime_geq": s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                               {"datetime_leq": (e or NOW).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
                                {"requestHost_in": [HOST, "niuphotditnem.pages.dev"]}, {"bot": 0}]}
         d = cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(START)})
         w = cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(START - dt.timedelta(days=6))})
         tv = lambda a: ((a["tot"] or [{}])[0].get("count", 0), (a["tot"] or [{}])[0].get("sum", {}).get("visits", 0))
         dv, dvis = tv(d); wv, wvis = tv(w)
+        m0 = START.replace(day=1)                                    # đầu tháng này (0h giờ VN)
+        p0 = (m0 - dt.timedelta(days=1)).replace(day=1)              # đầu tháng trước
+        mv, mvis = tv(cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(m0)}))
+        try: pv, pvis = tv(cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(p0, m0 - dt.timedelta(seconds=1))}))
+        except Exception: pv = pvis = None                           # dữ liệu cũ có thể vượt thời hạn lưu của gói miễn phí
         src = d if dvis else w
-        return {"dv": dv, "dvis": dvis, "wv": wv, "wvis": wvis, "week_only": not dvis,
+        return {"dv": dv, "dvis": dvis, "wv": wv, "wvis": wvis, "mv": mv, "mvis": mvis, "pv": pv, "pvis": pvis,
+                "mname": f"T{m0.month}", "pname": f"T{p0.month}", "week_only": not dvis,
                 "pages": [(page_name(x["dimensions"]["requestPath"]), x["count"]) for x in src["pages"][:5]],
                 "ctry": [(CTRY.get(x["dimensions"]["countryName"], x["dimensions"]["countryName"] or "?"), x["sum"]["visits"]) for x in src["ctry"]],
                 "dev": [(DEV.get(x["dimensions"]["deviceType"], x["dimensions"]["deviceType"] or "?"), x["sum"]["visits"]) for x in src["dev"]],
@@ -181,9 +187,16 @@ def main():
     if "err" in a:
         out.append("<i>" + h(a["err"]) + "</i>")
     else:
-        out.append(table([row("", "Hôm nay", "7 ngày", widths=[8, 8]),
-                          row("Lượt truy cập", num(a["dvis"]), num(a["wvis"]), widths=[8, 8]),
-                          row("Lượt xem trang", num(a["dv"]), num(a["wv"]), widths=[8, 8])]))
+        hp = a["pvis"] is not None
+        WD = [9, 10]
+        rows_t = [row("", "Truy cập", "Xem trang", widths=WD), row("Hôm nay", num(a["dvis"]), num(a["dv"]), widths=WD),
+                  row("7 ngày", num(a["wvis"]), num(a["wv"]), widths=WD), row(a["mname"].replace("T", "Tháng ") + "*", num(a["mvis"]), num(a["mv"]), widths=WD)]
+        if hp: rows_t.append(row(a["pname"].replace("T", "Tháng "), num(a["pvis"]), num(a["pv"]), widths=WD))
+        out.append(table(rows_t))
+        out.append("<i>* tính từ đầu tháng đến hôm nay.</i>")
+        if hp and a["pvis"]:
+            ch = (a["mvis"] - a["pvis"]) / a["pvis"] * 100
+            out.append(f"<i>Tháng này đến hôm nay: {num(a['mvis'])} lượt truy cập ({'+' if ch >= 0 else ''}{ch:.0f}% so với cả {a['pname'].replace('T', 'tháng ')}).</i>")
         note = " <i>(7 ngày qua)</i>" if a["week_only"] else ""
         for title, key in [("Trang xem nhiều", "pages"), ("Quốc gia", "ctry"), ("Thiết bị", "dev"), ("Đến từ", "ref")]:
             if a[key]:
