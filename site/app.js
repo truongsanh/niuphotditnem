@@ -1244,7 +1244,7 @@ function crumbs(){topH();var old=$("crumbs");if(old)old.remove();var m=$("main")
  else if(view==="doan"){var dg=doanG&&D.groups.filter(function(x){return x.id===doanG})[0];L=dg?[home,[C("do-an"),goCat("do-an")],[dg.name]]:[home,[C("do-an")]];}
  else if(view==="search")L=[home,["Kết quả tìm “"+(lastSearch||"")+"”"]];
  else if(view==="tools"){var tm=toolCat==="__gt"?"Giáo trình & sách chuyên ngành":toolCat?(TCAT[toolCat]||["",toolCat])[1]:"";L=tm?[["Dụng cụ học tập",function(){view="tools";toolCat=null;render();}],[tm]]:[["Dụng cụ học tập"]];}
- else if(view==="forum"){var isP=/^f/.test(forumP),f0=["Diễn đàn",function(){goForum("");}];L=isP?[f0,[forumCrumbTitle||"Bài viết"]]:forumP==="su-kien"||forumP==="tao-su-kien"?[f0,["Sự kiện – Talk – Workshop"]]:[f0,["Hỏi – Đáp"]];}
+ else if(view==="forum"){var f0=["Diễn đàn",function(){goForum("");}];L=/^f/.test(forumP)&&forumCrumbTitle?[f0,[forumCrumbTitle]]:[["Diễn đàn"]];}
  else{var N={mine:"Tài liệu của tôi",acc:"Tài khoản của tôi",contrib:"Đóng góp",about:"Tụi tui là ai",admin:"Quản trị web","khao-sat":"Khảo sát nhu cầu","thuc-nghiem":"Thực nghiệm tra cứu",review:"Duyệt bài"};L=[[N[view]||view]];}
  if(crumbTail&&L.length){var last=L[L.length-1];if(!last[1])last[1]=function(){window.scrollTo({top:0,behavior:"smooth"});crumbTail="";crumbs();};L.push([crumbTail]);}
  var nav=document.createElement("nav");nav.id="crumbs";nav.className="crumbs";nav.setAttribute("aria-label","Bạn đang ở");
@@ -1268,10 +1268,10 @@ function goForum(p){view="forum";forumP=p||"";render();window.scrollTo(0,0);}
 function forumBox(){var old=$("fbox");if(old)old.remove();if(!D||view==="forum"||view==="admin")return;
  var m=$("main");if(!m)return;var box=document.createElement("section");box.id="fbox";box.className="fbox2";
  var cat=view==="cat"?curCat:"";var cn=cat&&catById(cat)?catById(cat).t:"";
- box.innerHTML='<div class="fb-hd"><div><h3>💬 Diễn đàn Niu Phớt</h3><span>'+(cn?'Hỏi đáp về <b>'+esc(cn)+'</b> và các buổi talk, workshop sắp tới':'Hỏi đáp chuyên môn, talk online, workshop cùng cộng đồng kiến trúc')+'</span></div><div class="fb-act"><button class="btn p sm" data-f="ask" type="button">＋ Đặt câu hỏi</button><button class="btn sm" data-f="go" type="button">Vào diễn đàn →</button></div></div><div class="fb-cols"><div><h4>Câu hỏi mới</h4><div class="fb-q mut">Đang tải…</div></div><div><h4>Sự kiện sắp tới</h4><div class="fb-e mut">Đang tải…</div></div></div>';
+ box.innerHTML='<div class="fb-hd"><div><h3>💬 Diễn đàn Niu Phớt</h3><span>'+(cn?'Hỏi đáp về <b>'+esc(cn)+'</b> và các buổi talk, workshop sắp tới':'Nhóm chat chuyên môn, chủ đề thảo luận, talk – workshop cùng cộng đồng kiến trúc')+'</span></div><div class="fb-act"><button class="btn p sm" data-f="ask" type="button">＋ Chủ đề mới</button><button class="btn sm" data-f="go" type="button">Vào diễn đàn →</button></div></div><div class="fb-cols"><div><h4>Chủ đề đang bàn</h4><div class="fb-q mut">Đang tải…</div></div><div><h4>Sự kiện sắp tới</h4><div class="fb-e mut">Đang tải…</div></div></div>';
  var foot=m.lastElementChild;m.appendChild(box);
  box.querySelector('[data-f="go"]').onclick=function(){forumCat=cat;goForum("");};
- box.querySelector('[data-f="ask"]').onclick=function(){if(needLogin())return;forumCat=cat;goForum("hoi");};
+ box.querySelector('[data-f="ask"]').onclick=function(){if(needLogin())return;forumCat=cat;goForum("moi");};
  if(forumOff)return fbOffline(box);
  Promise.all([fGet("kind=q&limit=4&cat="+encodeURIComponent(cat)),fGet("kind=ev&limit=20")]).then(function(r){
   var Q=(r[0].items||[]),now=Date.now(),E=(r[1].items||[]).filter(function(e){return evTime(e.ev_start)>=now-3*3600e3}).sort(function(a,b){return evTime(a.ev_start)-evTime(b.ev_start)}).slice(0,2);
@@ -1279,56 +1279,84 @@ function forumBox(){var old=$("fbox");if(old)old.remove();if(!D||view==="forum"|
  }).catch(function(){forumOff=true;fbOffline(box);});}
 /* Bản không có máy chủ diễn đàn (bản trên Claude): vẫn hiện ô, bấm mở diễn đàn trên web public */
 function fbOffline(box){var U="https://niuphotdietnom.pages.dev/#/forum";
- box.querySelector(".fb-cols").innerHTML='<div><h4>Câu hỏi mới</h4><p class="mut fb-note">Xem và đặt câu hỏi trên web chính thức.</p></div><div><h4>Sự kiện sắp tới</h4><p class="mut fb-note">Talk, workshop online – xem lịch trên web chính thức.</p></div>';
- Array.prototype.forEach.call(box.querySelectorAll("[data-f]"),function(b){b.onclick=function(){window.open(U+(b.getAttribute("data-f")==="ask"?"/hoi":""),"_blank","noopener");};});}
+ box.querySelector(".fb-cols").innerHTML='<div><h4>Chủ đề đang bàn</h4><p class="mut fb-note">Vào trò chuyện và mở chủ đề trên web chính thức.</p></div><div><h4>Sự kiện sắp tới</h4><p class="mut fb-note">Talk, workshop online – xem lịch trên web chính thức.</p></div>';
+ Array.prototype.forEach.call(box.querySelectorAll("[data-f]"),function(b){b.onclick=function(){window.open(U+(b.getAttribute("data-f")==="ask"?"/moi":""),"_blank","noopener");};});}
 function paintFB(box,Q,E,gen){
- box.querySelector(".fb-q").outerHTML='<div class="fb-q">'+(Q.length?(gen?'<p class="mut fb-note">Chưa có câu hỏi ở danh mục này – câu hỏi mới nhất:</p>':'')+Q.map(function(x){return '<a href="#" class="fb-it" data-p="'+esc(x.id)+'"><b>'+esc(x.title)+'</b><span>'+(x.nans||0)+' trả lời · '+esc(fAgo(x.created))+'</span></a>'}).join(""):'<p class="mut">Chưa có câu hỏi nào. Hãy là người đầu tiên đặt câu hỏi!</p>')+'</div>';
+ box.querySelector(".fb-q").outerHTML='<div class="fb-q">'+(Q.length?(gen?'<p class="mut fb-note">Chưa có chủ đề ở danh mục này – chủ đề sôi nổi nhất:</p>':'')+Q.map(function(x){return '<a href="#" class="fb-it" data-p="'+esc(x.id)+'"><b>'+esc(x.title)+'</b><span>'+(x.nans||0)+' tin nhắn · '+esc(fAgo(x.lastm||x.created))+'</span></a>'}).join(""):'<p class="mut">Chưa có chủ đề nào. Hãy mở chủ đề đầu tiên!</p>')+'</div>';
  box.querySelector(".fb-e").outerHTML='<div class="fb-e">'+(E.length?E.map(function(e){var d=fDate(e.ev_start);return '<a href="#" class="fb-it fb-ev" data-p="'+esc(e.id)+'"><i>'+esc(d.slice(0,5))+'</i><b>'+esc(e.title)+'</b><span>'+esc(d.slice(11))+(e.ev_who?' · '+esc(e.ev_who):'')+'</span></a>'}).join(""):'<p class="mut">Chưa có sự kiện sắp tới.</p>')+'</div>';
  Array.prototype.forEach.call(box.querySelectorAll("[data-p]"),function(a){a.onclick=function(e){e.preventDefault();goForum(a.getAttribute("data-p"));};});}
-/* --- Trang diễn đàn --- */
+/* --- Trang diễn đàn kiểu nhóm chat: 3 hộp (chung · chủ đề · sự kiện) --- */
+var FROOM="f00000000000",FT={topics:[],cur:"",tab:"c1",timer:0,last:{}};
 function forumView(m){
- var tab=forumP==="su-kien"||forumP==="tao-su-kien"?"ev":"q",isPost=/^f[0-9a-f]{11}$/.test(forumP);
- var h='<div class="hero2"><h2>💬 Diễn đàn Niu Phớt</h2><p class="mut" style="margin:6px 0 0">Nơi sinh viên, giảng viên và kiến trúc sư hỏi đáp chuyên môn, cùng tham gia talk online, workshop.</p></div>';
- if(!isPost)h+='<div class="f-tabs"><button data-t="" class="'+(tab==="q"?"on":"")+'">❓ Hỏi – Đáp</button><button data-t="su-kien" class="'+(tab==="ev"?"on":"")+'">🎙 Sự kiện – Talk – Workshop</button></div>';
- h+='<div id="fmain" class="mut">Đang tải…</div><p class="mut f-rule">Quy tắc: tôn trọng, đúng chuyên môn, không quảng cáo, không chia sẻ tài liệu vi phạm bản quyền. Câu hỏi và trả lời của thành viên được duyệt trước khi hiện. Trả lời là ý kiến tham khảo – hãy đối chiếu văn bản gốc.</p>';
- m.innerHTML=h;
- Array.prototype.forEach.call(m.querySelectorAll(".f-tabs button"),function(b){b.onclick=function(){goForum(b.getAttribute("data-t"));};});
- if(isPost)return fPostView(m,forumP);
- if(tab==="ev")return fEvents(m);
- fQuestions(m);}
-function fQuestions(m){var box=$("fmain");
- var top='<div class="f-bar"><select id="fcat">'+catOpts(forumCat,"Tất cả danh mục")+'</select><button class="btn p" id="fask" type="button">＋ Đặt câu hỏi</button></div><div id="fform"></div><div id="flist"></div>';
- box.className="";box.innerHTML=top;
- $("fcat").onchange=function(){forumCat=this.value;fQuestions(m);};
- $("fask").onclick=function(){if(needLogin())return;fAskForm();};
- if(forumP==="hoi"&&ME)fAskForm();
- fGet("kind=q&limit=60&cat="+encodeURIComponent(forumCat)).then(function(j){var L=j.items||[];
-  $("flist").innerHTML=L.length?L.map(function(x){var c=catById(x.cat);return '<a href="#" class="card f-q" data-p="'+esc(x.id)+'"><div class="f-q-n"><b>'+(x.nans||0)+'</b><span>trả lời</span></div><div class="f-q-b"><h4>'+esc(x.title)+'</h4><div class="f-meta">'+(c?'<span class="bd b-ly">'+esc(c.ic||"")+' '+esc(c.t)+'</span>':'')+'<span>'+esc(x.uname||"Thành viên")+' · '+esc(fAgo(x.created))+'</span>'+(x.nlike?'<span>👍 '+x.nlike+'</span>':'')+'</div></div></a>'}).join(""):'<div class="card empty">Chưa có câu hỏi nào'+(forumCat?' trong danh mục này':'')+'. Bấm <b>Đặt câu hỏi</b> để bắt đầu!</div>';
-  Array.prototype.forEach.call(m.querySelectorAll("[data-p]"),function(a){a.onclick=function(e){e.preventDefault();goForum(a.getAttribute("data-p"));};});
- }).catch(function(){forumOff=true;box.innerHTML='<div class="card">Diễn đàn hoạt động trên web chính <a href="https://niuphotdietnom.pages.dev/#/forum" target="_blank" rel="noopener">niuphotdietnom.pages.dev</a>.</div>';});}
-function fAskForm(){var f=$("fform");if(!f)return;
- f.innerHTML='<div class="card f-form"><h4>Đặt câu hỏi</h4><label>Tiêu đề câu hỏi *</label><input id="fqt" maxlength="200" placeholder="Ví dụ: Cầu thang thoát nạn nhà 5 tầng cần rộng bao nhiêu?"><label>Danh mục</label><select id="fqc">'+catOpts(forumCat,"Chọn danh mục (không bắt buộc)")+'</select><label>Nội dung chi tiết</label><textarea id="fqb" rows="5" maxlength="5000" placeholder="Mô tả bối cảnh: loại công trình, quy mô, địa phương… càng rõ càng dễ được trả lời."></textarea><div class="f-row"><button class="btn p" id="fqs" type="button">Gửi câu hỏi</button><button class="btn" id="fqx" type="button">Hủy</button><span id="fqm" class="mut"></span></div></div>';
- $("fqt").focus();$("fqx").onclick=function(){f.innerHTML="";};
- $("fqs").onclick=function(){var b=this;b.disabled=true;$("fqm").textContent="Đang gửi…";
-  fPost({action:"ask",title:$("fqt").value,cat:$("fqc").value,body:$("fqb").value}).then(function(j){b.disabled=false;
-   if(j.error==="login"){needLogin();return;}
-   if(!j.ok){$("fqm").textContent=j.error||"Chưa gửi được.";return;}
-   f.innerHTML='<div class="card f-ok">✅ '+(j.status==="ok"?'Đã đăng câu hỏi.':'Đã gửi câu hỏi. Câu hỏi sẽ hiện sau khi được duyệt (thường trong ngày).')+'</div>';fQuestions($("main"));}).catch(function(){b.disabled=false;$("fqm").textContent="Chưa gửi được.";});};}
-function fPostView(m,id){var box=$("fmain");
- fGet("id="+id+"&t="+Date.now()).then(function(j){if(!j.ok){box.innerHTML='<div class="card">Không tìm thấy bài này (có thể đang chờ duyệt hoặc đã bị ẩn).</div>';return;}
-  var x=j.post,A=j.answers||[],mine=j.mine||{},liked=mine.liked||[],c=catById(x.cat),isEv=x.kind==="ev";
-  forumCrumbTitle=x.title;try{crumbs()}catch(e){}
-  var h='<p><a href="#" class="f-back">← '+(isEv?'Tất cả sự kiện':'Tất cả câu hỏi')+'</a></p>';
-  if(isEv){h+=fEvCard(x,true,mine);}
-  else{h+='<article class="card f-post"><h3>'+esc(x.title)+'</h3><div class="f-meta">'+(c?'<span class="bd b-ly">'+esc(c.ic||"")+' '+esc(c.t)+'</span>':'')+'<span>'+esc(x.uname||"Thành viên")+' · '+esc(fAgo(x.created))+'</span>'+(x.status!=="ok"?'<span class="bd b-cho">Chờ duyệt</span>':'')+'</div><div class="f-body">'+(x.body?fBody(x.body):'')+'</div><div class="f-row"><button class="btn sm f-like'+(liked.indexOf(x.id)>=0?' on':'')+'" data-l="'+esc(x.id)+'" type="button">👍 Hữu ích <b>'+(x.nlike||0)+'</b></button>'+(ME&&ME.admin?'<button class="btn sm" data-mod="'+esc(x.id)+'" data-s="an" type="button">Ẩn bài</button>':'')+'</div></article>';
-   h+='<h3 class="sv-s">'+A.length+' trả lời</h3>'+A.map(function(a){return '<div class="card f-ans'+(a.expert?' exp':'')+'"><div class="f-meta"><b>'+esc(a.uname||"Thành viên")+'</b>'+(a.expert?'<span class="bd b-ok">✓ Quản trị / chuyên gia</span>':'')+'<span>'+esc(fAgo(a.created))+'</span>'+(a.status!=="ok"?'<span class="bd b-cho">Chờ duyệt</span>':'')+'</div><div class="f-body">'+fBody(a.body)+'</div><div class="f-row"><button class="btn sm f-like'+(liked.indexOf(a.id)>=0?' on':'')+'" data-l="'+esc(a.id)+'" type="button">👍 <b>'+(a.nlike||0)+'</b></button>'+(ME&&ME.admin?'<button class="btn sm" data-mod="'+esc(a.id)+'" data-s="an" type="button">Ẩn</button>':'')+'</div></div>'}).join("");
-   h+='<div class="card f-form"><h4>Trả lời câu hỏi này</h4>'+(ME?'<textarea id="fab" rows="4" maxlength="5000" placeholder="Chia sẻ kinh nghiệm, dẫn văn bản hoặc tài liệu liên quan…"></textarea><div class="f-row"><button class="btn p" id="fas" type="button">Gửi trả lời</button><span id="fam" class="mut"></span></div>':'<p class="mut"><a href="#" id="falog">Đăng nhập</a> để trả lời.</p>')+'</div>';}
-  box.className="";box.innerHTML=h;
-  box.querySelector(".f-back").onclick=function(e){e.preventDefault();goForum(isEv?"su-kien":"");};
-  if($("falog"))$("falog").onclick=function(e){e.preventDefault();needLogin();};
-  if($("fas"))$("fas").onclick=function(){var b=this;b.disabled=true;$("fam").textContent="Đang gửi…";fPost({action:"answer",pid:id,body:$("fab").value}).then(function(r){b.disabled=false;if(!r.ok){$("fam").textContent=r.error||"Chưa gửi được.";return;}$("fam").textContent=r.status==="ok"?"Đã đăng.":"Đã gửi, trả lời sẽ hiện sau khi được duyệt.";$("fab").value="";if(r.status==="ok")fPostView(m,id);}).catch(function(){b.disabled=false;});};
-  fBind(box,function(){fPostView(m,id)});
- }).catch(function(){box.innerHTML='<div class="card">Diễn đàn hoạt động trên web chính niuphotdietnom.pages.dev.</div>';});}
+ var adm=ME&&ME.admin;
+ m.innerHTML='<div class="hero2 f-hero"><h2>💬 Diễn đàn Niu Phớt</h2><p class="mut">Trò chuyện như nhóm chat – hỏi nhanh ở hộp chung, bàn sâu trong từng chủ đề, theo dõi talk – workshop sắp tới.</p></div>'
+  +'<div class="f-mtabs" role="tablist"><button data-t="c1">💬 Chung</button><button data-t="c2">🧵 Chủ đề</button><button data-t="c3">🎙 Sự kiện</button></div>'
+  +'<div class="f-grid" id="fgrid">'
+  +'<section class="f-col f-c1"><header class="f-ch"><div><b>💬 Trao đổi chung</b><span>Hỏi nhanh, làm quen, chia sẻ</span></div></header><div class="f-msgs" id="fm1"><p class="mut f-load">Đang tải…</p></div>'+fInput("fi1","Nhắn cho mọi người…")+'</section>'
+  +'<section class="f-col f-c2"><header class="f-ch"><div><b>🧵 Chủ đề đang bàn</b><span>Chọn chủ đề để vào trao đổi</span></div><button class="btn p sm" id="fnt" type="button">＋ Chủ đề mới</button></header><div class="f-topics" id="ftp"></div><div class="f-ttl" id="ftt"></div><div class="f-msgs" id="fm2"></div>'+fInput("fi2","Góp ý vào chủ đề này…")+'</section>'
+  +'<section class="f-col f-c3"><header class="f-ch"><div><b>🎙 Sự kiện sắp tới</b><span>Talk · workshop · cinema</span></div>'+(adm?'<button class="btn p sm" id="fnew" type="button">＋ Tạo</button>':'')+'</header><div id="fform"></div><div class="f-evs" id="fev"><p class="mut f-load">Đang tải…</p></div></section>'
+  +'</div><p class="mut f-rule">Quy tắc: tôn trọng, đúng chuyên môn, không quảng cáo, không chia sẻ tài liệu vi phạm bản quyền. Tin có nhãn 🤖 là trợ lý AI của web, có thể sai – hãy đối chiếu văn bản gốc. Quản trị viên có thể ẩn tin vi phạm.</p>';
+ Array.prototype.forEach.call(m.querySelectorAll(".f-mtabs button"),function(b){b.onclick=function(){fTab(b.getAttribute("data-t"));};});
+ if($("fnew"))$("fnew").onclick=function(){fTab("c3");fEvForm(null);};
+ $("fnt").onclick=function(){if(needLogin())return;fNewTopic();};
+ fBindInput("fi1",function(){return FROOM;});fBindInput("fi2",function(){return FT.cur;});
+ FT.last={};fLoadMsgs("fm1",FROOM,true);
+ fGet("kind=q&limit=60&t="+Date.now()).then(function(j){FT.topics=j.items||[];var want=/^f[0-9a-f]{11}$/.test(forumP)&&FT.topics.some(function(t){return t.id===forumP})?forumP:(FT.topics[0]||{}).id||"";fTopics();if(want)fPick(want,true);else fEmptyTopic();if(forumP==="moi"&&ME)fNewTopic();if(want&&want===forumP)fTab("c2");})
+  .catch(function(){$("ftp").innerHTML='<p class="mut f-load">Diễn đàn hoạt động trên web chính niuphotdietnom.pages.dev.</p>';});
+ fEvents();
+ fTab(forumP==="su-kien"||forumP==="tao-su-kien"?"c3":/^f/.test(forumP)||forumP==="moi"?"c2":"c1");
+ clearInterval(FT.timer);FT.timer=setInterval(function(){if(view!=="forum"){clearInterval(FT.timer);return;}if(document.hidden)return;fLoadMsgs("fm1",FROOM);if(FT.cur)fLoadMsgs("fm2",FT.cur);},6000);}
+function fTab(t){FT.tab=t;var g=$("fgrid");if(g)g.setAttribute("data-tab",t);Array.prototype.forEach.call(document.querySelectorAll(".f-mtabs button"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===t);});}
+function fInput(id,ph){return ME?'<form class="f-in" id="'+id+'"><textarea rows="1" maxlength="2000" placeholder="'+ph+'"></textarea><button class="btn p" type="submit" aria-label="Gửi">➤</button></form>'
+  :'<div class="f-in f-in-lg"><button class="btn p" type="button" data-login="1">Đăng nhập để nhắn tin</button></div>';}
+function fBindInput(id,pid){var f=$(id);if(!f){Array.prototype.forEach.call(document.querySelectorAll("[data-login]"),function(x){x.onclick=function(){needLogin();};});return;}
+ var ta=f.querySelector("textarea");
+ ta.oninput=function(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,120)+"px";};
+ ta.onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit?f.requestSubmit():f.onsubmit(e);}};
+ f.onsubmit=function(e){e&&e.preventDefault&&e.preventDefault();var v=ta.value.trim(),p=pid();if(!v||!p)return;var bt=f.querySelector("button");bt.disabled=true;
+  fPost({action:"answer",pid:p,body:v}).then(function(r){bt.disabled=false;if(r.error==="login")return needLogin();if(!r.ok){alert(r.error||"Chưa gửi được.");return;}ta.value="";ta.style.height="auto";fLoadMsgs(id==="fi1"?"fm1":"fm2",p,false,true);if(id==="fi2"){FT.topics.forEach(function(t){if(t.id===p){t.nans=(+t.nans||0)+1;t.lastm=new Date().toISOString();}});}}).catch(function(){bt.disabled=false;});};}
+function fAv(x){var n=String(x.uname||"?").trim(),c=x.isbot?"🤖":(n[0]||"?").toUpperCase();return x.uavatar&&!x.isbot?'<img class="f-av" src="'+esc(x.uavatar)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="f-av'+(x.isbot?' bot':'')+'">'+esc(c)+'</span>';}
+function fMsg(x){var t=Date.parse(x.created),hh=t?new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"";
+ return '<div class="f-m'+(x.mine?' me':'')+(x.isbot?' bot':'')+'" data-id="'+esc(x.id)+'">'+(x.mine?'':fAv(x))+'<div class="f-bub"><div class="f-who">'+(x.mine?'Bạn':esc(x.uname||"Thành viên"))+(x.isbot?' <i class="f-tag bot">Trợ lý AI</i>':x.expert?' <i class="f-tag adm">Quản trị</i>':'')+'<time title="'+esc(fDate(x.created))+'">'+esc(hh)+'</time>'+(ME&&ME.admin?'<button class="f-hide" data-hide="'+esc(x.id)+'" type="button" title="Ẩn tin này">Ẩn</button>':'')+'</div><div class="f-txt">'+esc(x.body).replace(/\n/g,"<br>")+'</div></div></div>';}
+function fLoadMsgs(box,pid,first,force){var el=$(box);if(!el||!pid)return;var key=box+pid,after=first?"":(FT.last[key]||"");
+ fetch("/api/forum?msgs="+encodeURIComponent(pid)+"&after="+encodeURIComponent(after)+"&t="+Date.now()).then(function(r){return r.json()}).then(function(j){if($(box)!==el||(box==="fm2"&&pid!==FT.cur))return;var L=j.items||[];
+  if(first||!FT.last[key]){el.innerHTML=L.length?fDays(L):'<p class="mut f-load">Chưa có tin nhắn. Hãy mở lời trước nhé!</p>';}
+  else if(L.length){var near=el.scrollHeight-el.scrollTop-el.clientHeight<120;var ld=el.querySelector(".f-load");if(ld)ld.remove();L=L.filter(function(x){return !el.querySelector('[data-id="'+x.id+'"]')});el.insertAdjacentHTML("beforeend",L.map(fMsg).join(""));if(!near&&!force)return fNewBadge(el);}
+  if(L.length)FT.last[key]=(j.items[j.items.length-1]||{}).created||FT.last[key];else if(first)FT.last[key]=FT.last[key]||"";
+  el.scrollTop=el.scrollHeight;fBindHide(el);})
+ .catch(function(){if(first)el.innerHTML='<p class="mut f-load">Diễn đàn hoạt động trên web chính niuphotdietnom.pages.dev.</p>';});}
+function fDays(L){var h="",d0="";L.forEach(function(x){var t=Date.parse(x.created),d=t?new Date(t).toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit"}):"";if(d&&d!==d0){h+='<div class="f-day"><span>'+esc(d)+'</span></div>';d0=d;}h+=fMsg(x);});return h;}
+function fNewBadge(el){var b=el.parentNode.querySelector(".f-newb");if(!b){b=document.createElement("button");b.type="button";b.className="f-newb";b.textContent="↓ Có tin mới";b.onclick=function(){el.scrollTop=el.scrollHeight;b.remove();};el.parentNode.appendChild(b);}fBindHide(el);}
+function fBindHide(el){Array.prototype.forEach.call(el.querySelectorAll("[data-hide]"),function(b){b.onclick=function(){if(!confirm("Ẩn tin nhắn này?"))return;fPost({action:"mod",id:b.getAttribute("data-hide"),status:"an"}).then(function(r){if(r.ok){var m=b.closest(".f-m");m&&m.remove();}});};});}
+function fTopics(){var el=$("ftp");if(!el)return;var T=FT.topics;
+ el.innerHTML=T.length?T.map(function(t){var c=catById(t.cat);return '<button type="button" class="f-tp'+(t.id===FT.cur?' on':'')+'" data-tp="'+esc(t.id)+'" title="'+esc(t.title)+'"><b>'+esc(t.title)+'</b><span>'+(c?esc(c.ic||"")+' ':'')+(+t.nans||0)+' tin · '+esc(fAgo(t.lastm||t.created))+'</span></button>'}).join(""):'<p class="mut f-load">Chưa có chủ đề nào – bấm "＋ Chủ đề mới".</p>';
+ Array.prototype.forEach.call(el.querySelectorAll("[data-tp]"),function(b){b.onclick=function(){fPick(b.getAttribute("data-tp"));};});}
+function fPick(id,quiet){var t=FT.topics.filter(function(x){return x.id===id})[0];if(!t)return;FT.cur=id;forumP=id;forumCrumbTitle=t.title;
+ Array.prototype.forEach.call(document.querySelectorAll(".f-tp"),function(b){b.classList.toggle("on",b.getAttribute("data-tp")===id);});
+ var on=document.querySelector('.f-tp.on');if(on&&on.scrollIntoView&&!quiet)on.scrollIntoView({block:"nearest",inline:"nearest"});
+ var c=catById(t.cat);$("ftt").innerHTML='<h4>'+esc(t.title)+'</h4><span>'+(c?esc((c.ic||"")+" "+c.t)+' · ':'')+'Mở bởi '+esc(t.uname||"Thành viên")+(t.isbot?' (trợ lý AI)':'')+'</span>'+(ME&&ME.admin?'<button class="f-hide" data-tpmod="'+esc(id)+'" type="button">Ẩn chủ đề</button>':'');
+ var b=$("ftt").querySelector("[data-tpmod]");if(b)b.onclick=function(){if(!confirm("Ẩn cả chủ đề này?"))return;fPost({action:"mod",id:id,status:"an"}).then(function(){goForum("");});};
+ var nb=document.querySelector(".f-c2 .f-newb");if(nb)nb.remove();
+ $("fm2").innerHTML='<p class="mut f-load">Đang tải…</p>';fLoadMsgs("fm2",id,true);
+ if(!quiet){fTab("c2");try{pushNav()}catch(e){}}try{crumbs()}catch(e){}}
+function fEmptyTopic(){$("ftt").innerHTML="";$("fm2").innerHTML='<p class="mut f-load">Chọn một chủ đề ở trên để xem trao đổi.</p>';}
+function fNewTopic(){fTab("c2");var t=$("ftt");t.innerHTML='<form class="f-form f-nt" id="fntf"><label>Tên chủ đề *</label><input id="fnt_t" maxlength="160" placeholder="Ví dụ: Cách bố trí thang thoát nạn cho nhà 9 tầng"><label>Danh mục liên quan</label><select id="fnt_c">'+catOpts(forumCat||"","Không chọn")+'</select><label>Tin mở đầu</label><textarea id="fnt_b" rows="3" maxlength="2000" placeholder="Bạn muốn mọi người cùng bàn điều gì?"></textarea><div class="f-row"><button class="btn p" type="submit">Mở chủ đề</button><button class="btn" type="button" id="fnt_x">Hủy</button><span class="mut" id="fnt_m"></span></div></form>';
+ $("fm2").innerHTML="";$("fnt_t").focus();
+ $("fnt_x").onclick=function(){FT.cur?fPick(FT.cur,true):fEmptyTopic();};
+ $("fntf").onsubmit=function(e){e.preventDefault();var ti=$("fnt_t").value.trim(),bd=$("fnt_b").value.trim(),bt=this.querySelector("button");bt.disabled=true;
+  fPost({action:"ask",title:ti,cat:$("fnt_c").value,body:""}).then(function(r){if(!r.ok){bt.disabled=false;$("fnt_m").textContent=r.error==="login"?"Cần đăng nhập.":(r.error||"Chưa tạo được.");return;}
+   var done=function(){forumCache={};fGet("kind=q&limit=60&t="+Date.now()).then(function(j){FT.topics=j.items||[];fTopics();fPick(r.id);});};
+   bd?fPost({action:"answer",pid:r.id,body:bd}).then(done,done):done();}).catch(function(){bt.disabled=false;});};}
+function fEvents(){var box=$("fev");if(!box)return;
+ fGet("kind=ev&limit=100&t="+Date.now()).then(function(j){var L=j.items||[],now=Date.now();
+  var U=L.filter(function(e){return evTime(e.ev_start)>=now-3*3600e3}).sort(function(a,b){return evTime(a.ev_start)-evTime(b.ev_start)}),P=L.filter(function(e){return evTime(e.ev_start)<now-3*3600e3});
+  var h=U.length?U.map(function(e){return fEvCard(e,e.id===forumP)}).join(""):'<p class="mut f-load">Chưa có sự kiện sắp tới. Bấm ☆ Quan tâm khi có sự kiện để được nhắc trước 24 giờ.</p>';
+  if(P.length)h+='<div class="f-day"><span>Đã diễn ra – xem lại</span></div>'+P.map(function(e){return fEvCard(e,e.id===forumP)}).join("");
+  box.innerHTML=h;fBind(box,fEvents);
+  if(L.some(function(e){return e.id===forumP})){fTab("c3");var o=box.querySelector(".f-ev.open");o&&o.scrollIntoView({block:"nearest"});}
+  Array.prototype.forEach.call(box.querySelectorAll(".f-open"),function(a){a.style.display="none";});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-edit]"),function(b){b.onclick=function(){var e=L.filter(function(x){return x.id===b.getAttribute("data-edit")})[0];fEvForm(e);};});
+ }).catch(function(){box.innerHTML='<p class="mut f-load">Diễn đàn hoạt động trên web chính niuphotdietnom.pages.dev.</p>';});}
 function fBind(box,reload){
  Array.prototype.forEach.call(box.querySelectorAll(".f-like"),function(b){b.onclick=function(){if(needLogin())return;fPost({action:"like",id:b.getAttribute("data-l")}).then(function(r){if(r.ok){b.classList.toggle("on",r.liked);b.querySelector("b").textContent=r.n;}});};});
  Array.prototype.forEach.call(box.querySelectorAll(".f-rsvp"),function(b){b.onclick=function(){if(needLogin())return;var id=b.getAttribute("data-r");fPost({action:"rsvp",id:id}).then(function(r){if(!r.ok)return;b.classList.toggle("on",r.on);b.innerHTML=(r.on?"★ Đã quan tâm":"☆ Quan tâm")+' <b>'+r.n+'</b>';evRemember(id,b.getAttribute("data-t"),b.getAttribute("data-s"),r.on);});};});
@@ -1338,20 +1366,8 @@ function evRemember(id,t,st,on){try{var L=JSON.parse(localStorage.getItem("nd_ev
 function fEvCard(e,open,mine){var t=evTime(e.ev_start),up=t>=Date.now()-3*3600e3,d=fDate(e.ev_start),on=mine&&mine.rsvp;
  return '<article class="card f-ev'+(open?' open':'')+(up?'':' past')+'"><div class="f-evtog"><div class="f-date"><b>'+esc(d.slice(0,2))+'</b><span>Th'+esc(d.slice(3,5))+'</span></div><div class="f-ev-b"><h4>'+esc(e.title)+'</h4><div class="f-meta"><span>🕘 '+esc(d.slice(11))+(e.ev_end?' – '+esc(fDate(e.ev_end).slice(11)):'')+'</span>'+(e.ev_who?'<span>🎤 '+esc(e.ev_who)+'</span>':'')+(e.ev_place?'<span>📍 '+esc(e.ev_place)+'</span>':'')+'<span>'+(up?'Sắp diễn ra':'Đã diễn ra')+'</span></div></div></div>'
   +'<div class="f-ev-more">'+(e.body?'<div class="f-body">'+fBody(e.body)+'</div>':'')+'<div class="f-row">'+(up&&e.ev_link?'<a class="btn p sm" href="'+esc(e.ev_link)+'" target="_blank" rel="noopener">▶ Tham gia / xem trực tiếp</a>':'')+(e.ev_rec?'<a class="btn sm" href="'+esc(e.ev_rec)+'" target="_blank" rel="noopener">🎬 Xem lại</a>':'')+(up?'<button class="btn sm f-rsvp'+(on?' on':'')+'" data-r="'+esc(e.id)+'" data-t="'+esc(e.title)+'" data-s="'+esc(e.ev_start)+'" type="button">'+(on?"★ Đã quan tâm":"☆ Quan tâm")+' <b>'+(e.nrsvp||0)+'</b></button>':'')+(open?'':'<a href="#" class="f-open" data-p="'+esc(e.id)+'">Trang sự kiện →</a>')+(ME&&ME.admin?'<button class="btn sm" data-edit="'+esc(e.id)+'" type="button">✎ Sửa</button><button class="btn sm" data-mod="'+esc(e.id)+'" data-s="an" type="button">Ẩn</button>':'')+'</div></div></article>';}
-function fEvents(m){var box=$("fmain");
- box.className="";box.innerHTML=(ME&&ME.admin?'<div class="f-bar"><span class="mut">Bạn là quản trị viên – có thể tạo sự kiện.</span><button class="btn p" id="fnew" type="button">＋ Tạo sự kiện</button></div><div id="fform"></div>':'')+'<div id="flist" class="mut">Đang tải…</div>';
- if($("fnew"))$("fnew").onclick=function(){fEvForm(null);};
- if(forumP==="tao-su-kien"&&ME&&ME.admin)fEvForm(null);
- fGet("kind=ev&limit=100&t="+Date.now()).then(function(j){var L=j.items||[],now=Date.now();
-  var U=L.filter(function(e){return evTime(e.ev_start)>=now-3*3600e3}).sort(function(a,b){return evTime(a.ev_start)-evTime(b.ev_start)}),P=L.filter(function(e){return evTime(e.ev_start)<now-3*3600e3});
-  var h='<h3 class="sv-s">Sắp diễn ra ('+U.length+')</h3>'+(U.length?U.map(function(e){return fEvCard(e,false)}).join(""):'<div class="card empty">Chưa có sự kiện sắp tới. Theo dõi diễn đàn để không bỏ lỡ các buổi talk, workshop, cinema.</div>');
-  if(P.length)h+='<h3 class="sv-s">Đã diễn ra – xem lại</h3>'+P.map(function(e){return fEvCard(e,false)}).join("");
-  $("flist").className="";$("flist").innerHTML=h;fBind($("flist"),function(){fEvents(m)});
-  Array.prototype.forEach.call(m.querySelectorAll(".f-open"),function(a){a.onclick=function(e){e.preventDefault();goForum(a.getAttribute("data-p"));};});
-  Array.prototype.forEach.call(m.querySelectorAll("[data-edit]"),function(b){b.onclick=function(){var e=L.filter(function(x){return x.id===b.getAttribute("data-edit")})[0];fEvForm(e);window.scrollTo({top:0,behavior:"smooth"});};});
- }).catch(function(){box.innerHTML='<div class="card">Diễn đàn hoạt động trên web chính niuphotdietnom.pages.dev.</div>';});}
 function fEvForm(e){var f=$("fform");if(!f)return;e=e||{};var v=function(k){return esc(e[k]||"")};
- f.innerHTML='<div class="card f-form"><h4>'+(e.id?'Sửa sự kiện':'Tạo sự kiện mới')+'</h4><label>Tên sự kiện *</label><input id="ft" maxlength="200" value="'+v("title")+'" placeholder="Ví dụ: Talk – Kiến trúc nhiệt đới cho nhà phố Việt Nam">'
+ f.innerHTML='<div class="f-form"><h4>'+(e.id?'Sửa sự kiện':'Tạo sự kiện mới')+'</h4><label>Tên sự kiện *</label><input id="ft" maxlength="200" value="'+v("title")+'" placeholder="Ví dụ: Talk – Kiến trúc nhiệt đới cho nhà phố Việt Nam">'
   +'<div class="f-2"><div><label>Bắt đầu *</label><input id="fs" type="datetime-local" value="'+v("ev_start")+'"></div><div><label>Kết thúc</label><input id="fe" type="datetime-local" value="'+v("ev_end")+'"></div></div>'
   +'<label>Người trình bày / khách mời</label><input id="fw" maxlength="300" value="'+v("ev_who")+'" placeholder="KTS. … , TS. …">'
   +'<div class="f-2"><div><label>Hình thức / địa điểm</label><input id="fpl" maxlength="200" value="'+v("ev_place")+'" placeholder="Online – YouTube Live / Google Meet / Zoom"></div><div><label>Danh mục liên quan</label><select id="fc">'+catOpts(e.cat||"","Không chọn")+'</select></div></div>'
@@ -1360,7 +1376,7 @@ function fEvForm(e){var f=$("fform");if(!f)return;e=e||{};var v=function(k){retu
   +'<label>Giới thiệu</label><textarea id="fb" rows="4" maxlength="5000">'+v("body")+'</textarea><div class="f-row"><button class="btn p" id="fsv" type="button">'+(e.id?'Lưu':'Đăng sự kiện')+'</button><button class="btn" id="fx" type="button">Hủy</button><span id="fm" class="mut"></span></div></div>';
  $("fx").onclick=function(){f.innerHTML="";};
  $("fsv").onclick=function(){var b=this;b.disabled=true;var g=function(i){return $(i).value};
-  fPost({action:e.id?"edit":"event",id:e.id||"",title:g("ft"),ev_start:g("fs"),ev_end:g("fe"),ev_who:g("fw"),ev_place:g("fpl"),cat:g("fc"),ev_link:g("fl"),ev_rec:g("fr"),body:g("fb")}).then(function(r){b.disabled=false;if(!r.ok){$("fm").textContent=r.error||"Chưa lưu được.";return;}f.innerHTML='<div class="card f-ok">✅ Đã lưu sự kiện.</div>';fEvents($("main"));}).catch(function(){b.disabled=false;});};}
+  fPost({action:e.id?"edit":"event",id:e.id||"",title:g("ft"),ev_start:g("fs"),ev_end:g("fe"),ev_who:g("fw"),ev_place:g("fpl"),cat:g("fc"),ev_link:g("fl"),ev_rec:g("fr"),body:g("fb")}).then(function(r){b.disabled=false;if(!r.ok){$("fm").textContent=r.error||"Chưa lưu được.";return;}f.innerHTML='<div class="f-ok">✅ Đã lưu sự kiện.</div>';fEvents();}).catch(function(){b.disabled=false;});};}
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'

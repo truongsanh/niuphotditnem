@@ -143,6 +143,7 @@ export class ResearchStore extends DurableObject {
     // Diễn đàn: câu hỏi (kind q) và sự kiện (kind ev); trả lời; lượt "hữu ích"; đăng ký quan tâm sự kiện
     this.sql.exec("CREATE TABLE IF NOT EXISTS fposts (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, body TEXT, status TEXT, created TEXT, ev_start TEXT, ev_end TEXT, ev_link TEXT, ev_place TEXT, ev_who TEXT, ev_rec TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS fans (id TEXT PRIMARY KEY, pid TEXT, uid TEXT, body TEXT, status TEXT, created TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fmeta (k TEXT PRIMARY KEY, v TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS flikes (tid TEXT, uid TEXT, PRIMARY KEY (tid, uid))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS frsvp (eid TEXT, uid TEXT, PRIMARY KEY (eid, uid))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, url TEXT, note TEXT, src TEXT, by TEXT, status TEXT, created TEXT)");
@@ -252,16 +253,51 @@ export class ResearchStore extends DurableObject {
     if (p === "/all") return new Response("[" + [...this.sql.exec("SELECT body FROM rec ORDER BY ts")].map(r => r.body).join(",") + "]");
     return new Response("not found", { status: 404 });
   }
+  forumSeed() {
+    if ([...this.sql.exec("SELECT 1 FROM fmeta WHERE k = 'seed1'")].length) return;
+    const B = "bot-niuphot", t0 = Date.now() - 6 * 3600e3; let i = 0;
+    const ts = () => new Date(t0 + (i++) * 7 * 60e3).toISOString();
+    this.sql.exec("INSERT OR IGNORE INTO users (uid, provider, pid, name, email, avatar, created, last) VALUES (?, 'bot', ?, ?, '', '', ?, ?)", B, B, "Trợ lý Niu Phớt", ts(), ts());
+    const post = (id, cat, title) => this.sql.exec("INSERT OR IGNORE INTO fposts (id, uid, kind, cat, title, body, status, created) VALUES (?, ?, ?, ?, ?, '', 'ok', ?)", id, B, id === "f00000000000" ? "room" : "q", cat, title, ts());
+    const msg = (pid, body) => this.sql.exec("INSERT INTO fans (id, pid, uid, body, status, created) VALUES (?, ?, ?, ?, 'ok', ?)", "a" + crypto.randomUUID().replace(/-/g, "").slice(0, 11), pid, B, body, ts());
+    post("f00000000000", "", "Trao đổi chung");
+    msg("f00000000000", "Chào mọi người 👋 Mình là Trợ lý Niu Phớt – trợ lý AI của web. Đây là phòng trò chuyện chung: hỏi nhanh, chia sẻ kinh nghiệm học tập, đồ án, công việc kiến trúc.");
+    msg("f00000000000", "Muốn bàn sâu một vấn đề thì bấm \"＋ Chủ đề mới\" ở hộp giữa, mọi người sẽ vào trao đổi riêng chủ đề đó. Các buổi talk, workshop sắp tới nằm ở hộp bên phải.");
+    msg("f00000000000", "Mình là AI nên có thể sai – với số liệu quy chuẩn, mọi người luôn đối chiếu văn bản gốc ở danh mục 2 nhé. Làm quen chút: bạn đang học hay làm ở mảng nào – nhà ở, công trình công cộng, quy hoạch hay nội thất? 😊");
+    const T = [
+      ["f00000000001", "do-an", "Chọn đề tài đồ án tốt nghiệp: bắt đầu từ đâu?", [
+        "Mở chủ đề cho các bạn sắp làm đồ án tốt nghiệp. Gợi ý 3 bước mình hay thấy hiệu quả: (1) chọn loại công trình gắn với một nhu cầu có thật; (2) chọn khu đất có thể đến khảo sát; (3) gom sớm các quy chuẩn, tiêu chuẩn liên quan đến loại công trình đó.",
+        "Ở web, vào Tra cứu → danh mục 1 → chọn nhóm công trình là thấy nguyên lý, văn bản và giáo trình của nhóm đó. Danh mục 4 có đồ án tham khảo.",
+        "Bạn đang chọn đề tài gì, vướng ở khâu nào? Cứ chia sẻ, mọi người cùng góp ý."]],
+      ["f00000000002", "van-ban", "QCVN 06:2022/BXD – những chỗ hay vướng khi làm đồ án", [
+        "QCVN 06:2022/BXD là quy chuẩn về an toàn cháy cho nhà và công trình, có Sửa đổi 1:2023 ban hành kèm Thông tư 09/2023/TT-BXD. Khi dùng nhớ đọc cả bản sửa đổi.",
+        "Những phần sinh viên hay phải xem lại: số lượng và bố trí lối ra thoát nạn, chiều dài đường thoát nạn, loại buồng thang bộ, khoảng cách giữa các nhà. Con số cụ thể phụ thuộc nhóm nguy hiểm cháy theo công năng – nên tra đúng bảng trong văn bản gốc.",
+        "Ai từng bị thầy cô sửa phần thoát nạn thì chia sẻ kinh nghiệm cho mọi người với nhé."]],
+      ["f00000000003", "the-loai", "Nhà phố thông gió tự nhiên: giếng trời đặt ở đâu?", [
+        "Nhà phố ống ở Việt Nam thường sâu và hẹp, nên giếng trời và khoảng thông tầng gần như là \"phổi\" của ngôi nhà.",
+        "Vài nguyên tắc chung: tạo đường gió xuyên suốt từ mặt tiền tới giếng trời; giếng trời thường đặt giữa nhà hoặc gần thang để vừa lấy sáng vừa hút gió nóng lên cao; có mái che mưa nhưng vẫn thoát được khí nóng.",
+        "Mọi người đã thử phương án nào – giếng trời giữa nhà, cuối nhà hay kết hợp với thang?"]],
+      ["f00000000004", "cong-nghe", "Revit, SketchUp hay Rhino cho sinh viên năm 2–3?", [
+        "Câu hỏi muôn thuở 😄 Mỗi phần mềm mạnh một kiểu: SketchUp dựng ý tưởng nhanh; Revit theo hướng BIM, ra hồ sơ kỹ thuật; Rhino (kèm Grasshopper) mạnh về hình khối tự do và thiết kế tham số.",
+        "Bạn đang dùng phần mềm nào cho đồ án, và trường bạn yêu cầu gì?"]],
+      ["f00000000005", "vat-lieu", "Vật liệu địa phương cho nhà ở nông thôn", [
+        "Chủ đề cho ai quan tâm vật liệu địa phương: tre, đất, gạch không nung, đá ong… Ưu điểm là rẻ, sẵn có, hợp khí hậu; khó khăn là độ bền, bảo trì và thợ có tay nghề.",
+        "Ai đã gặp công trình thực tế dùng vật liệu địa phương thì chia sẻ ảnh hoặc kinh nghiệm với nhé (nhớ ghi nguồn ảnh)."]]];
+    for (const [id, cat, title, ms] of T) { post(id, cat, title); for (const m of ms) msg(id, m); }
+    this.sql.exec("INSERT INTO fmeta (k, v) VALUES ('seed1', ?)", new Date().toISOString());
+  }
+
   async forum(p, request, J, rnd, now) {
     const q = new URL(request.url).searchParams;
     const b = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+    this.forumSeed();
     const isAdm = (uid) => !!uid && [...this.sql.exec("SELECT 1 FROM admins WHERE uid = ?", uid)].length > 0;
     const S = (v, n) => String(v || "").trim().slice(0, n);
-    const postCols = "p.id, p.kind, p.cat, p.title, p.body, p.status, p.created, p.ev_start, p.ev_end, p.ev_link, p.ev_place, p.ev_who, p.ev_rec, u.name AS uname, u.avatar AS uavatar, " +
-      "(SELECT COUNT(*) FROM fans a WHERE a.pid = p.id AND a.status = 'ok') AS nans, (SELECT COUNT(*) FROM flikes l WHERE l.tid = p.id) AS nlike, (SELECT COUNT(*) FROM frsvp r WHERE r.eid = p.id) AS nrsvp";
+    const postCols = "p.id, p.kind, p.cat, p.title, p.body, p.status, p.created, p.ev_start, p.ev_end, p.ev_link, p.ev_place, p.ev_who, p.ev_rec, u.name AS uname, u.avatar AS uavatar, (p.uid LIKE 'bot-%') AS isbot, " +
+      "(SELECT MAX(a.created) FROM fans a WHERE a.pid = p.id AND a.status = 'ok') AS lastm, (SELECT COUNT(*) FROM fans a WHERE a.pid = p.id AND a.status = 'ok') AS nans, (SELECT COUNT(*) FROM flikes l WHERE l.tid = p.id) AS nlike, (SELECT COUNT(*) FROM frsvp r WHERE r.eid = p.id) AS nrsvp";
     if (p === "/f/list") {
       const kind = q.get("kind") === "ev" ? "ev" : "q", cat = q.get("cat") || "", lim = Math.min(+q.get("limit") || 30, 100);
-      const order = kind === "ev" ? "p.ev_start DESC" : "p.created DESC";
+      const order = kind === "ev" ? "p.ev_start DESC" : "COALESCE(lastm, p.created) DESC";
       return J({ ok: true, items: [...this.sql.exec(`SELECT ${postCols} FROM fposts p LEFT JOIN users u ON u.uid = p.uid WHERE p.kind = ? AND p.status = 'ok' AND (? = '' OR p.cat = ?) ORDER BY ${order} LIMIT ?`, kind, cat, cat, lim)] });
     }
     if (p === "/f/get") {
@@ -278,7 +314,7 @@ export class ResearchStore extends DurableObject {
       if (kind === "ev" && !adm) return J({ ok: false, error: "forbidden" }, 403);
       const n = [...this.sql.exec("SELECT COUNT(*) AS n FROM fposts WHERE uid = ? AND created > ?", b.uid, new Date(Date.now() - 3600e3).toISOString())][0].n;
       if (n >= 10 && !adm) return J({ ok: false, error: "limit" }, 429);
-      const id = "f" + rnd().slice(0, 11), st = adm ? "ok" : "cho";
+      const id = "f" + rnd().slice(0, 11), st = "ok";   // chủ đề hiện ngay; quản trị viên ẩn được
       this.sql.exec("INSERT INTO fposts (id, uid, kind, cat, title, body, status, created, ev_start, ev_end, ev_link, ev_place, ev_who, ev_rec) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         id, b.uid, kind, S(b.cat, 40), S(b.title, 200), S(b.body, 5000), st, now(), S(b.ev_start, 30), S(b.ev_end, 30), S(b.ev_link, 400), S(b.ev_place, 200), S(b.ev_who, 300), S(b.ev_rec, 400));
       return J({ ok: true, id, status: st });
@@ -292,10 +328,17 @@ export class ResearchStore extends DurableObject {
       if (!b.uid) return J({ ok: false, error: "login" }, 401);
       const post = [...this.sql.exec("SELECT id, title, uid FROM fposts WHERE id = ? AND status = 'ok'", b.pid || "")][0];
       if (!post) return J({ ok: false }, 404);
-      const body = S(b.body, 5000); if (body.length < 2) return J({ ok: false, error: "body" }, 400);
-      const id = "a" + rnd().slice(0, 11), st = isAdm(b.uid) ? "ok" : "cho";
+      const body = S(b.body, 2000); if (body.length < 1) return J({ ok: false, error: "body" }, 400);
+      const adm = isAdm(b.uid), k = [...this.sql.exec("SELECT COUNT(*) AS n FROM fans WHERE uid = ? AND created > ?", b.uid, new Date(Date.now() - 300e3).toISOString())][0].n;
+      if (k >= 20 && !adm) return J({ ok: false, error: "limit" }, 429);
+      const id = "a" + rnd().slice(0, 11), st = "ok";      // tin nhắn hiện ngay như nhóm chat
       this.sql.exec("INSERT INTO fans (id, pid, uid, body, status, created) VALUES (?, ?, ?, ?, ?, ?)", id, post.id, b.uid, body, st, now());
       return J({ ok: true, id, status: st, title: post.title });
+    }
+    if (p === "/f/msgs") {                       // tin nhắn của phòng chung / một chủ đề, cũ → mới
+      const pid = q.get("pid") || "", uid = q.get("uid") || "", after = q.get("after") || "";
+      const rows = [...this.sql.exec("SELECT a.id, a.body, a.created, (a.uid LIKE 'bot-%') AS isbot, (a.uid = ?) AS mine, u.name AS uname, u.avatar AS uavatar, (SELECT 1 FROM admins x WHERE x.uid = a.uid) AS expert FROM fans a LEFT JOIN users u ON u.uid = a.uid WHERE a.pid = ? AND a.status = 'ok' AND a.created > ? ORDER BY a.created DESC LIMIT 120", uid, pid, after)].reverse();
+      return J({ ok: true, items: rows });
     }
     if (p === "/f/like") {
       if (!b.uid || !b.id) return J({ ok: false }, 400);
@@ -371,6 +414,7 @@ async function community(request, env, url) {
   if (p.startsWith("/c/f/")) {                 // diễn đàn: chuyển tiếp vào kho, báo Telegram khi có bài / trả lời chờ duyệt
     const sub = p.slice(2);
     const r = request.method === "POST" ? await call(sub, body) : await call(sub + url.search);
+    if (sub === "/f/add" && r.ok && body.kind === "q") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Chủ đề mới trên diễn đàn\nMã: ${r.id}\nTên: ${body.title}\nNgười tạo: ${body.by || "-"}\n\nNếu vi phạm, gõ /tuchoi ${r.id} để ẩn.` });
     if (sub === "/f/add" && r.ok && r.status === "cho") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Câu hỏi mới trên diễn đàn chờ duyệt\nMã: ${r.id}\nDanh mục: ${body.cat || "-"}\nTiêu đề: ${body.title}\nNgười hỏi: ${body.by || "-"}\n\n/duyet ${r.id} – cho hiện\n/tuchoi ${r.id} – ẩn đi` });
     if (sub === "/f/answer" && r.ok && r.status === "cho") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Trả lời mới chờ duyệt\nCâu hỏi: ${r.title}\nNgười trả lời: ${body.by || "-"}\nNội dung: ${String(body.body || "").slice(0, 300)}\n\n/duyet ${r.id} – cho hiện\n/tuchoi ${r.id} – ẩn đi` });
     return json(r);

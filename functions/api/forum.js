@@ -1,6 +1,6 @@
 import { sessionUid, botCall, json } from "../lib/auth.js";
 import { adminUser } from "../lib/admin.js";
-// Diễn đàn: Hỏi – Đáp (kind q) và Sự kiện (kind ev). Đọc công khai; viết cần đăng nhập; câu hỏi/trả lời của thành viên chờ duyệt.
+// Diễn đàn kiểu nhóm chat: phòng chung (f00000000000), chủ đề (kind q), sự kiện (kind ev). Đọc công khai; nhắn cần đăng nhập; tin hiện ngay, quản trị viên ẩn được.
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url), q = u.searchParams;
   if (q.get("pending")) {
@@ -14,6 +14,7 @@ export async function onRequestGet({ request, env }) {
     if (!uid) return json({ ok: false, error: "login" }, 401);
     return json(await botCall(env, "/c/f/mine?uid=" + encodeURIComponent(uid)));
   }
+  if (q.get("msgs")) return json(await botCall(env, "/c/f/msgs?pid=" + encodeURIComponent(q.get("msgs")) + "&after=" + encodeURIComponent(q.get("after") || "") + "&uid=" + encodeURIComponent(uid || "")));
   if (q.get("id")) return json(await botCall(env, "/c/f/get?id=" + encodeURIComponent(q.get("id")) + "&uid=" + encodeURIComponent(uid || "")));
   const kind = q.get("kind") === "ev" ? "ev" : "q";
   const r = await botCall(env, `/c/f/list?kind=${kind}&cat=${encodeURIComponent(q.get("cat") || "")}&limit=${encodeURIComponent(q.get("limit") || "30")}`);
@@ -28,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   const T = (v) => String(v || "").trim();
   switch (b.action) {
     case "ask": {
-      if (T(b.title).length < 8) return json({ ok: false, error: "Tiêu đề câu hỏi cần ít nhất 8 ký tự." }, 400);
+      if (T(b.title).length < 6) return json({ ok: false, error: "Tên chủ đề cần ít nhất 6 ký tự." }, 400);
       const r = await botCall(env, "/c/f/add", { uid, by, kind: "q", cat: T(b.cat), title: T(b.title), body: T(b.body) });
       return json(r.ok ? { ok: true, id: r.id, status: r.status } : { ok: false, error: r.error === "limit" ? "Bạn gửi hơi nhiều, thử lại sau." : "Chưa gửi được." }, r.ok ? 200 : 400);
     }
@@ -41,8 +42,10 @@ export async function onRequestPost({ request, env }) {
       return json(await botCall(env, b.action === "event" ? "/c/f/add" : "/c/f/edit", f));
     }
     case "answer": {
-      if (T(b.body).length < 2) return json({ ok: false, error: "Nội dung trả lời còn trống." }, 400);
-      return json(await botCall(env, "/c/f/answer", { uid, by, pid: T(b.pid), body: T(b.body) }));
+      if (T(b.body).length < 1) return json({ ok: false, error: "Tin nhắn còn trống." }, 400);
+      const r = await botCall(env, "/c/f/answer", { uid, by, pid: T(b.pid), body: T(b.body) });
+      if (r.error === "limit") return json({ ok: false, error: "Bạn nhắn hơi nhanh, đợi một chút nhé." }, 429);
+      return json(r);
     }
     case "like": return json(await botCall(env, "/c/f/like", { uid, id: T(b.id) }));
     case "rsvp": return json(await botCall(env, "/c/f/rsvp", { uid, id: T(b.id) }));
