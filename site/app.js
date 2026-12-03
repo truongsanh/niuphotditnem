@@ -1145,17 +1145,58 @@ document.addEventListener("click",function(e){var st=e.target.closest&&e.target.
  var bt=e.target.closest&&e.target.closest(".fl-btn");if(bt){e.preventDefault();flToggle(bt.getAttribute("data-fk"),bt.getAttribute("data-fid"));}});
 flLoad();
 /* ---------- Trang quản trị (chỉ tài khoản được cấp quyền qua Telegram /admin <mã>) ---------- */
+/* ----- Trang quản trị: thống kê ----- */
+function admKV(rows){return '<div class="adm-kv">'+rows.map(function(r){return '<div><span>'+esc(r[0])+'</span><b>'+(r[1]==null?"–":(typeof r[1]==="number"?r[1].toLocaleString("vi-VN"):esc(r[1])))+'</b></div>'}).join("")+'</div>';}
+function admData(){if(!D)return "";var R=D.regs||[],E=allEntries(),X=resAll(),c=function(L,f){var o={};L.forEach(function(x){var k=f(x);o[k]=(o[k]||0)+1});return o};
+ var st=c(R,function(r){return r.st}),SN={hl:"Đang hiệu lực",sap:"Sắp có hiệu lực",thay:"Sắp bị thay thế",kt:"Cần kiểm tra",dt:"Dự thảo",hh:"Hết hiệu lực"};
+ var ek=c(E,function(e){return e.k}),EK={ly:"Nguyên lý thiết kế",qt:"Quy tắc & quy chuẩn",sl:"Hình ảnh, số liệu",gt:"Giáo trình",da:"Đồ án"};
+ var xc=c(X,function(x){return x.cat}),xv=c(X,function(x){return x.vs||"cho"});
+ var h='<div class="adm-cols"><div class="card"><b>Văn bản pháp luật ('+R.length.toLocaleString("vi-VN")+')</b>'+admKV(Object.keys(SN).filter(function(k){return st[k]}).map(function(k){return [SN[k],st[k]]}).concat([["Đã xác thực (có người xác minh)",R.filter(function(r){return r.vf}).length],["Robot thu thập",R.filter(function(r){return r.auto}).length],["Văn bản địa phương",R.filter(function(r){return r.tinh}).length]]))+'</div>';
+ h+='<div class="card"><b>Mục tra cứu ('+E.length+')</b>'+admKV(Object.keys(EK).filter(function(k){return ek[k]}).map(function(k){return [EK[k],ek[k]]}).concat([["Có giảng viên đối chiếu",E.filter(function(e){return e.rv}).length]]))+'</div>';
+ h+='<div class="card"><b>Tài nguyên 11 danh mục ('+X.length+')</b>'+admKV((D.cats||[]).filter(function(ct){return xc[ct.id]}).map(function(ct){return [ct.n+". "+ct.t,xc[ct.id]]}).concat([["Đã xác thực",xv.xt||0],["Chờ đối chiếu",xv.cho||0],["Robot đề xuất",xv.robot||0]]))+'</div>';
+ h+='<div class="card"><b>Khác</b>'+admKV([["Nhóm công trình",(D.groups||[]).length],["Bước quy trình",(D.steps||[]).length],["Câu hỏi gợi ý AI",(D.faq||[]).length],["Sách & dụng cụ (Shopee)",(D.aff||[]).length],["Banner quảng cáo",(D.ads||[]).length],["Nhiệm vụ thực nghiệm",(D.tasks||[]).length]])+'</div></div>';
+ return h;}
+function admBars(days){if(!days||!days.length)return '<p class="mut">Chưa có số liệu theo ngày.</p>';var W=760,H=180,pad=24,n=days.length,bw=(W-pad*2)/n,mx=Math.max.apply(null,days.map(function(d){return d.views}))||1;
+ var bars=days.map(function(d,i){var x=pad+i*bw,hv=(d.views/mx)*(H-40),hs=(d.visits/mx)*(H-40);return '<g><title>'+d.d+': '+d.visits+' lượt truy cập, '+d.views+' lượt xem</title><rect x="'+(x+1)+'" y="'+(H-20-hv)+'" width="'+Math.max(bw-2,1)+'" height="'+hv+'" rx="2" class="b1"/><rect x="'+(x+bw*0.25)+'" y="'+(H-20-hs)+'" width="'+Math.max(bw*0.5,1)+'" height="'+hs+'" rx="2" class="b2"/>'+(i%Math.ceil(n/8)===0?'<text x="'+(x+bw/2)+'" y="'+(H-5)+'" text-anchor="middle">'+d.d.slice(8,10)+'/'+d.d.slice(5,7)+'</text>':'')+'</g>'}).join("");
+ return '<svg viewBox="0 0 '+W+' '+H+'" class="adm-chart" role="img" aria-label="Biểu đồ truy cập 30 ngày">'+bars+'</svg><div class="adm-leg"><i class="l1"></i>Lượt xem trang <i class="l2"></i>Lượt truy cập</div>';}
+function admList(t,L,fmt){if(!L||!L.length)return "";return '<div class="card"><b>'+t+'</b>'+admKV(L.map(function(x){return [fmt?fmt(x.k):(x.k||"(không rõ)"),x.n]}))+'</div>';}
+function admPage(p){if(!p||p==="/")return "Trang chủ";try{p=decodeURIComponent(p)}catch(e){}return p;}
+function admStats(){fetch("/api/admin-stats").then(function(r){return r.json()}).then(function(j){
+  var tc=$("adm-tc"),rb=$("adm-rb");if(!tc)return;var t=j.traffic||{};
+  if(t.err){tc.innerHTML='<h3 class="sv-s">📈 Truy cập</h3><p class="mut">'+esc(t.err)+'</p>';}
+  else{var pct=function(a,b){if(!b)return "";var c=Math.round((a-b)/b*100);return ' <span class="'+(c>=0?"up":"down")+'">'+(c>=0?"▲ +":"▼ ")+c+'%</span>'};
+   var k=function(n,l,sub){return '<div class="adm-k"><b>'+(n==null?"–":n.toLocaleString("vi-VN"))+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
+   var h='<h3 class="sv-s">📈 Truy cập</h3><div class="adm-ks">'+k(t.today.visits,"Truy cập hôm nay",t.today.views+" lượt xem")+k(t.d7.visits,"Truy cập 7 ngày",t.d7.views+" lượt xem")
+    +k(t.month.visits,"Tháng "+t.month_no+" (đến nay)",t.month.views+" lượt xem"+(t.same?pct(t.month.visits,t.same.visits)+" so cùng kỳ":""))+(t.prev?k(t.prev.visits,"Cả tháng "+t.prev_no,t.prev.views+" lượt xem"):"")+'</div>';
+   h+='<div class="card">'+'<b>30 ngày gần nhất</b>'+admBars(t.days)+'</div>';
+   var DV={desktop:"Máy tính",mobile:"Điện thoại",tablet:"Máy tính bảng"};
+   h+='<div class="adm-cols">'+admList("Trang xem nhiều (30 ngày)",t.pages,admPage)+admList("Quốc gia",t.ctry)+admList("Thiết bị",t.dev,function(k){return DV[k]||k})+admList("Trình duyệt",t.br)+admList("Đến từ trang",t.ref)+'</div>';
+   h+='<p class="mut" style="font-size:12px">Lượt truy cập ≈ số người vào web (Cloudflare không dùng cookie). Không tính robot. Báo cáo này cũng được gửi Telegram lúc 17:00.</p>';
+   tc.innerHTML=h;}
+  var r=j.robots||{};
+  if(r.err){rb.innerHTML='<h3 class="sv-s">🤖 Robot và đề xuất chờ duyệt</h3><p class="mut">'+esc(r.err)+'</p>';}
+  else{var lab=function(b){return /^auto\/van-ban/.test(b)?"📜 Văn bản mới":/^auto\/tu-lieu/.test(b)?"📚 Tư liệu":/^claude\//.test(b)?"🤖 Claude":"Khác"};
+   var h2='<h3 class="sv-s">🤖 Robot và đề xuất chờ duyệt</h3><div class="card"><b>Đề xuất chờ duyệt ('+r.prs.length+')</b>'+(r.prs.length?r.prs.map(function(p){return '<div class="adm-pr"><span class="tag">'+lab(p.branch)+'</span><a href="'+esc(p.url)+'" target="_blank" rel="noopener">#'+p.n+' '+esc(p.t)+'</a><small>'+esc(p.at.slice(0,10))+'</small></div>'}).join(""):'<p class="mut">Không có đề xuất nào đang chờ.</p>')+'<p class="mut" style="font-size:12px;margin:8px 0 0">Bấm vào đề xuất → xem nội dung → <b>Merge</b> để đăng lên web, hoặc <b>Close</b> để bỏ.</p></div>';
+   h2+='<div class="card"><b>Robot chạy gần đây</b>'+r.runs.slice(0,15).map(function(x){var ic=x.st!=="completed"?"⏳":x.ok==="success"?"✅":x.ok==="skipped"?"⏭":"❌";var at=new Date(x.at);return '<div class="adm-pr"><span>'+ic+'</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.name)+'</a><small>'+at.toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})+'</small></div>'}).join("")+'</div>';
+   rb.innerHTML=h2;}
+ }).catch(function(){var tc=$("adm-tc");if(tc)tc.innerHTML='<h3 class="sv-s">📈 Truy cập</h3><p class="mut">Không tải được thống kê.</p>';});}
 var admTab="cho";
 function adminView(m){
  if(!ME){m.innerHTML='<div class="hero2"><h2>Quản trị</h2></div><div class="card">Bạn cần đăng nhập bằng tài khoản quản trị.</div>';return;}
  if(!ME.admin){m.innerHTML='<div class="hero2"><h2>Quản trị</h2></div><div class="card">Tài khoản này chưa có quyền quản trị. Vào <a href="#/acc">Tài liệu của tôi</a> → "Nhận quyền quản trị".</div>';return;}
- m.innerHTML='<div class="hero2"><h2>🛡 Quản trị web</h2><p class="mut" style="margin:6px 0 0">Duyệt tài liệu cộng đồng, xem người dùng và các đề xuất của robot.</p></div><div id="admbox" class="mut">Đang tải…</div>';
+ m.innerHTML='<div class="hero2"><h2>🛡 Quản trị web</h2><p class="mut" style="margin:6px 0 0">Thống kê truy cập, duyệt tài liệu, dữ liệu trên web, robot và người dùng.</p></div>'
+  +'<nav class="adm-nav"><a href="#" data-to="adm-tc">📈 Truy cập</a><a href="#" data-to="admbox">📝 Duyệt bài</a><a href="#" data-to="adm-dl">📚 Dữ liệu</a><a href="#" data-to="adm-rb">🤖 Robot</a><a href="#" data-to="adm-nd">👥 Người dùng</a></nav>'
+  +'<section id="adm-tc" class="adm-sec"><h3 class="sv-s">📈 Truy cập</h3><div class="mut">Đang tải số liệu truy cập…</div></section>'
+  +'<section class="adm-sec"><h3 class="sv-s">📝 Duyệt tài liệu cộng đồng</h3><div id="admbox" class="mut">Đang tải…</div></section>'
+  +'<section id="adm-dl" class="adm-sec"><h3 class="sv-s">📚 Dữ liệu trên web</h3>'+admData()+'</section>'
+  +'<section id="adm-rb" class="adm-sec"><h3 class="sv-s">🤖 Robot và đề xuất chờ duyệt</h3><div class="mut">Đang tải…</div></section>';
+ Array.prototype.forEach.call(m.querySelectorAll(".adm-nav a"),function(a){a.onclick=function(e){e.preventDefault();var t=$(a.getAttribute("data-to"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
+ admStats();
  fetch("/api/admin").then(function(r){return r.json()}).then(function(j){
   if(!j.ok){$("admbox").textContent="Không tải được dữ liệu quản trị ("+(j.error||"lỗi")+").";return;}
   var s=j.stats||{},L=j.items||[],KN=KIND_NAME||{};
   var card=function(n,t,c){return '<div class="adm-k'+(c?" "+c:"")+'"><b>'+(n==null?"–":n)+'</b><span>'+t+'</span></div>'};
   var h='<div class="adm-ks">'+card(s.pending,"Tài liệu chờ duyệt","hot")+card(s.approved,"Đã đăng")+card(s.rejected,"Đã từ chối")+card(s.users,"Người dùng")+card(s.research,"Bản ghi khảo sát / thực nghiệm")+'</div>';
-  h+='<div class="adm-gh card"><div><b>Đề xuất của robot</b><span>Văn bản pháp luật mới và tư liệu cho 11 danh mục do robot đề xuất được duyệt trên GitHub (bấm Merge để đăng).</span></div><a class="btn p" href="https://github.com/truongsanh/niuphotditnem/pulls" target="_blank" rel="noopener">Mở danh sách chờ duyệt ↗</a></div>';
   var tabs=[["cho","Chờ duyệt"],["ok","Đã đăng"],["tu-choi","Đã từ chối"]];
   h+='<div class="cc-tabs">'+tabs.map(function(t){var n=L.filter(function(x){return x.status===t[0]}).length;return '<button data-t="'+t[0]+'" class="'+(admTab===t[0]?"on":"")+'">'+t[1]+' ('+n+')</button>'}).join("")+'</div>';
   var F=L.filter(function(x){return x.status===admTab});
@@ -1164,7 +1205,7 @@ function adminView(m){
     +'<div class="mut" style="font-size:12.5px;margin-top:6px">Người gửi: '+esc(x.uname||x.by||"–")+(x.uemail?' · '+esc(x.uemail):'')+(x.src?' · Nguồn: '+esc(x.src):'')+'</div>'
     +'<div class="adm-act">'+(x.status!=="ok"?'<button class="btn p sm" data-s="ok" data-id="'+esc(x.id)+'">✓ Duyệt, đăng lên web</button>':'')+(x.status!=="tu-choi"?'<button class="btn sm" data-s="tu-choi" data-id="'+esc(x.id)+'">✕ Từ chối</button>':'')+(x.status!=="cho"?'<button class="btn sm" data-s="cho" data-id="'+esc(x.id)+'">↺ Đưa về chờ</button>':'')+'</div></div>'}).join(""):'<p class="mut">Không có tài liệu nào ở mục này.</p>';
   var R=s.recent||[];
-  h+='<h3 class="sv-s" style="margin-top:22px">Người dùng mới nhất ('+(s.users||0)+')</h3>'+(R.length?'<div class="card adm-users">'+R.map(function(u){return '<div><b>'+esc(u.name||"(không tên)")+'</b><span>'+esc(u.email||"")+'</span><span>'+(u.provider==="google"?"Gmail":"Facebook")+' · '+esc(String(u.created||"").slice(0,10))+'</span></div>'}).join("")+'</div>':'<p class="mut">Chưa có.</p>');
+  h+='<div id="adm-nd" class="adm-sec"><h3 class="sv-s" style="margin-top:22px">👥 Người dùng mới nhất ('+(s.users||0)+')</h3></div>'+(R.length?'<div class="card adm-users">'+R.map(function(u){return '<div><b>'+esc(u.name||"(không tên)")+'</b><span>'+esc(u.email||"")+'</span><span>'+(u.provider==="google"?"Gmail":"Facebook")+' · '+esc(String(u.created||"").slice(0,10))+'</span></div>'}).join("")+'</div>':'<p class="mut">Chưa có.</p>');
   h+='<p class="mut" style="font-size:12px;margin-top:14px">Cấp quyền quản trị cho người khác: họ bấm "Nhận quyền quản trị" ở trang Tài liệu của tôi, bạn gõ /admin &lt;mã&gt; trong Telegram. Thu hồi: gõ /boadmin &lt;email&gt;.</p>';
   $("admbox").className="";$("admbox").innerHTML=h;
   Array.prototype.forEach.call(m.querySelectorAll(".cc-tabs button"),function(b){b.onclick=function(){admTab=b.getAttribute("data-t");adminView(m);};});
