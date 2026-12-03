@@ -55,4 +55,4 @@ Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc Việt 
 ## Môi trường Claude Code
 Dùng môi trường **niuphotditnem** (mở mạng tới pages.dev và các trang văn bản nhà nước). `vbpl.vn`, `thuvienphapluat.vn` chặn máy chủ nước ngoài (403), `moc.gov.vn` lỗi chứng chỉ – dùng tìm kiếm web thay thế.
 
-- **Điện thoại/iPad**: không được tự phóng to khi chạm 2 lần hay khi bấm vào ô nhập – CSS cuối app.css đặt `touch-action:manipulation` và ô nhập 16px trên thiết bị cảm ứng (iOS phóng to nếu chữ <16px). Ô nhập mới phải giữ ≥16px trên điện thoại.
+- **Điện thoại/iPad**: không được tự phóng to khi chạm 2 lần hay khi bấm vào ô nhập – CSS cuối app.css đặt `touch-action:manipulation` và ô nhập 16px trên thiết bị cảm ứng (iOS phóng to nếu chữ <16px). Ô nhập mới phải giữ ≥16px trên điện thoại. Bản 2: CSS không dựa vào hover/pointer (iPad Safari báo như máy tính), thêm class `touch` trên <html> và trên iOS/iPadOS đặt viewport `maximum-scale=1` (chặn zoom khi bấm ô nhập, người dùng vẫn chụm 2 ngón để zoom); chạm 2 lần ngoài liên kết/nút bị chặn.

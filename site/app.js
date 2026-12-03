@@ -1,4 +1,9 @@
 /* Niu Phớt Diệt Nôm – mã giao diện (tách từ index.html). __BUILD__ được thay bằng mã commit lúc đăng web. */
+/* Thiết bị cảm ứng: không tự phóng to. iOS/iPadOS phóng to khi bấm ô nhập; meta maximum-scale=1 chặn việc này mà vẫn cho người dùng tự chụm 2 ngón để phóng to. */
+(function(){try{var t=(navigator.maxTouchPoints||0)>0||"ontouchstart" in window;if(t)document.documentElement.classList.add("touch");
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover");}
+ ["gesturestart","dblclick"].forEach(function(ev){document.addEventListener(ev,function(e){if(ev==="gesturestart")return;if(t&&e.target.closest&&!e.target.closest("a,button,input,textarea,select,summary"))e.preventDefault();},{passive:false});});}catch(e){}})();
 (function(){
 "use strict";
 var D=null,approved=[],pending=[],db=null,user=null,isAdmin=false,view="home",curG=null,statusF="all",localPending=[],MY=[],myNote="",myId=null,role="khach",canWrite=false,isOwner=false;

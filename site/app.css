@@ -876,3 +876,10 @@ html,body,button,a,input,select,textarea,label,summary,.card,.st-tile,.gc{touch-
 @media(hover:none) and (pointer:coarse){
  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
 }
+
+/* Chống phóng to (bản 2): không phụ thuộc hover/pointer – iPad Safari báo như máy tính nên bản trước không bắt được */
+*{touch-action:manipulation}
+@media(max-width:1180px){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+}
+html.touch input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.touch select,html.touch textarea{font-size:16px!important}
