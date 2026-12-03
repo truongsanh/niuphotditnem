@@ -629,3 +629,15 @@ body.chat-open .hbmini{opacity:0!important;pointer-events:none!important}
 [id^="en-"],[id^="rs-"],[id^="st-"],[id^="rg-"]{scroll-margin-top:150px}
 @media (max-width:700px){[id^="en-"],[id^="rs-"],[id^="st-"],[id^="rg-"]{scroll-margin-top:110px}}
 .card.flash{animation:enFlash 1.6s ease}
+/* Ô "Hỏi Trợ lý AI" ở trang chủ: hiệu ứng giống nút Trợ lý AI góc phải để tạo điểm nhấn */
+.sq-ai .search{position:relative;isolation:isolate;overflow:hidden;border:1.5px solid transparent!important;
+ background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(110deg,var(--acc),#1f8f7b,#2a6fa8,#7ee2a8,var(--acc)) border-box!important;background-size:100% 100%,300% 100%!important;
+ animation:aiGrad 8s ease-in-out infinite,aiGlow 3.2s ease-out 1s infinite}
+.sq-ai .search::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(42,111,168,.14),transparent);animation:fabShine 5s ease-in-out 1.5s infinite;pointer-events:none;z-index:0}
+.sq-ai .search input,.sq-ai .search .btn{position:relative;z-index:1}
+.sq-ai .search .btn{background:linear-gradient(110deg,var(--acc),#1f8f7b,#2a6fa8,var(--acc))!important;background-size:300% 100%!important;animation:aiGrad 8s ease-in-out infinite;box-shadow:0 4px 14px rgba(42,111,168,.35)}
+.sq-ai .search:focus-within{animation:aiGrad 8s ease-in-out infinite;box-shadow:0 0 0 4px rgba(42,111,168,.15)}
+.sq-ai .sq-l{display:inline-flex;align-items:center;gap:6px}
+.sq-ai .sq-l::after{content:"";width:7px;height:7px;border-radius:50%;background:#7ee2a8;animation:aiDot 1.8s ease-in-out infinite}
+@keyframes aiGlow{0%{box-shadow:0 0 0 0 rgba(42,111,168,.32)}70%,100%{box-shadow:0 0 0 10px rgba(42,111,168,0)}}
+@media (prefers-reduced-motion:reduce){.sq-ai .search,.sq-ai .search::after,.sq-ai .search .btn,.sq-ai .sq-l::after{animation:none!important}}
