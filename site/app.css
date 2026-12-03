@@ -869,3 +869,10 @@ a.f-q{color:inherit;text-decoration:none}
 .sec-sw a.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .sec-sw a.on i{background:rgba(255,255,255,.22);color:inherit}
 @media(max-width:700px){.sec-tiles{grid-template-columns:1fr}.st-tile{padding:14px}.st-ic{flex-basis:40px;height:40px;font-size:19px}}
+
+/* ===== Chống tự phóng to trên điện thoại / iPad (03/12/2026) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body,button,a,input,select,textarea,label,summary,.card,.st-tile,.gc{touch-action:manipulation}
+@media(hover:none) and (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+}
