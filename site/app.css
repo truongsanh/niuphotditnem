@@ -828,3 +828,25 @@ a.f-q{color:inherit;text-decoration:none}
  .f-c3{max-height:none}
 }
 .f-in textarea{min-height:38px;height:38px;margin:0}
+
+/* Ô diễn đàn cuối trang: 3 hộp ngang; trang diễn đàn: 3 hộp xếp dọc, to hơn */
+.fb-3{grid-template-columns:1fr 1fr 1fr}
+.fb-c{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.fb-c[data-f]{cursor:pointer}
+.fb-c[data-f]:hover{border-color:var(--acc)}
+.fb-title{color:inherit;text-decoration:none}
+.fb-title:hover{color:var(--acc)}
+.fb-title span{color:var(--acc);font-size:.9em}
+.fb-msg{display:flex;gap:8px;align-items:flex-start;padding:6px 4px}
+.fb-msg .f-av{flex:0 0 26px;width:26px;height:26px;font-size:12px}
+.fb-msg b{display:block;font-size:12.5px}
+.fb-msg div span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--ink2);line-height:1.4}
+.fb-msg .f-tag{font-size:9.5px;padding:0 5px;vertical-align:1px}
+.f-stack{grid-template-columns:1fr;gap:18px}
+.f-stack .f-col{height:clamp(520px,72vh,760px);scroll-margin-top:calc(var(--toph,70px) + 64px)}
+.f-stack .f-c3{height:auto;min-height:220px;max-height:none}
+.f-stack .f-c3 .f-evs{overflow:visible}
+.f-stack .f-m{max-width:78%}
+.f-stack .f-ch b{font-size:19px}
+@media(max-width:1000px){.fb-3{grid-template-columns:1fr 1fr}.fb-3 .fb-c:last-child{grid-column:1/-1}}
+@media(max-width:700px){.fb-3{grid-template-columns:1fr}.f-stack .f-col{height:78vh;min-height:440px}.f-stack .f-c3{height:auto}.f-stack .f-m{max-width:92%}}
