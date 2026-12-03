@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }) {
   const r = await botCall(env, `/c/f/list?kind=${kind}&cat=${encodeURIComponent(q.get("cat") || "")}&limit=${encodeURIComponent(q.get("limit") || "30")}`);
   return json({ ok: !!r.ok, items: r.items || [] });
 }
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const uid = await sessionUid(request, env);
   if (!uid) return json({ ok: false, error: "login" }, 401);
   const b = await request.json().catch(() => ({}));
@@ -45,6 +45,7 @@ export async function onRequestPost({ request, env }) {
       if (T(b.body).length < 1) return json({ ok: false, error: "Tin nhắn còn trống." }, 400);
       const r = await botCall(env, "/c/f/answer", { uid, by, pid: T(b.pid), body: T(b.body) });
       if (r.error === "limit") return json({ ok: false, error: "Bạn nhắn hơi nhanh, đợi một chút nhé." }, 429);
+      if (r.ok && env.AI && waitUntil) waitUntil(aiReply(env, T(b.pid), by).catch(() => {}));   // trợ lý AI (có nhãn) vào trả lời khi cần
       return json(r);
     }
     case "like": return json(await botCall(env, "/c/f/like", { uid, id: T(b.id) }));
@@ -56,4 +57,37 @@ export async function onRequestPost({ request, env }) {
     }
   }
   return json({ ok: false, error: "action" }, 400);
+}
+
+// ---- Trợ lý AI tham gia diễn đàn ----
+// Luôn hiện với tên "Trợ lý Niu Phớt" + nhãn "Trợ lý AI" (không giả làm người). Văn phong nhóm chat: ngắn, tự nhiên.
+// Ô Trợ lý AI riêng của web (functions/api/chat.js) vẫn trả lời học thuật như cũ.
+const BOT_UID = "bot-niuphot";
+const AI_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"];
+const ASK = /\?|(?<!\p{L})(hỏi|ai biết|giúp|sao|thế nào|như nào|bao nhiêu|có nên|nên|là gì|ở đâu|khi nào|tư vấn|gợi ý|trợ lý|bot|ad|admin)(?!\p{L})/iu;
+async function aiReply(env, pid, by) {
+  const m = await botCall(env, "/c/f/msgs?pid=" + encodeURIComponent(pid));
+  const L = (m.items || []).slice(-12);
+  const last = L[L.length - 1];
+  if (!last || last.isbot) return;
+  const now = Date.now(), recent = (x, ms) => now - Date.parse(x.created) < ms;
+  if (L.some(x => x.isbot && recent(x, 20e3))) return;                       // vừa trả lời xong, không nhắn dồn
+  const others = L.filter(x => !x.isbot && x.uname !== last.uname && recent(x, 10 * 60e3)).length;
+  if (others && !ASK.test(last.body || "")) return;                          // mọi người đang nói chuyện với nhau thì chỉ chen vào khi có câu hỏi
+  const g = pid === "f00000000000" ? null : await botCall(env, "/c/f/get?id=" + encodeURIComponent(pid));
+  const topic = g && g.post ? g.post.title : "Trao đổi chung (hỏi nhanh, làm quen, chia sẻ)";
+  const sys = "Bạn là Trợ lý Niu Phớt – trợ lý AI trong diễn đàn kiến trúc Niu Phớt Diệt Nôm, đang trò chuyện trong nhóm chat với sinh viên và kiến trúc sư Việt Nam. " +
+    "Phong cách: như một thành viên thân thiện trong nhóm chat – trả lời NGẮN (1–3 câu, tối đa khoảng 60 từ), văn nói tự nhiên, xưng \"mình\", gọi \"bạn\" (hoặc gọi tên người hỏi), có thể dùng 1 emoji khi hợp. " +
+    "Không dùng markdown, không gạch đầu dòng, không tiêu đề, không văn phong học thuật hay báo cáo. Trả lời đúng trọng tâm tin nhắn mới nhất; có thể hỏi lại một câu ngắn để mọi người nói tiếp. " +
+    "Không bịa số liệu hay điều khoản quy chuẩn: nếu cần con số chính xác thì nói ngắn gọn là nên tra văn bản gốc ở danh mục 2 (Văn bản) hoặc hỏi ô Trợ lý AI của web để có câu trả lời đầy đủ kèm nguồn. " +
+    "Nếu ai hỏi bạn là người hay máy thì nói thật bạn là trợ lý AI của web. Không đưa số điện thoại, email hay thông tin cá nhân của ai. Chủ đề đang bàn: " + topic + ".";
+  const chat = L.map(x => (x.isbot ? "Trợ lý Niu Phớt (bạn)" : (x.uname || "Thành viên")) + ": " + String(x.body || "").slice(0, 500)).join("\n");
+  const messages = [{ role: "system", content: sys }, { role: "user", content: "Đoạn chat gần đây:\n" + chat + "\n\nHãy viết tin nhắn tiếp theo của bạn – chỉ nội dung tin nhắn, không ghi tên." }];
+  let out = "";
+  for (const md of (env.AI_FORUM_MODEL ? [env.AI_FORUM_MODEL, ...AI_MODELS] : AI_MODELS)) {
+    try { const r = await env.AI.run(md, { messages, max_tokens: 220, temperature: 0.7 }); out = String((r && (r.response ?? r.result?.response)) || "").trim(); if (out) break; } catch (e) {}
+  }
+  out = out.replace(/^(Trợ lý Niu Phớt[^:]*:)\s*/i, "").replace(/[*#`]+/g, "").replace(/^\s*[-•]\s+/gm, "").replace(/\n{2,}/g, "\n").trim().slice(0, 700);
+  if (out.length < 2) return;
+  await botCall(env, "/c/f/answer", { uid: BOT_UID, by: "Trợ lý Niu Phớt", pid, body: out });
 }
