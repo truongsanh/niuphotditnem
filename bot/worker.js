@@ -65,6 +65,18 @@ export default {
       await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? (st === "ok" ? "✅ Đã duyệt tài liệu " + mod[2] + ". Tài liệu đã hiện trên web." : "🚫 Đã từ chối tài liệu " + mod[2] + ".") : "❌ Không tìm thấy mã " + mod[2] });
       return new Response("ok");
     }
+    const adm = text.match(/^\/(admin|boadmin)\s+(\S+)/);
+    if (adm) {                                  // /admin <mã> cấp quyền quản trị · /boadmin <email> thu hồi
+      const st = env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main"));
+      if (adm[1] === "admin") {
+        const r = await (await st.fetch("https://do/a/grant", { method: "POST", body: JSON.stringify({ code: adm[2] }) })).json();
+        await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? `🛡 Đã cấp quyền quản trị cho ${r.name || r.email}. Tải lại trang web để thấy mục Quản trị.` : "❌ Mã không đúng hoặc đã hết hạn. Bấm lại \"Nhận quyền quản trị\" trên web." });
+      } else {
+        await st.fetch("https://do/a/revoke", { method: "POST", body: JSON.stringify({ email: adm[2] }) });
+        await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: "Đã thu hồi quyền quản trị của " + adm[2] });
+      }
+      return new Response("ok");
+    }
     const key = ALIAS[text] || text;
     if (BUTTONS[key]) {
       const [wf, inputs, reply] = BUTTONS[key];
@@ -118,6 +130,8 @@ export class ResearchStore extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS rec (id TEXT PRIMARY KEY, kind TEXT, ts TEXT, iph TEXT, body TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS users (uid TEXT PRIMARY KEY, provider TEXT, pid TEXT, name TEXT, email TEXT, avatar TEXT, created TEXT, last TEXT)");
     this.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_pid ON users (provider, pid)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS admins (uid TEXT PRIMARY KEY, since TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS claims (code TEXT PRIMARY KEY, uid TEXT, ts TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, url TEXT, note TEXT, src TEXT, by TEXT, status TEXT, created TEXT)");
   }
   async fetch(request) {
@@ -148,6 +162,7 @@ export class ResearchStore extends DurableObject {
     if (p === "/u/get") {
       const uid = new URL(request.url).searchParams.get("uid") || "";
       const u = [...this.sql.exec("SELECT uid, provider, name, email, avatar, created FROM users WHERE uid = ?", uid)][0];
+      if (u) u.admin = [...this.sql.exec("SELECT uid FROM admins WHERE uid = ?", uid)].length > 0;
       return J(u ? { ok: true, user: u } : { ok: false, user: null });
     }
     if (p === "/u/delete") {
@@ -185,6 +200,39 @@ export class ResearchStore extends DurableObject {
       this.sql.exec("DELETE FROM items WHERE id = ? AND uid = ?", b.id, b.uid);
       return J({ ok: true });
     }
+    if (p === "/a/claim") {
+      const b = await request.json();
+      const u = [...this.sql.exec("SELECT uid, name, email, provider FROM users WHERE uid = ?", b.uid || "")][0];
+      if (!u) return J({ ok: false }, 404);
+      this.sql.exec("DELETE FROM claims WHERE ts < ?", new Date(Date.now() - 3600e3).toISOString());
+      const code = String(100000 + Math.floor(Math.random() * 900000));
+      this.sql.exec("INSERT OR REPLACE INTO claims (code, uid, ts) VALUES (?, ?, ?)", code, u.uid, now());
+      return J({ ok: true, code, user: u });
+    }
+    if (p === "/a/grant") {
+      const b = await request.json();
+      const c = [...this.sql.exec("SELECT uid FROM claims WHERE code = ? AND ts > ?", String(b.code || ""), new Date(Date.now() - 3600e3).toISOString())][0];
+      if (!c) return J({ ok: false }, 404);
+      this.sql.exec("INSERT OR REPLACE INTO admins (uid, since) VALUES (?, ?)", c.uid, now());
+      this.sql.exec("DELETE FROM claims WHERE code = ?", String(b.code));
+      const u = [...this.sql.exec("SELECT name, email FROM users WHERE uid = ?", c.uid)][0] || {};
+      return J({ ok: true, name: u.name || "", email: u.email || "" });
+    }
+    if (p === "/a/revoke") {
+      const b = await request.json();
+      this.sql.exec("DELETE FROM admins WHERE uid IN (SELECT uid FROM users WHERE email = ?)", String(b.email || ""));
+      return J({ ok: true });
+    }
+    if (p === "/a/pending") {
+      return J({ ok: true, items: [...this.sql.exec("SELECT i.id, i.kind, i.cat, i.title, i.url, i.note, i.src, i.by, i.status, i.created, u.name AS uname, u.email AS uemail FROM items i LEFT JOIN users u ON u.uid = i.uid ORDER BY CASE i.status WHEN 'cho' THEN 0 ELSE 1 END, i.created DESC LIMIT 200")] });
+    }
+    if (p === "/a/stats") {
+      const one = (q) => [...this.sql.exec(q)][0].n;
+      return J({ ok: true, users: one("SELECT COUNT(*) AS n FROM users"), admins: one("SELECT COUNT(*) AS n FROM admins"),
+        pending: one("SELECT COUNT(*) AS n FROM items WHERE status = 'cho'"), approved: one("SELECT COUNT(*) AS n FROM items WHERE status = 'ok'"), rejected: one("SELECT COUNT(*) AS n FROM items WHERE status = 'tu-choi'"),
+        research: one("SELECT COUNT(*) AS n FROM rec"),
+        recent: [...this.sql.exec("SELECT name, email, provider, created, last FROM users ORDER BY created DESC LIMIT 30")] });
+    }
     if (p === "/all") return new Response("[" + [...this.sql.exec("SELECT body FROM rec ORDER BY ts")].map(r => r.body).join(",") + "]");
     return new Response("not found", { status: 404 });
   }
@@ -215,5 +263,13 @@ async function community(request, env, url) {
   if (request.method === "GET" && p === "/c/mine") return json(await call("/i/mine?uid=" + encodeURIComponent(q.get("uid") || "")));
   if (request.method === "POST" && p === "/c/delete") return json(await call("/i/delete", body));
   if (request.method === "POST" && p === "/c/account-delete") return json(await call("/u/delete", body));
+  if (request.method === "POST" && p === "/c/admin-claim") {
+    const r = await call("/a/claim", body);
+    if (r.ok) await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `🛡 Yêu cầu quyền quản trị web\nNgười: ${r.user.name || "(không tên)"}${r.user.email ? " · " + r.user.email : ""} (${r.user.provider === "google" ? "Gmail" : "Facebook"})\n\nNếu đúng là bạn, gõ:  /admin ${r.code}\n(mã hết hạn sau 60 phút)` });
+    return json({ ok: !!r.ok });
+  }
+  if (request.method === "GET" && p === "/c/admin-pending") return json(await call("/a/pending"));
+  if (request.method === "GET" && p === "/c/admin-stats") return json(await call("/a/stats"));
+  if (request.method === "POST" && p === "/c/admin-item") return json(await call("/i/status", { id: body.id, status: body.status === "ok" ? "ok" : body.status === "cho" ? "cho" : "tu-choi" }));
   return json({ ok: false, error: "not_found" }, 404);
 }

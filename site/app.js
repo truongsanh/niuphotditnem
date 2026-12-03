@@ -113,7 +113,7 @@ function nav(){
 }
 function render(){_render();try{pushNav()}catch(e){}}
 function _render(){nav();try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}try{miniSync()}catch(e){}try{flPost();flBell()}catch(e){}},0);var m=$("main");
- if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="calc")return calcView(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
+ if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="calc")return calcView(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="admin")return adminView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
 }
 function searchBox(val,ph){return '<div class="search"><input id="q" value="'+esc(val||"")+'" placeholder="'+esc(ph)+'"><button class="btn p" id="go">Tìm kiếm</button></div>';}
@@ -808,7 +808,7 @@ function navApply(s,y){navLock=true;try{
  else _render();}catch(e){console.error(e)}navLock=false;
  setTimeout(function(){window.scrollTo(0,y||0)},30);}
 function navFromHash(){var h=decodeURIComponent((location.hash||"").replace(/^#\/?/,"")),p=h.split("/"),v=p[0]||"home",a=p.slice(1).join("/");
- var ok={home:1,group:1,cat:1,calc:1,acc:1,"khao-sat":1,"thuc-nghiem":1,regs:1,steps:1,doan:1,tools:1,about:1,contrib:1,mine:1,search:1,review:1};if(!ok[v])v="home";
+ var ok={home:1,group:1,cat:1,calc:1,acc:1,admin:1,"khao-sat":1,"thuc-nghiem":1,regs:1,steps:1,doan:1,tools:1,about:1,contrib:1,mine:1,search:1,review:1};if(!ok[v])v="home";
  var s=navState();s.v=v;s.g=v==="group"?a:"";s.t=v==="tools"?a:"";s.d=v==="doan"?a:"";s.c=v==="cat"?a:"";s.q=v==="search"?a:"";
  if(v==="group"&&!(D.groups||[]).some(function(g){return g.id===a}))s.v="home";if(v==="cat"&&!(D.cats||[]).some(function(c){return c.id===a}))s.v="home";return s;}
 window.addEventListener("popstate",function(e){var p=document.getElementById("cpanel");
@@ -981,16 +981,16 @@ fetch("data.json").then(function(r){return r.json();}).then(function(j){
 var ME=null,AUTH={google:false,facebook:false};
 var KIND_NAME={"tai-lieu":"Tài liệu","giao-trinh":"Giáo trình","cong-trinh":"Công trình","hinh-anh":"Hình ảnh","so-lieu":"Số liệu","van-ban":"Văn bản","khac":"Khác"};
 var ERR_MSG={"chua-cau-hinh":"Đăng nhập chưa được bật trên web này.","trang-thai":"Phiên đăng nhập đã hết hạn, bạn thử lại nhé.","google":"Không đăng nhập được bằng Gmail, thử lại sau.","facebook":"Không đăng nhập được bằng Facebook, thử lại sau.","may-chu":"Máy chủ đang bận, thử lại sau."};
-function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();if(view==="acc")acctView($("main"));}).catch(function(){ME=null;acctPaint();});}
+function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();if(view==="acc")acctView($("main"));else if(view==="admin")adminView($("main"));}).catch(function(){ME=null;acctPaint();});}
 function acctPaint(){var el=$("acct");if(!el)return;
  if(ME){el.innerHTML='<button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
   $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};}
  else{el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';$("acctgo").onclick=loginModal;}}
 function acctMenu(){var o=$("acctmenu");if(o){o.remove();return;}
  var d=document.createElement("div");d.id="acctmenu";d.className="acct-menu";
- d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div><button data-a="ct" class="am-ct">＋ Thêm tư liệu cá nhân</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
+ d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div>'+(ME.admin?'<button data-a="adm" class="am-adm">🛡 Quản trị web</button>':'')+'<button data-a="ct" class="am-ct">＋ Thêm tư liệu cá nhân</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
  $("acct").appendChild(d);
- Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){d.remove();view=b.getAttribute("data-a")==="ct"?"contrib":"acc";render();window.scrollTo(0,0);};});
+ Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){d.remove();var da=b.getAttribute("data-a");view=da==="ct"?"contrib":da==="adm"?"admin":"acc";render();window.scrollTo(0,0);};});
  setTimeout(function(){document.addEventListener("click",function f(){var x=$("acctmenu");if(x)x.remove();document.removeEventListener("click",f)})},0);}
 var G_LOGO='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.4-4.8 7.1l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.4z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 var F_LOGO='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
@@ -1015,6 +1015,7 @@ function acctView(m){
   h+='<div class="card acct-cta"><div><b>Thêm tư liệu cá nhân của bạn</b><span>Giáo trình, công trình, hình ảnh, số liệu bạn thêm vào sẽ được lưu cho bạn, và giúp sinh viên, kiến trúc sư khác tìm thấy nếu được duyệt.</span></div><button class="btn p" id="acctgo2" type="button">＋ Thêm tư liệu</button></div>'+'<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
    +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
    +'<h3 class="sv-s" style="margin-top:20px">Tài liệu và đóng góp của tôi</h3><div id="mylist" class="mut">Đang tải…</div>';
+  h+=ME.admin?'<p style="margin:18px 0 0"><button class="btn" id="goadm" type="button">🛡 Mở trang quản trị</button></p>':'<p class="mut" style="font-size:12.5px;margin:22px 0 0">Bạn là chủ web? <a href="#" id="claimadm">Nhận quyền quản trị</a> – mã xác nhận sẽ gửi vào Telegram của chủ web.</p>';
  }
  m.innerHTML=h;
  if(ME){
@@ -1024,6 +1025,8 @@ function acctView(m){
    Array.prototype.forEach.call(m.querySelectorAll("[data-del]"),function(b){b.onclick=function(){if(!confirm("Xóa tài liệu này?"))return;fetch("/api/item-delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:b.getAttribute("data-del")})}).then(function(){acctView(m)})};});
   }).catch(function(){$("mylist").textContent="Chưa tải được danh sách, thử lại sau."});
   $("acctgo2").onclick=function(){view="contrib";render();window.scrollTo(0,0);};
+  if($("goadm"))$("goadm").onclick=function(){view="admin";render();window.scrollTo(0,0);};
+  if($("claimadm"))$("claimadm").onclick=function(e){e.preventDefault();var a=this;a.textContent="Đang gửi…";fetch("/api/admin-claim",{method:"POST"}).then(function(r){return r.json()}).then(function(j){a.parentNode.innerHTML=j.ok?"✅ Đã gửi mã vào Telegram của chủ web. Trong Telegram, gõ lệnh /admin kèm mã đó, rồi tải lại trang này.":"Chưa gửi được, thử lại sau.";}).catch(function(){a.textContent="Chưa gửi được, thử lại sau.";});};
   $("acctdel").onclick=function(){if(!confirm("Xóa tài khoản và toàn bộ tài liệu của bạn? Không thể hoàn tác."))return;fetch("/api/account-delete",{method:"POST"}).then(function(){ME=null;acctPaint();view="home";render();});};
  }
 }
@@ -1123,6 +1126,32 @@ function flNotify(){try{if(!("Notification" in window)||Notification.permission!
 document.addEventListener("click",function(e){var st=e.target.closest&&e.target.closest(".fl-star");if(st){e.preventDefault();e.stopPropagation();flToggle("r",st.getAttribute("data-fr"));return;}
  var bt=e.target.closest&&e.target.closest(".fl-btn");if(bt){e.preventDefault();flToggle(bt.getAttribute("data-fk"),bt.getAttribute("data-fid"));}});
 flLoad();
+/* ---------- Trang quản trị (chỉ tài khoản được cấp quyền qua Telegram /admin <mã>) ---------- */
+var admTab="cho";
+function adminView(m){
+ if(!ME){m.innerHTML='<div class="hero2"><h2>Quản trị</h2></div><div class="card">Bạn cần đăng nhập bằng tài khoản quản trị.</div>';return;}
+ if(!ME.admin){m.innerHTML='<div class="hero2"><h2>Quản trị</h2></div><div class="card">Tài khoản này chưa có quyền quản trị. Vào <a href="#/acc">Tài liệu của tôi</a> → "Nhận quyền quản trị".</div>';return;}
+ m.innerHTML='<div class="hero2"><h2>🛡 Quản trị web</h2><p class="mut" style="margin:6px 0 0">Duyệt tài liệu cộng đồng, xem người dùng và các đề xuất của robot.</p></div><div id="admbox" class="mut">Đang tải…</div>';
+ fetch("/api/admin").then(function(r){return r.json()}).then(function(j){
+  if(!j.ok){$("admbox").textContent="Không tải được dữ liệu quản trị ("+(j.error||"lỗi")+").";return;}
+  var s=j.stats||{},L=j.items||[],KN=KIND_NAME||{};
+  var card=function(n,t,c){return '<div class="adm-k'+(c?" "+c:"")+'"><b>'+(n==null?"–":n)+'</b><span>'+t+'</span></div>'};
+  var h='<div class="adm-ks">'+card(s.pending,"Tài liệu chờ duyệt","hot")+card(s.approved,"Đã đăng")+card(s.rejected,"Đã từ chối")+card(s.users,"Người dùng")+card(s.research,"Bản ghi khảo sát / thực nghiệm")+'</div>';
+  h+='<div class="adm-gh card"><div><b>Đề xuất của robot</b><span>Văn bản pháp luật mới và tư liệu cho 11 danh mục do robot đề xuất được duyệt trên GitHub (bấm Merge để đăng).</span></div><a class="btn p" href="https://github.com/truongsanh/niuphotditnem/pulls" target="_blank" rel="noopener">Mở danh sách chờ duyệt ↗</a></div>';
+  var tabs=[["cho","Chờ duyệt"],["ok","Đã đăng"],["tu-choi","Đã từ chối"]];
+  h+='<div class="cc-tabs">'+tabs.map(function(t){var n=L.filter(function(x){return x.status===t[0]}).length;return '<button data-t="'+t[0]+'" class="'+(admTab===t[0]?"on":"")+'">'+t[1]+' ('+n+')</button>'}).join("")+'</div>';
+  var F=L.filter(function(x){return x.status===admTab});
+  h+=F.length?F.map(function(x){return '<div class="card adm-it"><div class="adm-hd"><b>'+esc(x.title)+'</b><span class="mut">'+esc(KN[x.kind]||"Tài liệu")+' · '+esc((catById(x.cat)||{}).t||x.cat||"")+' · '+esc(String(x.created||"").slice(0,10))+'</span></div>'
+    +(x.url?'<div><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.url)+'</a></div>':'')+(x.note?'<p style="margin:6px 0 0">'+esc(x.note)+'</p>':'')
+    +'<div class="mut" style="font-size:12.5px;margin-top:6px">Người gửi: '+esc(x.uname||x.by||"–")+(x.uemail?' · '+esc(x.uemail):'')+(x.src?' · Nguồn: '+esc(x.src):'')+'</div>'
+    +'<div class="adm-act">'+(x.status!=="ok"?'<button class="btn p sm" data-s="ok" data-id="'+esc(x.id)+'">✓ Duyệt, đăng lên web</button>':'')+(x.status!=="tu-choi"?'<button class="btn sm" data-s="tu-choi" data-id="'+esc(x.id)+'">✕ Từ chối</button>':'')+(x.status!=="cho"?'<button class="btn sm" data-s="cho" data-id="'+esc(x.id)+'">↺ Đưa về chờ</button>':'')+'</div></div>'}).join(""):'<p class="mut">Không có tài liệu nào ở mục này.</p>';
+  var R=s.recent||[];
+  h+='<h3 class="sv-s" style="margin-top:22px">Người dùng mới nhất ('+(s.users||0)+')</h3>'+(R.length?'<div class="card adm-users">'+R.map(function(u){return '<div><b>'+esc(u.name||"(không tên)")+'</b><span>'+esc(u.email||"")+'</span><span>'+(u.provider==="google"?"Gmail":"Facebook")+' · '+esc(String(u.created||"").slice(0,10))+'</span></div>'}).join("")+'</div>':'<p class="mut">Chưa có.</p>');
+  h+='<p class="mut" style="font-size:12px;margin-top:14px">Cấp quyền quản trị cho người khác: họ bấm "Nhận quyền quản trị" ở trang Tài liệu của tôi, bạn gõ /admin &lt;mã&gt; trong Telegram. Thu hồi: gõ /boadmin &lt;email&gt;.</p>';
+  $("admbox").className="";$("admbox").innerHTML=h;
+  Array.prototype.forEach.call(m.querySelectorAll(".cc-tabs button"),function(b){b.onclick=function(){admTab=b.getAttribute("data-t");adminView(m);};});
+  Array.prototype.forEach.call(m.querySelectorAll(".adm-act button"),function(b){b.onclick=function(){b.disabled=true;fetch("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:b.getAttribute("data-id"),status:b.getAttribute("data-s")})}).then(function(r){return r.json()}).then(function(){adminView(m);}).catch(function(){b.disabled=false;});};});
+ }).catch(function(){$("admbox").textContent="Không tải được dữ liệu quản trị.";});}
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'
