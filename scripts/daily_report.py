@@ -121,9 +121,11 @@ def analytics():
         mv, mvis = tv(cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(m0)}))
         try: pv, pvis = tv(cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(p0, m0 - dt.timedelta(seconds=1))}))
         except Exception: pv = pvis = None                           # dữ liệu cũ có thể vượt thời hạn lưu của gói miễn phí
+        try: sv, svis = tv(cf_gql(Q, {"acc": CF_ACC_LIST[0], "f": f(p0, min(p0 + (NOW - m0), m0 - dt.timedelta(seconds=1)))}))  # cùng kỳ tháng trước
+        except Exception: sv = svis = None
         src = d if dvis else w
         return {"dv": dv, "dvis": dvis, "wv": wv, "wvis": wvis, "mv": mv, "mvis": mvis, "pv": pv, "pvis": pvis,
-                "mname": f"T{m0.month}", "pname": f"T{p0.month}", "week_only": not dvis,
+                "mname": f"T{m0.month}", "pname": f"T{p0.month}", "svis": svis, "sday": (p0 + (NOW - m0)).day, "week_only": not dvis,
                 "pages": [(page_name(x["dimensions"]["requestPath"]), x["count"]) for x in src["pages"][:5]],
                 "ctry": [(CTRY.get(x["dimensions"]["countryName"], x["dimensions"]["countryName"] or "?"), x["sum"]["visits"]) for x in src["ctry"]],
                 "dev": [(DEV.get(x["dimensions"]["deviceType"], x["dimensions"]["deviceType"] or "?"), x["sum"]["visits"]) for x in src["dev"]],
@@ -194,9 +196,9 @@ def main():
         if hp: rows_t.append(row(a["pname"].replace("T", "Tháng "), num(a["pvis"]), num(a["pv"]), widths=WD))
         out.append(table(rows_t))
         out.append("<i>* tính từ đầu tháng đến hôm nay.</i>")
-        if hp and a["pvis"]:
-            ch = (a["mvis"] - a["pvis"]) / a["pvis"] * 100
-            out.append(f"<i>Tháng này đến hôm nay: {num(a['mvis'])} lượt truy cập ({'+' if ch >= 0 else ''}{ch:.0f}% so với cả {a['pname'].replace('T', 'tháng ')}).</i>")
+        if a.get("svis"):
+            ch = (a["mvis"] - a["svis"]) / a["svis"] * 100
+            out.append(f"<i>So với cùng kỳ tháng trước (1–{a['sday']}/{a['pname'][1:]}: {num(a['svis'])} lượt): {'+' if ch >= 0 else ''}{ch:.0f}%.</i>")
         note = " <i>(7 ngày qua)</i>" if a["week_only"] else ""
         for title, key in [("Trang xem nhiều", "pages"), ("Quốc gia", "ctry"), ("Thiết bị", "dev"), ("Đến từ", "ref")]:
             if a[key]:
