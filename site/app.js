@@ -677,7 +677,16 @@ function chatRefs(hits){
   return '<span class="rf">'+a+'</span>';}).join("")+'</div>';
 }
 function mdLite(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4}\s*/gm,"");}
-function chatAdd(role,html){var b=$("cbody"),d=document.createElement("div");d.className="cm "+role;d.innerHTML=html;b.appendChild(d);b.scrollTop=b.scrollHeight;return d;}
+function chatAdd(role,html){var b=$("cbody"),d=document.createElement("div");d.className="cm "+role+" cm-in";d.innerHTML=html;b.appendChild(d);chatSmooth();return d;}
+/* Chuyển động mượt cho khung Trợ lý AI: cuộn theo khung hình, chỉ tự cuộn khi người đọc đang ở cuối, chữ hiện dần */
+var chatRAF=0,RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+function chatNear(){var b=$("cbody");return !b||b.scrollHeight-b.scrollTop-b.clientHeight<140;}
+function chatScroll(force){if(chatRAF)return;chatRAF=requestAnimationFrame(function(){chatRAF=0;var b=$("cbody");if(b&&(force||chatNear()))b.scrollTop=b.scrollHeight;});}
+function chatSmooth(){var b=$("cbody");if(!b)return;requestAnimationFrame(function(){try{b.scrollTo({top:b.scrollHeight,behavior:RM?"auto":"smooth"})}catch(e){b.scrollTop=b.scrollHeight}});}
+function boxSet(box,html){box._h=html;if(box._r)return;box._r=requestAnimationFrame(function(){box._r=0;box.innerHTML=box._h;chatScroll();});}
+function typingHTML(t){return '<span class="typing" aria-label="'+esc(t)+'"><i></i><i></i><i></i><em>'+esc(t)+'</em></span>';}
+function typeOut(box,text){return new Promise(function(res){if(RM||!text){box.innerHTML=mdLite(text||"");res();return;}var i=0,step=Math.max(2,Math.ceil(text.length/80));
+ (function tick(){var j=Math.min(text.length,i+step),sp=text.indexOf(" ",j);i=(sp>0&&sp-j<12)?sp:j;box.innerHTML=mdLite(text.slice(0,i))+'<span class="caret"></span>';chatScroll();if(i<text.length)requestAnimationFrame(tick);else{box.innerHTML=mdLite(text);res();}})();});}
 function chatRefClick(e){var a=e.target.closest("a[data-k]");if(!a)return;e.preventDefault();goRef(a.getAttribute("data-k"),a.getAttribute("data-i"),a.getAttribute("data-e"));}
 function goRef(k,v,eid){
  if(k==="r"){qF=v;statusF=loaiF=cdF=gF=yF=cqF=vfF="all";pageN=40;view="regs";}else if(k==="s"){view="steps";}else if(k==="a"){view="about";}
@@ -715,24 +724,24 @@ async function askApiStream(q,ctx,onText){
 }
 async function chatSend(q){
  q=(q||"").trim();if(!q||chatBusy)return;chatBusy=true;var aiT0=Date.now();try{tnTrack({a:q})}catch(e){}$("csend").disabled=true;
- Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.remove()});
- chatAdd("u",esc(q));var box=chatAdd("a",'<span class="mut">Đang tra cứu cẩm nang…</span>');
+ Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.classList.add("out");setTimeout(function(){x.remove()},180)});
+ chatAdd("u",esc(q));var box=chatAdd("a",typingHTML("Đang tra cứu cẩm nang"));var streamed=false;
  var fq0=sugPool().filter(function(f){return f.q===q})[0],c=chatCtx(q,fq0&&fq0.r),refs=chatRefs(c.hits),answer=null,via="";
  var userMsg="TÀI LIỆU TRONG CẨM NANG:\n"+(c.ctx||"(không tìm thấy mục liên quan)")+"\n\nCÂU HỎI: "+q;
  try{
   var sp=await getSample();
   if(sp){var msgs=[{role:"user",content:CHAT_SYS+"\n\n(Bắt đầu hội thoại)"},{role:"assistant",content:"Đã hiểu."}].concat(chatH.slice(-6)).concat([{role:"user",content:userMsg}]);
-   var res=await sp(msgs,{cache:false,modelTier:"quick",onText:function(o){box.innerHTML=mdLite(o.text||"");$("cbody").scrollTop=1e9;}});
+   var res=await sp(msgs,{cache:false,modelTier:"quick",onText:function(o){streamed=true;boxSet(box,mdLite(o.text||""));}});
    answer=res&&res.text;via="Claude";}
  }catch(e){answer=null;if(e&&e.code==="not_granted")sampleFn=null;}
- if(!answer){box.innerHTML='<span class="mut">Đang suy nghĩ…</span>';var st=await askApiStream(q,c.ctx,function(t){box.innerHTML=mdLite(t);$("cbody").scrollTop=1e9;});
-  if(st&&st.limited){box.innerHTML='<span class="mut">⏳ '+esc(st.limited)+'</span>'+(c.hits.length?'\n\nTrong lúc chờ, các mục liên quan trong cẩm nang:'+refs:'');chatBusy=false;$("csend").disabled=false;$("cbody").scrollTop=1e9;return;}
+ if(!answer){streamed=false;box.innerHTML=typingHTML("Đang suy nghĩ");var st=await askApiStream(q,c.ctx,function(t){streamed=true;boxSet(box,mdLite(t));});
+  if(st&&st.limited){box.innerHTML='<span class="mut">⏳ '+esc(st.limited)+'</span>'+(c.hits.length?'\n\nTrong lúc chờ, các mục liên quan trong cẩm nang:'+refs:'');chatBusy=false;$("csend").disabled=false;chatSmooth();return;}
   if(st){answer=st.text;via=/claude/i.test(st.model)?"Claude":"Workers AI";}else{answer=await askApi(q,c.ctx);if(answer)via="Workers AI";}}
- if(answer){box.innerHTML=mdLite(answer)+refs+'<span class="via">Trả lời bởi AI ('+via+') dựa trên dữ liệu cẩm nang, có thể sai. Hãy đối chiếu văn bản gốc.</span>';try{aiRate(box,{q:q,ms:Date.now()-aiT0,via:via,refs:c.hits.length,len:answer.length,pinned:!!(fq0&&fq0.r),topic:fq0?fq0.t:"",type:fq0?fq0.y:""})}catch(e){}
+ if(answer){if(!streamed)await typeOut(box,answer);if(box._r){cancelAnimationFrame(box._r);box._r=0;}box.innerHTML=mdLite(answer)+'<div class="cm-x">'+refs+'<span class="via">Trả lời bởi AI ('+via+') dựa trên dữ liệu cẩm nang, có thể sai. Hãy đối chiếu văn bản gốc.</span></div>';chatScroll();try{aiRate(box,{q:q,ms:Date.now()-aiT0,via:via,refs:c.hits.length,len:answer.length,pinned:!!(fq0&&fq0.r),topic:fq0?fq0.t:"",type:fq0?fq0.y:""})}catch(e){}
   chatH.push({role:"user",content:q});chatH.push({role:"assistant",content:answer.slice(0,1500)});}
  else if(c.hits.length){box.innerHTML="Mình tìm thấy các mục liên quan trong cẩm nang:\n\n"+c.hits.slice(0,5).map(function(h){var d=h.d,r=d.ref;return d.kind==="r"?"• <b>"+esc(r.c)+"</b> – "+esc(r.n)+" ("+esc((ST[r.st]||ST.kt)[0])+")":d.kind==="s"?"• Quy trình bước "+r.n+": <b>"+esc(r.t)+"</b>":"• <b>"+esc(r.t||"")+"</b>: "+esc(String(r.x||"").slice(0,160))+"…";}).join("\n")+refs+'<span class="via">Chế độ tra cứu (AI chưa bật trên bản web này). Bấm vào mục để xem chi tiết.</span>';}
  else box.innerHTML="Cẩm nang chưa có dữ liệu khớp câu hỏi này. Bạn thử dùng từ khóa khác (ví dụ số hiệu văn bản, loại công trình), hoặc tra trong tab Văn bản.";
- chatBusy=false;$("csend").disabled=false;try{chatSug(fq0?fq0.t:"",q,fq0?fq0.y:"")}catch(e){}$("cbody").scrollTop=1e9;
+ chatBusy=false;$("csend").disabled=false;try{chatSug(fq0?fq0.t:"",q,fq0?fq0.y:"")}catch(e){}chatSmooth();
 }
 function chatToggle(on,fromPop){var p=$("cpanel");if(!p)return;if(!fromPop){try{if(on&&!p.classList.contains("on"))history.pushState({s:(history.state&&history.state.s)||navState(),y:window.scrollY,chat:1},"",location.hash);else if(!on&&history.state&&history.state.chat){history.back();return;}}catch(e){}}p.classList.toggle("on",on);$("cbtn").classList.toggle("hide",on);document.body.classList.toggle("chat-open",on);if(on){if(!chatH.length&&!chatBusy){try{Array.prototype.forEach.call(document.querySelectorAll(".csug"),function(x){x.remove()});chatSug()}catch(e){}}setTimeout(function(){$("cq").focus()},50);}}
 var sugSeen={},sugTopic="",sugType="";
