@@ -66,7 +66,7 @@ def page(path, title, desc, body, app_link, crumbs):
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<div class="top"><div class="top-in"><a class="brand" href="/" style="text-decoration:none;color:inherit"><div class="logo">N</div><div><b>Niu Phớt Diệt Nôm</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc online</small></div></a></div></div>
+<div class="top"><div class="top-in"><a class="brand" href="/" style="text-decoration:none;color:inherit"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/></svg></div><div><b>Niu Phớt Diệt Nôm</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc online</small></div></a></div></div>
 <main class="wrap">
 <nav class="st-crumb" aria-label="Đường dẫn">{nav}</nav>
 {body}

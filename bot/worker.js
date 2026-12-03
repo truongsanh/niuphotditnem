@@ -60,8 +60,9 @@ export default {
     const text = (msg.text || "").trim().split("@")[0];
     const mod = text.match(/^\/(duyet|tuchoi)\s+(\S+)/);
     if (mod) {                                  // /duyet <mã> hoặc /tuchoi <mã> – duyệt tài liệu cộng đồng
-      const st = mod[1] === "duyet" ? "ok" : "tu-choi";
-      const r = await env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main")).fetch("https://do/i/status", { method: "POST", body: JSON.stringify({ id: mod[2], status: st }) });
+      const fm = /^[fa][0-9a-f]{11}$/.test(mod[2]);   // mã diễn đàn: f… (câu hỏi) hoặc a… (trả lời)
+      const st = mod[1] === "duyet" ? "ok" : (fm ? "an" : "tu-choi");
+      const r = await env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main")).fetch(fm ? "https://do/f/status" : "https://do/i/status", { method: "POST", body: JSON.stringify({ id: mod[2], status: st }) });
       await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? (st === "ok" ? "✅ Đã duyệt tài liệu " + mod[2] + ". Tài liệu đã hiện trên web." : "🚫 Đã từ chối tài liệu " + mod[2] + ".") : "❌ Không tìm thấy mã " + mod[2] });
       return new Response("ok");
     }
@@ -139,6 +140,11 @@ export class ResearchStore extends DurableObject {
     this.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_pid ON users (provider, pid)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS admins (uid TEXT PRIMARY KEY, since TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS claims (code TEXT PRIMARY KEY, uid TEXT, ts TEXT)");
+    // Diễn đàn: câu hỏi (kind q) và sự kiện (kind ev); trả lời; lượt "hữu ích"; đăng ký quan tâm sự kiện
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fposts (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, body TEXT, status TEXT, created TEXT, ev_start TEXT, ev_end TEXT, ev_link TEXT, ev_place TEXT, ev_who TEXT, ev_rec TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fans (id TEXT PRIMARY KEY, pid TEXT, uid TEXT, body TEXT, status TEXT, created TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS flikes (tid TEXT, uid TEXT, PRIMARY KEY (tid, uid))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS frsvp (eid TEXT, uid TEXT, PRIMARY KEY (eid, uid))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, url TEXT, note TEXT, src TEXT, by TEXT, status TEXT, created TEXT)");
   }
   async fetch(request) {
@@ -242,8 +248,91 @@ export class ResearchStore extends DurableObject {
         recent: [...this.sql.exec("SELECT uid, name, email, provider, created, last, (SELECT 1 FROM admins a WHERE a.uid = users.uid) AS adm FROM users ORDER BY created DESC LIMIT 30")],
         adminList: [...this.sql.exec("SELECT a.uid, a.since, u.name, u.email, u.provider FROM admins a LEFT JOIN users u ON u.uid = a.uid ORDER BY a.since")] });
     }
+    if (p.startsWith("/f/")) return this.forum(p, request, J, rnd, now);
     if (p === "/all") return new Response("[" + [...this.sql.exec("SELECT body FROM rec ORDER BY ts")].map(r => r.body).join(",") + "]");
     return new Response("not found", { status: 404 });
+  }
+  async forum(p, request, J, rnd, now) {
+    const q = new URL(request.url).searchParams;
+    const b = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+    const isAdm = (uid) => !!uid && [...this.sql.exec("SELECT 1 FROM admins WHERE uid = ?", uid)].length > 0;
+    const S = (v, n) => String(v || "").trim().slice(0, n);
+    const postCols = "p.id, p.kind, p.cat, p.title, p.body, p.status, p.created, p.ev_start, p.ev_end, p.ev_link, p.ev_place, p.ev_who, p.ev_rec, u.name AS uname, u.avatar AS uavatar, " +
+      "(SELECT COUNT(*) FROM fans a WHERE a.pid = p.id AND a.status = 'ok') AS nans, (SELECT COUNT(*) FROM flikes l WHERE l.tid = p.id) AS nlike, (SELECT COUNT(*) FROM frsvp r WHERE r.eid = p.id) AS nrsvp";
+    if (p === "/f/list") {
+      const kind = q.get("kind") === "ev" ? "ev" : "q", cat = q.get("cat") || "", lim = Math.min(+q.get("limit") || 30, 100);
+      const order = kind === "ev" ? "p.ev_start DESC" : "p.created DESC";
+      return J({ ok: true, items: [...this.sql.exec(`SELECT ${postCols} FROM fposts p LEFT JOIN users u ON u.uid = p.uid WHERE p.kind = ? AND p.status = 'ok' AND (? = '' OR p.cat = ?) ORDER BY ${order} LIMIT ?`, kind, cat, cat, lim)] });
+    }
+    if (p === "/f/get") {
+      const id = q.get("id") || "", uid = q.get("uid") || "";
+      const post = [...this.sql.exec(`SELECT ${postCols} FROM fposts p LEFT JOIN users u ON u.uid = p.uid WHERE p.id = ? AND (p.status = 'ok' OR p.uid = ?)`, id, uid)][0];
+      if (!post) return J({ ok: false }, 404);
+      const ans = [...this.sql.exec("SELECT a.id, a.body, a.created, a.status, u.name AS uname, u.avatar AS uavatar, (SELECT 1 FROM admins x WHERE x.uid = a.uid) AS expert, (SELECT COUNT(*) FROM flikes l WHERE l.tid = a.id) AS nlike FROM fans a LEFT JOIN users u ON u.uid = a.uid WHERE a.pid = ? AND (a.status = 'ok' OR a.uid = ?) ORDER BY nlike DESC, a.created", id, uid)];
+      const mine = uid ? { liked: [...this.sql.exec("SELECT tid FROM flikes WHERE uid = ?", uid)].map(r => r.tid), rsvp: [...this.sql.exec("SELECT 1 FROM frsvp WHERE eid = ? AND uid = ?", id, uid)].length > 0 } : {};
+      return J({ ok: true, post, answers: ans, mine });
+    }
+    if (p === "/f/add") {
+      if (!b.uid) return J({ ok: false, error: "login" }, 401);
+      const kind = b.kind === "ev" ? "ev" : "q", adm = isAdm(b.uid);
+      if (kind === "ev" && !adm) return J({ ok: false, error: "forbidden" }, 403);
+      const n = [...this.sql.exec("SELECT COUNT(*) AS n FROM fposts WHERE uid = ? AND created > ?", b.uid, new Date(Date.now() - 3600e3).toISOString())][0].n;
+      if (n >= 10 && !adm) return J({ ok: false, error: "limit" }, 429);
+      const id = "f" + rnd().slice(0, 11), st = adm ? "ok" : "cho";
+      this.sql.exec("INSERT INTO fposts (id, uid, kind, cat, title, body, status, created, ev_start, ev_end, ev_link, ev_place, ev_who, ev_rec) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        id, b.uid, kind, S(b.cat, 40), S(b.title, 200), S(b.body, 5000), st, now(), S(b.ev_start, 30), S(b.ev_end, 30), S(b.ev_link, 400), S(b.ev_place, 200), S(b.ev_who, 300), S(b.ev_rec, 400));
+      return J({ ok: true, id, status: st });
+    }
+    if (p === "/f/edit") {                       // quản trị viên sửa sự kiện (thêm link ghi hình…)
+      if (!isAdm(b.uid)) return J({ ok: false, error: "forbidden" }, 403);
+      for (const f of ["title", "body", "cat", "ev_start", "ev_end", "ev_link", "ev_place", "ev_who", "ev_rec"]) if (f in b) this.sql.exec(`UPDATE fposts SET ${f} = ? WHERE id = ?`, S(b[f], f === "body" ? 5000 : 400), b.id);
+      return J({ ok: true });
+    }
+    if (p === "/f/answer") {
+      if (!b.uid) return J({ ok: false, error: "login" }, 401);
+      const post = [...this.sql.exec("SELECT id, title, uid FROM fposts WHERE id = ? AND status = 'ok'", b.pid || "")][0];
+      if (!post) return J({ ok: false }, 404);
+      const body = S(b.body, 5000); if (body.length < 2) return J({ ok: false, error: "body" }, 400);
+      const id = "a" + rnd().slice(0, 11), st = isAdm(b.uid) ? "ok" : "cho";
+      this.sql.exec("INSERT INTO fans (id, pid, uid, body, status, created) VALUES (?, ?, ?, ?, ?, ?)", id, post.id, b.uid, body, st, now());
+      return J({ ok: true, id, status: st, title: post.title });
+    }
+    if (p === "/f/like") {
+      if (!b.uid || !b.id) return J({ ok: false }, 400);
+      const had = [...this.sql.exec("SELECT 1 FROM flikes WHERE tid = ? AND uid = ?", b.id, b.uid)].length;
+      if (had) this.sql.exec("DELETE FROM flikes WHERE tid = ? AND uid = ?", b.id, b.uid); else this.sql.exec("INSERT INTO flikes (tid, uid) VALUES (?, ?)", b.id, b.uid);
+      return J({ ok: true, liked: !had, n: [...this.sql.exec("SELECT COUNT(*) AS n FROM flikes WHERE tid = ?", b.id)][0].n });
+    }
+    if (p === "/f/rsvp") {
+      if (!b.uid || !b.id) return J({ ok: false }, 400);
+      const had = [...this.sql.exec("SELECT 1 FROM frsvp WHERE eid = ? AND uid = ?", b.id, b.uid)].length;
+      if (had) this.sql.exec("DELETE FROM frsvp WHERE eid = ? AND uid = ?", b.id, b.uid); else this.sql.exec("INSERT INTO frsvp (eid, uid) VALUES (?, ?)", b.id, b.uid);
+      return J({ ok: true, on: !had, n: [...this.sql.exec("SELECT COUNT(*) AS n FROM frsvp WHERE eid = ?", b.id)][0].n });
+    }
+    if (p === "/f/mine") {
+      const uid = q.get("uid") || "";
+      return J({ ok: true, posts: [...this.sql.exec("SELECT id, kind, title, status, created FROM fposts WHERE uid = ? ORDER BY created DESC LIMIT 50", uid)],
+        answers: [...this.sql.exec("SELECT a.id, a.pid, a.status, a.created, p.title FROM fans a LEFT JOIN fposts p ON p.id = a.pid WHERE a.uid = ? ORDER BY a.created DESC LIMIT 50", uid)],
+        rsvp: [...this.sql.exec("SELECT p.id, p.title, p.ev_start FROM frsvp r JOIN fposts p ON p.id = r.eid WHERE r.uid = ? ORDER BY p.ev_start", uid)] });
+    }
+    if (p === "/f/pending") {
+      return J({ ok: true, posts: [...this.sql.exec(`SELECT ${postCols}, u.email AS uemail FROM fposts p LEFT JOIN users u ON u.uid = p.uid WHERE p.status = 'cho' ORDER BY p.created`)],
+        answers: [...this.sql.exec("SELECT a.id, a.pid, a.body, a.created, u.name AS uname, u.email AS uemail, p.title FROM fans a LEFT JOIN users u ON u.uid = a.uid LEFT JOIN fposts p ON p.id = a.pid WHERE a.status = 'cho' ORDER BY a.created")] });
+    }
+    if (p === "/f/status") {                     // duyệt / ẩn / xóa: id bắt đầu bằng f (bài) hoặc a (trả lời)
+      const id = S(b.id, 20), st = ["ok", "an", "xoa"].includes(b.status) ? b.status : "an", tb = id.startsWith("a") ? "fans" : "fposts";
+      const n = [...this.sql.exec(`SELECT COUNT(*) AS n FROM ${tb} WHERE id = ?`, id)][0].n;
+      if (!n) return J({ ok: false }, 404);
+      if (st === "xoa") { this.sql.exec(`DELETE FROM ${tb} WHERE id = ?`, id); if (tb === "fposts") this.sql.exec("DELETE FROM fans WHERE pid = ?", id); }
+      else this.sql.exec(`UPDATE ${tb} SET status = ? WHERE id = ?`, st, id);
+      return J({ ok: true });
+    }
+    if (p === "/f/stats") {
+      const one = (x) => [...this.sql.exec(x)][0].n;
+      return J({ ok: true, q: one("SELECT COUNT(*) AS n FROM fposts WHERE kind = 'q' AND status = 'ok'"), ev: one("SELECT COUNT(*) AS n FROM fposts WHERE kind = 'ev' AND status = 'ok'"),
+        ans: one("SELECT COUNT(*) AS n FROM fans WHERE status = 'ok'"), pending: one("SELECT COUNT(*) AS n FROM fposts WHERE status = 'cho'") + one("SELECT COUNT(*) AS n FROM fans WHERE status = 'cho'") });
+    }
+    return J({ ok: false }, 404);
   }
 }
 
@@ -279,6 +368,13 @@ async function community(request, env, url) {
   }
   if (request.method === "GET" && p === "/c/admin-pending") return json(await call("/a/pending"));
   if (request.method === "GET" && p === "/c/admin-stats") return json(await call("/a/stats"));
+  if (p.startsWith("/c/f/")) {                 // diễn đàn: chuyển tiếp vào kho, báo Telegram khi có bài / trả lời chờ duyệt
+    const sub = p.slice(2);
+    const r = request.method === "POST" ? await call(sub, body) : await call(sub + url.search);
+    if (sub === "/f/add" && r.ok && r.status === "cho") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Câu hỏi mới trên diễn đàn chờ duyệt\nMã: ${r.id}\nDanh mục: ${body.cat || "-"}\nTiêu đề: ${body.title}\nNgười hỏi: ${body.by || "-"}\n\n/duyet ${r.id} – cho hiện\n/tuchoi ${r.id} – ẩn đi` });
+    if (sub === "/f/answer" && r.ok && r.status === "cho") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Trả lời mới chờ duyệt\nCâu hỏi: ${r.title}\nNgười trả lời: ${body.by || "-"}\nNội dung: ${String(body.body || "").slice(0, 300)}\n\n/duyet ${r.id} – cho hiện\n/tuchoi ${r.id} – ẩn đi` });
+    return json(r);
+  }
   if (request.method === "POST" && p === "/c/admin-revoke") {
     await call("/a/revoke", { uid: body.uid });
     await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: "🛡 Đã thu hồi quyền quản trị (từ trang Quản trị web)." });
