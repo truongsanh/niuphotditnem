@@ -85,7 +85,7 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
 ## Việc của chủ dự án (còn tồn từ trước)
 
 - [~] (03/12/2026: đã tạo app, đã dán khóa, đăng nhập chạy với tài khoản chủ app, đã gửi xác minh doanh nghiệp – CHỜ Facebook duyệt rồi bấm Đăng/Live) Tạo app Facebook (FB_APP_ID, FB_APP_SECRET), chuyển sang Live, dán vào GitHub secrets → bật đăng nhập Facebook.
-- [ ] Đăng ký Cloudflare Web Analytics cho niuphotdietnom.pages.dev (để báo cáo 17:00 có số lượt truy cập).
+- [x] (đã chạy – báo cáo 17:00 có mục 📈 TRUY CẬP, kiểm tra 03/12/2026) Đăng ký Cloudflare Web Analytics cho niuphotdietnom.pages.dev (để báo cáo 17:00 có số lượt truy cập).
 - [ ] Nhờ luật sư rà soát chính sách bảo mật và điều khoản sử dụng (đã có trang /chinh-sach-bao-mat/ và /xoa-du-lieu/; web chưa có trang điều khoản riêng).
 - [ ] Xác nhận nội dung và ảnh mục "Về tôi" (chỉ tên + người sáng lập, không học vấn).
 - [ ] Chọn tên mới cho mục "Dụng cụ học tập" (nếu muốn đổi).
