@@ -105,9 +105,9 @@ var NAVI={home:['<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',"T
  contrib:['<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',"Góp bài"],
  review:['<path d="M5 12l4 4 10-10"/>',"Duyệt"]};
 function nav(){
- var it=[["home","Tra cứu"],["regs","Văn bản & Quy trình"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"],["tools","Dụng cụ học tập"],["about","Tụi tui là ai"]];
+ var it=[["home","Tra cứu"],["mine","Tài liệu của tôi"],["contrib","Đóng góp"],["tools","Dụng cụ học tập"],["about","Tụi tui là ai"]];
  if(isAdmin)it.push(["review","Duyệt bài"+(pending.length?" · "+pending.length:"")]);
- $("nav").innerHTML=it.map(function(i){var on=view===i[0]||(view==="steps"&&i[0]==="regs")||(view==="group"&&i[0]==="home")||((view==="cat"||view==="calc")&&i[0]==="home")||(view==="doan"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="about");var ic=NAVI[i[0]]||NAVI.home;
+ $("nav").innerHTML=it.map(function(i){var on=view===i[0]||((view==="steps"||view==="regs")&&i[0]==="home")||(view==="group"&&i[0]==="home")||((view==="cat"||view==="calc")&&i[0]==="home")||(view==="doan"&&i[0]==="home")||(view==="search"&&i[0]==="home")||(view==="about"&&i[0]==="about");var ic=NAVI[i[0]]||NAVI.home;
   return '<button data-v="'+i[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+' aria-label="'+esc(i[1])+'"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">'+ic[0]+'</svg><span class="nl">'+esc(i[1])+'</span><span class="ns">'+esc(ic[1])+'</span></button>';}).join("");
  Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");render();window.scrollTo(0,0);};});
 }
