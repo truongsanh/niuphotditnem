@@ -759,3 +759,6 @@ a.f-q{color:inherit;text-decoration:none}
 .f-ev .f-date span{font-size:11px}
 .f-ev.past .f-date{background:var(--mut)}
 .f-ev .f-row{margin-top:8px}
+/* Sơ đồ đường đi đứng yên ngay dưới thanh đầu trang khi cuộn */
+.crumbs{position:sticky;top:calc(var(--toph,70px) + 6px);z-index:8;box-shadow:var(--shadow);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px)}
+.lay,.card[id]{scroll-margin-top:calc(var(--toph,70px) + 60px)}
