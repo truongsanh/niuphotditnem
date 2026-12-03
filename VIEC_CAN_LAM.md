@@ -73,6 +73,7 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Cách làm: AI soạn nháp câu hỏi hay → giảng viên/KTS kiểm tra → gắn nhãn xanh "Đã đối chiếu" → thành kho tri thức để AI dùng lại.
   - Giá trị: kho tri thức tự lớn lên; chuyên gia có chỗ thể hiện (gắn với danh mục Chuyên gia).
   - Tương lai: mạng lưới cố vấn, hợp tác chính thức với các khoa kiến trúc.
+  - 🔶 Một phần 03/12/2026: đã có Diễn đàn (Hỏi – Đáp có duyệt + Sự kiện/Talk/Workshop). CHƯA: nhãn "Chuyên gia đã trả lời", AI soạn nháp, đưa câu trả lời đã duyệt vào kho tri thức của AI.
 
 ---
 
