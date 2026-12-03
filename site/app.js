@@ -1168,7 +1168,7 @@ function admStats(){fetch("/api/admin-stats").then(function(r){return r.json()})
    var k=function(n,l,sub){return '<div class="adm-k"><b>'+(n==null?"–":n.toLocaleString("vi-VN"))+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
    var h='<h3 class="sv-s">📈 Truy cập</h3><div class="adm-ks">'+k(t.today.visits,"Truy cập hôm nay",t.today.views+" lượt xem")+k(t.d7.visits,"Truy cập 7 ngày",t.d7.views+" lượt xem")
     +k(t.month.visits,"Tháng "+t.month_no+" (đến nay)",t.month.views+" lượt xem"+(t.same?pct(t.month.visits,t.same.visits)+" so cùng kỳ":""))+(t.prev?k(t.prev.visits,"Cả tháng "+t.prev_no,t.prev.views+" lượt xem"):"")+'</div>';
-   h+='<div class="card">'+'<b>30 ngày gần nhất</b>'+admBars(t.days)+'</div>';
+   h+='<div class="card">'+'<b>30 ngày gần nhất</b>'+(t.detail_err?'<p class="mut">Chưa đọc được chi tiết: '+esc(t.detail_err)+'</p>':admBars(t.days))+'</div>';
    var DV={desktop:"Máy tính",mobile:"Điện thoại",tablet:"Máy tính bảng"};
    h+='<div class="adm-cols">'+admList("Trang xem nhiều (30 ngày)",t.pages,admPage)+admList("Quốc gia",t.ctry)+admList("Thiết bị",t.dev,function(k){return DV[k]||k})+admList("Trình duyệt",t.br)+admList("Đến từ trang",t.ref)+'</div>';
    h+='<p class="mut" style="font-size:12px">Lượt truy cập ≈ số người vào web (Cloudflare không dùng cookie). Không tính robot. Báo cáo này cũng được gửi Telegram lúc 17:00.</p>';

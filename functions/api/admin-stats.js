@@ -32,10 +32,11 @@ async function traffic(env) {
   const [today, d7, month, prev, same, det] = await Promise.all([
     one(d0, now), one(d0 - 6 * 86400e3, now), one(m0, now),
     one(p0, m0 - 1000).catch(() => null), one(p0, sameDayPrev).catch(() => null),
-    cf(env, detail, { acc: env.CF_ACCOUNT_ID, f: F(d0 - 29 * 86400e3, now) }),
+    cf(env, detail, { acc: env.CF_ACCOUNT_ID, f: F(d0 - 29 * 86400e3, now) }).catch((e) => ({ _err: String(e.message || e) })),
   ]);
   return {
     today, d7, month, prev, same, month_no: new Date(m0 + VN + 86400e3).getUTCMonth() + 1, prev_no: new Date(p0 + VN + 86400e3).getUTCMonth() + 1,
+    detail_err: det._err || null,
     days: (det.days || []).map((x) => ({ d: x.dimensions.date, views: x.count, visits: (x.sum || {}).visits || 0 })),
     pages: (det.pages || []).map((x) => ({ k: x.dimensions.requestPath, n: x.count })),
     ctry: (det.ctry || []).map((x) => ({ k: x.dimensions.countryName, n: x.sum.visits })),
