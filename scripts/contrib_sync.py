@@ -62,7 +62,7 @@ def main():
     for e in gone:
         e["boduyet"] = 1                     # chỉ đánh dấu để báo 1 lần, KHÔNG xóa
     if added or gone:
-        json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        import datafmt; datafmt.dump(d, DATA)
     msg = []
     if added:
         msg.append(f"✅ Duyệt bài: đã đăng {len(added)} bài đóng góp lên web")

@@ -164,7 +164,7 @@ def main():
         elif not missing and a.get("vang"):
             a.pop("vang"); changed = True
     if added or changed:
-        json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        import datafmt; datafmt.dump(d, DATA)
     msg = []
     if added:
         msg.append(f"🛍 Sách & dụng cụ: đã tự thêm {len(added)} sản phẩm mới từ gian hàng lên web")

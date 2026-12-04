@@ -274,8 +274,7 @@ def main():
     if not added:
         print("Không có tư liệu mới."); print("CHANGED=0"); return
 
-    with open(DATA, "w", encoding="utf-8") as f:
-        f.write(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ("\n" if raw_end else ""))
+    import datafmt; datafmt.dump(d, DATA)
     names = ", ".join(CATS[c]["name"] for c in todo)
     title = f"Tư liệu mới {TODAY}: {len(added)} mục ({names})"
     open("pr_title.txt", "w", encoding="utf-8").write(title)

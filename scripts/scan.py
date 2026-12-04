@@ -256,7 +256,7 @@ def main():
     if not added:
         print("CHANGED=0"); return
     data["regs"].extend(added)
-    json.dump(data, open(DATA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    import datafmt; datafmt.dump(data, DATA)
     title = f"Văn bản mới {TODAY:%d/%m/%Y}: {len(added)} đề xuất"
     body = [f"## {title}", "", "Robot phân loại tự động theo từ khóa. **Mở link nguồn kiểm tra từng dòng**; sửa trạng thái, ngày hiệu lực, nhóm công trình trong tab *Files changed* nếu cần; bấm **Merge** để đăng lên web, **Close** để bỏ. Muốn robot không đề xuất lại văn bản nào thì thêm số hiệu vào `scripts/bo_qua.txt`.", "",
             "| Số hiệu | Trích yếu | Trạng thái | Chủ đề | Nhóm | Nguồn |", "|---|---|---|---|---|---|"]
