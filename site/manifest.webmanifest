@@ -9,14 +9,63 @@
   "orientation": "portrait",
   "background_color": "#f4f2ed",
   "theme_color": "#14574f",
-  "categories": ["education", "reference", "productivity"],
+  "categories": [
+    "education",
+    "reference",
+    "productivity"
+  ],
   "icons": [
-    {"src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "Văn bản & Quy trình", "url": "/#/regs", "icons": [{"src": "/img/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Tài liệu của tôi", "url": "/#/acc", "icons": [{"src": "/img/icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Văn bản pháp luật",
+      "url": "/#/cat/van-ban",
+      "icons": [
+        {
+          "src": "/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "short_name": "Văn bản"
+    },
+    {
+      "name": "Tài liệu của tôi",
+      "url": "/#/acc",
+      "icons": [
+        {
+          "src": "/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Diễn đàn",
+      "short_name": "Diễn đàn",
+      "url": "/#/forum",
+      "icons": [
+        {
+          "src": "/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -883,3 +883,16 @@ html,body,button,a,input,select,textarea,label,summary,.card,.st-tile,.gc{touch-
  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
 }
 html.touch input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.touch select,html.touch textarea{font-size:16px!important}
+/* Thông báo đẩy */
+.pu-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.acct-card .pu-box{border:0;padding:0;background:none}
+.pu-inl{flex-basis:100%;margin-top:8px}
+.pu-h{font-weight:700;margin:0 0 6px}
+.pu-p{font-size:13.5px;margin:0 0 10px;line-height:1.5}
+.pu-okl{color:var(--ok,#1e7d4f)}
+.pu-t{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line);cursor:pointer}
+.pu-t input{margin-top:3px;width:18px;height:18px;flex:none}
+.pu-t span{display:flex;flex-direction:column}
+.pu-t small{color:var(--mut,#667);font-size:12.5px}
+.pu-t.dis{opacity:.55;cursor:default}
+.pu-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}

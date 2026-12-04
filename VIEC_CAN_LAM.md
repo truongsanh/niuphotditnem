@@ -40,7 +40,8 @@ Lập ngày 02/12/2026. Nguyên tắc: **miễn phí là chính**, một ngườ
   - Cách làm: người dùng bấm "Theo dõi" văn bản / nhóm công trình / tỉnh → nhận thông báo trình duyệt hoặc email tóm tắt mỗi tuần.
   - Giá trị: người dùng quay lại đều đặn.
   - Tương lai: kết nối **Zalo** – kênh phát triển người dùng mạnh nhất ở Việt Nam.
-  - ✅ Xong 02/12/2026 (bản miễn phí, lưu trong trình duyệt, không cần đăng nhập): nút ☆ Theo dõi trên văn bản / nhóm công trình / tỉnh, chuông 🔔 "Có gì mới" ở đầu trang (đổi trạng thái, đổi ngày hiệu lực, văn bản mới), thông báo trình duyệt khi mở web. CHƯA làm: đồng bộ danh sách theo dõi theo tài khoản, gửi thông báo khi đã đóng web (cần máy chủ đẩy thông báo), email tóm tắt hằng tuần, Zalo.
+  - ✅ Xong 02/12/2026 (bản miễn phí, lưu trong trình duyệt, không cần đăng nhập): nút ☆ Theo dõi trên văn bản / nhóm công trình / tỉnh, chuông 🔔 "Có gì mới" ở đầu trang (đổi trạng thái, đổi ngày hiệu lực, văn bản mới), thông báo trình duyệt khi mở web. CHƯA làm: đồng bộ danh sách theo dõi theo tài khoản, email tóm tắt hằng tuần, Zalo.
+  - ✅ Xong 04/12/2026: **thông báo đẩy khi đã đóng web** (Web Push miễn phí, bot Cloudflare gửi): văn bản mới, sự kiện mới + nhắc trước giờ, tin nhắn diễn đàn. Bước tiếp (tốn phí, để sau): đưa app lên Google Play (TWA, 25 USD một lần) và App Store (99 USD/năm).
 
 - [ ] **6. Sơ đồ quan hệ văn bản và dòng thời gian hiệu lực** – ⭐⭐⭐ – miễn phí – mô hình: Sonnet
   - Lý do: câu hỏi hay gặp nhất là "văn bản này còn dùng được không, bị cái nào thay?"

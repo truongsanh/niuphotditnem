@@ -3,6 +3,7 @@
 // 2) Nút bấm Telegram: chủ dự án bấm "📊 Báo cáo ngay"… -> bot gọi robot tương ứng, kết quả gửi về Telegram.
 // Chỉ nhận lệnh từ đúng chat của chủ dự án (TG_CHAT). Khóa bí mật đặt bằng `wrangler secret put` trong workflow bot-deploy.yml.
 import { DurableObject } from "cloudflare:workers";
+import { sendPush } from "./push.js";
 const REPO = "truongsanh/niuphotditnem";
 
 // Lịch hẹn (giờ UTC, Việt Nam = UTC+7) -> robot cần chạy. Phải khớp [triggers] crons trong wrangler.toml.
@@ -42,6 +43,7 @@ async function tg(env, method, body) {
 
 export default {
   async scheduled(event, env, ctx) {
+    if (event.cron === "8,23,38,53 * * * *") ctx.waitUntil(pushTick(env).catch(() => null));
     for (const [wf, inputs] of jobsFor(event.cron, new Date(event.scheduledTime))) {
       const err = await dispatch(env, wf, inputs || {});
       if (err) ctx.waitUntil(tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `⚠️ Bot hẹn giờ không gọi được robot ${wf}: ${err}` }));
@@ -147,6 +149,82 @@ export class ResearchStore extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS flikes (tid TEXT, uid TEXT, PRIMARY KEY (tid, uid))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS frsvp (eid TEXT, uid TEXT, PRIMARY KEY (eid, uid))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, uid TEXT, kind TEXT, cat TEXT, title TEXT, url TEXT, note TEXT, src TEXT, by TEXT, status TEXT, created TEXT)");
+    // Thông báo đẩy: trình duyệt đã đăng ký (topics dạng ",vb,ev,fr,") + hàng đợi gửi (mỗi lượt báo thức gửi tối đa 40)
+    this.sql.exec("CREATE TABLE IF NOT EXISTS psubs (endpoint TEXT PRIMARY KEY, p256dh TEXT, auth TEXT, uid TEXT, topics TEXT, created TEXT, fails INTEGER DEFAULT 0)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS pqueue (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT, msg TEXT)");
+  }
+  // Báo thức của kho: gửi dần hàng đợi thông báo (giới hạn số yêu cầu mạng mỗi lượt của gói miễn phí)
+  async alarm() {
+    const rows = [...this.sql.exec("SELECT q.id, q.endpoint, q.msg, s.p256dh, s.auth FROM pqueue q LEFT JOIN psubs s ON s.endpoint = q.endpoint ORDER BY q.id LIMIT 40")];
+    for (const r of rows) {
+      this.sql.exec("DELETE FROM pqueue WHERE id = ?", r.id);
+      if (!r.p256dh) continue;
+      const st = await sendPush(this.env, r, JSON.parse(r.msg));
+      if (st === 404 || st === 410) this.sql.exec("DELETE FROM psubs WHERE endpoint = ?", r.endpoint);
+      else if (st >= 200 && st < 300) this.sql.exec("UPDATE psubs SET fails = 0 WHERE endpoint = ?", r.endpoint);
+      else { this.sql.exec("UPDATE psubs SET fails = fails + 1 WHERE endpoint = ?", r.endpoint); this.sql.exec("DELETE FROM psubs WHERE endpoint = ? AND fails >= 5", r.endpoint); }
+    }
+    if ([...this.sql.exec("SELECT 1 FROM pqueue LIMIT 1")].length) await this.ctx.storage.setAlarm(Date.now() + 2000);
+  }
+  async pushQueue(subs, msg) {
+    const m = JSON.stringify(msg);
+    for (const s of subs) this.sql.exec("INSERT INTO pqueue (endpoint, msg) VALUES (?, ?)", s.endpoint, m);
+    if (subs.length && !(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 200);
+    return subs.length;
+  }
+  async push(p, request, J) {
+    const b = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+    const meta = (k, v) => { if (v === undefined) return ([...this.sql.exec("SELECT v FROM fmeta WHERE k = ?", k)][0] || {}).v; this.sql.exec("INSERT OR REPLACE INTO fmeta (k, v) VALUES (?, ?)", k, String(v)); };
+    const TOP = ["vb", "ev", "fr"];
+    if (p === "/p/sub") {                        // đăng ký / đổi chủ đề nhận
+      if (!/^https:\/\//.test(b.endpoint || "") || !b.p256dh || !b.auth) return J({ ok: false }, 400);
+      const t = (b.topics || []).filter(x => TOP.includes(x) && (x !== "fr" || b.uid));
+      const old = [...this.sql.exec("SELECT 1 FROM psubs WHERE endpoint = ?", b.endpoint)].length;
+      if (!old && [...this.sql.exec("SELECT COUNT(*) AS n FROM psubs")][0].n >= 20000) return J({ ok: false, error: "full" }, 429);
+      this.sql.exec("INSERT OR REPLACE INTO psubs (endpoint, p256dh, auth, uid, topics, created, fails) VALUES (?, ?, ?, ?, ?, ?, 0)",
+        b.endpoint, String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), b.uid || null, "," + t.join(",") + ",", new Date().toISOString());
+      return J({ ok: true, topics: t });
+    }
+    if (p === "/p/unsub") { this.sql.exec("DELETE FROM psubs WHERE endpoint = ?", b.endpoint || ""); return J({ ok: true }); }
+    if (p === "/p/get") {
+      const r = [...this.sql.exec("SELECT topics, uid, fails FROM psubs WHERE endpoint = ?", b.endpoint || "")][0];
+      return J({ ok: true, on: !!r, fails: r ? r.fails : 0, topics: r ? r.topics.split(",").filter(Boolean) : [] });
+    }
+    if (p === "/p/test") {
+      const r = [...this.sql.exec("SELECT endpoint FROM psubs WHERE endpoint = ?", b.endpoint || "")];
+      return J({ ok: !!r.length, n: await this.pushQueue(r, { title: "Niu Phớt Diệt Nôm", body: "🔔 Thông báo đã bật. Bạn sẽ nhận tin ngay cả khi đóng web :))", url: "/#/home", tag: "nd-test" }) });
+    }
+    if (p === "/p/topic") {                      // gửi cho mọi người đăng ký một chủ đề
+      if (!TOP.includes(b.topic)) return J({ ok: false }, 400);
+      return J({ ok: true, n: await this.pushQueue([...this.sql.exec("SELECT endpoint FROM psubs WHERE topics LIKE ?", "%," + b.topic + ",%")], b.msg) });
+    }
+    if (p === "/p/reply") {                      // có tin nhắn mới trong chủ đề -> báo người đã tham gia (không quá 1 lần/10 phút mỗi người mỗi chủ đề)
+      const post = [...this.sql.exec("SELECT id, uid, title FROM fposts WHERE id = ?", b.pid || "")][0];
+      if (!post || post.id === "f00000000000") return J({ ok: true, n: 0 });
+      const uids = new Set([post.uid, ...[...this.sql.exec("SELECT DISTINCT uid FROM fans WHERE pid = ?", post.id)].map(r => r.uid)].filter(u => u && u !== b.by && !u.startsWith("bot-")));
+      const now = Date.now(), subs = [];
+      for (const u of uids) {
+        const k = "pr:" + u + ":" + post.id;
+        if (now - Number(meta(k) || 0) < 600e3) continue;
+        const s = [...this.sql.exec("SELECT endpoint FROM psubs WHERE uid = ? AND topics LIKE '%,fr,%'", u)];
+        if (s.length) { meta(k, now); subs.push(...s); }
+      }
+      return J({ ok: true, n: await this.pushQueue(subs, { title: "💬 " + post.title, body: (b.name ? b.name + ": " : "") + String(b.text || "").slice(0, 140), url: "/#/forum/" + post.id, tag: "nd-f-" + post.id }) });
+    }
+    if (p === "/p/events") {                     // nhắc sự kiện sắp diễn ra (trong 90 phút tới) cho người bấm Quan tâm
+      const now = Date.now(); let n = 0;
+      for (const e of [...this.sql.exec("SELECT id, title, ev_start FROM fposts WHERE kind = 'ev' AND status = 'ok' AND ev_start > ?", new Date(now - 86400e3).toISOString().slice(0, 10))]) {
+        const s = String(e.ev_start || ""), t = Date.parse(s.replace(" ", "T") + (s.length <= 16 ? ":00+07:00" : ""));
+        if (!(t > now && t - now <= 90 * 60e3) || meta("pe:" + e.id)) continue;
+        meta("pe:" + e.id, now);
+        const subs = [...this.sql.exec("SELECT s.endpoint FROM frsvp r JOIN psubs s ON s.uid = r.uid WHERE r.eid = ? AND s.topics LIKE '%,ev,%'", e.id)];
+        n += await this.pushQueue(subs, { title: "⏰ Sắp bắt đầu: " + e.title, body: "Sự kiện bạn quan tâm bắt đầu lúc " + s.slice(11, 16) + ". Bấm để xem link tham gia.", url: "/#/forum/" + e.id, tag: "nd-ev-" + e.id });
+      }
+      return J({ ok: true, n });
+    }
+    if (p === "/p/meta") { if (b.v !== undefined) meta(b.k, b.v); return J({ ok: true, v: meta(b.k) || "" }); }
+    if (p === "/p/stats") return J({ ok: true, n: [...this.sql.exec("SELECT COUNT(*) AS n FROM psubs")][0].n, users: [...this.sql.exec("SELECT COUNT(DISTINCT uid) AS n FROM psubs WHERE uid IS NOT NULL")][0].n, queue: [...this.sql.exec("SELECT COUNT(*) AS n FROM pqueue")][0].n, alarm: await this.ctx.storage.getAlarm() });
+    return J({ ok: false }, 404);
   }
   async fetch(request) {
     const p = new URL(request.url).pathname;
@@ -250,6 +328,7 @@ export class ResearchStore extends DurableObject {
         adminList: [...this.sql.exec("SELECT a.uid, a.since, u.name, u.email, u.provider FROM admins a LEFT JOIN users u ON u.uid = a.uid ORDER BY a.since")] });
     }
     if (p.startsWith("/f/")) return this.forum(p, request, J, rnd, now);
+    if (p.startsWith("/p/")) return this.push(p, request, J);
     if (p === "/all") return new Response("[" + [...this.sql.exec("SELECT body FROM rec ORDER BY ts")].map(r => r.body).join(",") + "]");
     return new Response("not found", { status: 404 });
   }
@@ -379,6 +458,25 @@ export class ResearchStore extends DurableObject {
   }
 }
 
+// ---- Thông báo đẩy theo lịch: văn bản mới trên web + nhắc sự kiện sắp diễn ra ----
+const SITE = "https://niuphotdietnom.pages.dev";
+async function pushTick(env) {
+  const stub = env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main"));
+  const call = async (path, body) => (await stub.fetch("https://do" + path, { method: "POST", body: JSON.stringify(body || {}) })).json();
+  await call("/p/events");
+  const ver = (await (await fetch(SITE + "/version.txt", { cf: { cacheTtl: 0 } })).text()).trim().slice(0, 40);
+  if (!ver || (await call("/p/meta", { k: "ver" })).v === ver) return;
+  const d = await (await fetch(SITE + "/data.json?v=" + ver)).json();
+  const regs = d.regs || [], ids = regs.map(r => r.id), seen = (await call("/p/meta", { k: "regs" })).v;
+  await call("/p/meta", { k: "ver", v: ver });
+  await call("/p/meta", { k: "regs", v: JSON.stringify(ids) });
+  if (!seen) return;                            // lần đầu: chỉ ghi nhớ danh sách, không báo
+  const old = new Set(JSON.parse(seen)), fresh = regs.filter(r => !old.has(r.id));
+  if (!fresh.length) return;
+  const body = fresh.slice(0, 3).map(r => r.c + (r.n ? " – " + r.n : "")).join("\n").slice(0, 220) + (fresh.length > 3 ? `\n… và ${fresh.length - 3} văn bản khác` : "");
+  await call("/p/topic", { topic: "vb", msg: { title: `📜 Có ${fresh.length} văn bản mới trên Niu Phớt`, body, url: "/#/regs", tag: "nd-vb" } });
+}
+
 // ---- 4) Tài khoản người dùng và tài liệu cộng đồng ----
 // Chỉ trang web (Pages Functions) gọi, kèm khóa x-rs-key. Lưu trong cùng kho Durable Object.
 // Đăng ký mới -> báo Telegram. Tài liệu mới -> báo Telegram kèm lệnh /duyet <mã> hoặc /tuchoi <mã>.
@@ -411,9 +509,13 @@ async function community(request, env, url) {
   }
   if (request.method === "GET" && p === "/c/admin-pending") return json(await call("/a/pending"));
   if (request.method === "GET" && p === "/c/admin-stats") return json(await call("/a/stats"));
+  if (p === "/c/p/key") return json({ ok: !!env.VAPID_PUB, key: env.VAPID_PUB || "" });
+  if (p.startsWith("/c/p/") && request.method === "POST" && ["sub", "unsub", "get", "test", "stats"].includes(p.slice(5))) return json(await call("/p/" + p.slice(5), body));
   if (p.startsWith("/c/f/")) {                 // diễn đàn: chuyển tiếp vào kho, báo Telegram khi có bài / trả lời chờ duyệt
     const sub = p.slice(2);
     const r = request.method === "POST" ? await call(sub, body) : await call(sub + url.search);
+    if (sub === "/f/add" && r.ok && body.kind === "ev") await call("/p/topic", { topic: "ev", msg: { title: "📅 Sự kiện mới: " + String(body.title || "").slice(0, 80), body: (body.ev_start ? "Lúc " + body.ev_start + ". " : "") + (body.ev_who ? body.ev_who + ". " : "") + "Bấm Quan tâm để được nhắc trước giờ diễn ra.", url: "/#/forum/" + r.id, tag: "nd-ev-" + r.id } });
+    if (sub === "/f/answer" && r.ok && r.status === "ok") await call("/p/reply", { pid: body.pid, by: body.uid, name: body.by, text: body.body });
     if (sub === "/f/add" && r.ok && body.kind === "q") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Chủ đề mới trên diễn đàn\nMã: ${r.id}\nTên: ${body.title}\nNgười tạo: ${body.by || "-"}\n\nNếu vi phạm, gõ /tuchoi ${r.id} để ẩn.` });
     if (sub === "/f/add" && r.ok && r.status === "cho") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Câu hỏi mới trên diễn đàn chờ duyệt\nMã: ${r.id}\nDanh mục: ${body.cat || "-"}\nTiêu đề: ${body.title}\nNgười hỏi: ${body.by || "-"}\n\n/duyet ${r.id} – cho hiện\n/tuchoi ${r.id} – ẩn đi` });
     if (sub === "/f/answer" && r.ok && r.status === "cho") await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `💬 Trả lời mới chờ duyệt\nCâu hỏi: ${r.title}\nNgười trả lời: ${body.by || "-"}\nNội dung: ${String(body.body || "").slice(0, 300)}\n\n/duyet ${r.id} – cho hiện\n/tuchoi ${r.id} – ẩn đi` });

@@ -1039,7 +1039,7 @@ fetch("data.json").then(function(r){return r.json();}).then(function(j){
 var ME=null,AUTH={google:false,facebook:false};
 var KIND_NAME={"tai-lieu":"Tài liệu","giao-trinh":"Giáo trình","cong-trinh":"Công trình","hinh-anh":"Hình ảnh","so-lieu":"Số liệu","van-ban":"Văn bản","khac":"Khác"};
 var ERR_MSG={"chua-cau-hinh":"Đăng nhập chưa được bật trên web này.","trang-thai":"Phiên đăng nhập đã hết hạn, bạn thử lại nhé.","google":"Không đăng nhập được bằng Gmail, thử lại sau.","facebook":"Không đăng nhập được bằng Facebook, thử lại sau.","may-chu":"Máy chủ đang bận, thử lại sau."};
-function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();if(view==="acc")acctView($("main"));else if(view==="admin")adminView($("main"));}).catch(function(){ME=null;acctPaint();});}
+function acctLoad(){return fetch("/api/me").then(function(r){return r.json()}).then(function(j){ME=j.user||null;AUTH=j.auth||AUTH;acctPaint();puLink();if(view==="acc")acctView($("main"));else if(view==="admin")adminView($("main"));}).catch(function(){ME=null;acctPaint();});}
 function acctPaint(){var el=$("acct");if(!el)return;
  if(ME){el.innerHTML='<button class="acct-btn acct-av" id="acctgo" title="Tài khoản" aria-haspopup="true">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'<span class="acct-ph">'+esc((ME.name||"?").charAt(0))+'</span>')+'</button>';
   $("acctgo").onclick=function(e){e.stopPropagation();acctMenu();};}
@@ -1072,10 +1072,11 @@ function acctView(m){
  } else {
   h+='<div class="card acct-cta"><div><b>Thêm tư liệu cá nhân của bạn</b><span>Giáo trình, công trình, hình ảnh, số liệu bạn thêm vào sẽ được lưu cho bạn, và giúp sinh viên, kiến trúc sư khác tìm thấy nếu được duyệt.</span></div><button class="btn p" id="acctgo2" type="button">＋ Thêm tư liệu</button></div>'+'<div class="card acct-card"><div class="acct-me">'+(ME.avatar?'<img src="'+esc(ME.avatar)+'" alt="">':'')+'<div><b>'+esc(ME.name||"Thành viên")+'</b><span class="mut">Đăng nhập bằng '+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div></div>'
    +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
+   +'<div class="card acct-card" style="margin-top:14px">'+puBox()+'</div>'
    +'<h3 class="sv-s" style="margin-top:20px">Tài liệu và đóng góp của tôi</h3><div id="mylist" class="mut">Đang tải…</div>';
   h+=ME.admin?'<p style="margin:18px 0 0"><button class="btn" id="goadm" type="button">🛡 Mở trang quản trị</button></p>':'<p class="mut" style="font-size:12.5px;margin:22px 0 0">Bạn là chủ web? <a href="#" id="claimadm">Nhận quyền quản trị</a> – mã xác nhận sẽ gửi vào Telegram của chủ web.</p>';
  }
- m.innerHTML=h;
+ m.innerHTML=h;puPaintAll();
  if(ME){
   fetch("/api/mine").then(function(r){return r.json()}).then(function(j){var L=j.items||[];
    $("mylist").innerHTML=L.length?L.map(function(x){var st=x.status==="ok"?'<span class="bd b-ok">Đã đăng</span>':x.status==="tu-choi"?'<span class="bd b-hh">Chưa đăng</span>':'<span class="bd b-cho">Chờ duyệt</span>';
@@ -1117,6 +1118,37 @@ function miniSync(){var el=$("hbmini");
  fill();requestAnimationFrame(function(){el.classList.add("on")});
  if(!miniT)miniT=setInterval(function(){miniI++;fill();},3500);}
 window.addEventListener("scroll",function(){try{miniSync()}catch(e){}},{passive:true});
+/* ---------- Thông báo đẩy (Web Push, miễn phí): nhận tin cả khi đã đóng web ---------- */
+var PU={sub:null,topics:[],ready:false,login:false};
+var PU_T=[["vb","📜 Văn bản mới","Khi web có văn bản pháp luật, quy chuẩn mới"],["ev","📅 Sự kiện","Sự kiện mới + nhắc trước giờ sự kiện bạn bấm Quan tâm"],["fr","💬 Diễn đàn","Có người nhắn trong chủ đề bạn tham gia"]];
+function puHost(){return /(^|\.)pages\.dev$|^localhost$|^127\./.test(location.hostname);}
+function puOK(){return puHost()&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+function puKey(s){var b=atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function puApi(o){return fetch("/api/push",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json()});}
+function puLoad(){if(!puOK())return Promise.resolve();return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(sub){PU.sub=sub;if(!sub){PU.ready=true;return;}
+ return puApi({action:"get",endpoint:sub.endpoint}).then(function(j){PU.login=!!j.login;if(j.on)PU.topics=j.topics;else return puApi({action:"sub",sub:sub.toJSON(),topics:["vb","ev","fr"]}).then(function(k){PU.topics=k.topics||[]});});}).catch(function(){}).then(function(){PU.ready=true;});}
+function puOn(topics){return fetch("/api/push").then(function(r){return r.json()}).then(function(k){if(!k.key)throw new Error("key");
+ return navigator.serviceWorker.ready.then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:puKey(k.key)})});}).then(function(sub){PU.sub=sub;return puApi({action:"sub",sub:sub.toJSON(),topics:topics||["vb","ev","fr"]});}).then(function(j){if(!j.ok)throw new Error("sub");PU.topics=j.topics||[];return j;});}
+function puOff(){var s=PU.sub;PU.sub=null;PU.topics=[];if(!s)return Promise.resolve();return puApi({action:"unsub",endpoint:s.endpoint}).catch(function(){}).then(function(){return s.unsubscribe()}).catch(function(){});}
+function puBox(){return '<div class="pu-box" data-pu="1"><p class="mut" style="margin:0">Đang kiểm tra thông báo…</p></div>';}
+function puPaintAll(){Array.prototype.forEach.call(document.querySelectorAll("[data-pu]"),puPaint);}
+function puPaint(el){var h='<div class="pu-h">🔔 Thông báo trên điện thoại / máy tính</div>';
+ if(!puHost()){el.innerHTML=h+'<p class="mut pu-p">Thông báo chỉ có trên web chính thức <a href="https://niuphotdietnom.pages.dev" target="_blank" rel="noopener">niuphotdietnom.pages.dev</a>.</p>';return;}
+ if(!puOK()){el.innerHTML=h+(appIOS()&&!appStandalone()?'<p class="pu-p">Trên iPhone/iPad: cài web lên màn hình chính trước (Safari → nút <b>Chia sẻ</b> → <b>"Thêm vào MH chính"</b>), rồi mở web từ biểu tượng đó để bật thông báo. Cần iOS 16.4 trở lên.</p>':'<p class="mut pu-p">Trình duyệt này chưa hỗ trợ thông báo đẩy. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.</p>');return;}
+ if(!PU.ready){el.innerHTML=h+'<p class="mut pu-p">Đang kiểm tra…</p>';puLoad().then(function(){puPaint(el)});return;}
+ if(Notification.permission==="denied"){el.innerHTML=h+'<p class="pu-p">Bạn đã chặn thông báo của web này. Mở cài đặt trang web (biểu tượng ổ khóa cạnh địa chỉ, hoặc Cài đặt → Thông báo trên điện thoại), cho phép Thông báo rồi tải lại trang.</p>';return;}
+ if(!PU.sub){el.innerHTML=h+'<p class="pu-p">Nhận tin ngay cả khi đã đóng web: văn bản mới, sự kiện sắp diễn ra, tin nhắn diễn đàn. Miễn phí, tắt lúc nào cũng được.</p><button class="btn p sm" type="button" data-pua="on">🔔 Bật thông báo</button>';}
+ else el.innerHTML=h+'<p class="pu-p pu-okl">✅ Đã bật trên thiết bị này. Chọn loại tin muốn nhận:</p>'+PU_T.map(function(t){var dis=t[0]==="fr"&&!ME;return '<label class="pu-t'+(dis?' dis':'')+'"><input type="checkbox" data-put="'+t[0]+'"'+(PU.topics.indexOf(t[0])>=0&&!dis?' checked':'')+(dis?' disabled':'')+'><span><b>'+t[1]+'</b><small>'+t[2]+(dis?' – cần đăng nhập':'')+'</small></span></label>'}).join("")+'<div class="pu-row"><button class="btn sm" type="button" data-pua="test">Gửi thử</button><button class="btn sm" type="button" data-pua="off">Tắt thông báo</button></div>';
+ el.onclick=function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-pua");if(!a)return;var b=e.target;b.disabled=true;
+  if(a==="on"){b.textContent="Đang bật…";Notification.requestPermission().then(function(p){if(p!=="granted")return puPaintAll();return puOn().then(function(){puPaintAll();puApi({action:"test",endpoint:PU.sub.endpoint});});}).catch(function(){b.disabled=false;b.textContent="Chưa bật được, thử lại";});}
+  if(a==="off")puOff().then(puPaintAll);
+  if(a==="test"){puApi({action:"test",endpoint:PU.sub.endpoint}).then(function(j){b.textContent=j.ok?"Đã gửi – chờ vài giây":"Chưa gửi được";setTimeout(function(){b.disabled=false;b.textContent="Gửi thử"},4000);});}};
+ el.onchange=function(e){if(!e.target.getAttribute("data-put")||!PU.sub)return;var t=[].map.call(el.querySelectorAll("[data-put]:checked"),function(x){return x.getAttribute("data-put")});
+  puApi({action:"sub",sub:PU.sub.toJSON(),topics:t}).then(function(j){if(j.ok)PU.topics=j.topics||t;});};}
+// Đăng nhập xong: gắn thiết bị đã bật thông báo với tài khoản (để nhận tin diễn đàn, nhắc sự kiện)
+function puLink(){if(!puOK()||!ME)return;puLoad().then(function(){if(!PU.sub||PU.login)return;var t=PU.topics.indexOf("fr")<0?PU.topics.concat(["fr"]):PU.topics;
+ puApi({action:"sub",sub:PU.sub.toJSON(),topics:t}).then(function(j){if(j.ok){PU.topics=j.topics||t;PU.login=true;}puPaintAll();});});}
+if(puHost()&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="nd-nav"&&d.url){var u=new URL(d.url,location.href);if(u.origin===location.origin)location.hash=u.hash||"#/home";}});
 /* ---------- Ứng dụng cài trên điện thoại (PWA) + dùng khi mất mạng ---------- */
 var appDefer=null;
 function appStandalone(){try{return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}}
@@ -1170,9 +1202,8 @@ function flPanel(){var o=$("flm");if(o)o.remove();var ch=flChanges(),d=document.
   +(ch.length?'<div class="fl-h">Có gì mới ('+ch.length+')</div>'+ch.map(function(c){return '<a href="#" class="fl-it" data-k="'+c.k+'" data-id="'+esc(c.id)+'"><b>'+esc(c.t)+'</b><span>'+esc(c.x)+'</span></a>'}).join("")+'<button class="btn sm" id="flseen" type="button" style="margin:8px 0 14px">Đánh dấu đã xem</button>'
    :'<p class="mut" style="margin:0 0 12px">'+(items.length?"Chưa có thay đổi nào trong các mục bạn theo dõi.":"Bạn chưa theo dõi mục nào. Bấm ☆ Theo dõi trên một văn bản, nhóm công trình hoặc tỉnh – khi trạng thái, hiệu lực đổi hoặc có văn bản mới, chuông sẽ báo.")+'</p>')
   +(items.length?'<div class="fl-h">Đang theo dõi ('+items.length+')</div><div class="fl-list">'+items.map(function(x){return '<div class="fl-row"><span>'+({r:"📜 ",g:"🏛 ",p:"📍 "}[x.k])+esc(flName(x.k,x.id))+'</span><button type="button" data-un="'+x.k+'|'+esc(x.id)+'" aria-label="Bỏ theo dõi">×</button></div>'}).join("")+'</div>':'')
-  +(canN&&perm==="default"?'<button class="btn sm" id="flnotif" type="button" style="margin-top:12px">Bật thông báo của trình duyệt</button>':(perm==="granted"?'<p class="mut" style="font-size:12.5px;margin:12px 0 0">✅ Thông báo trình duyệt đã bật: khi bạn mở web mà có thay đổi, web sẽ nhắc.</p>':''))
-  +'<p class="mut" style="font-size:12px;margin:12px 0 0">Danh sách theo dõi lưu ngay trong trình duyệt này, không cần đăng nhập. Thông báo hiện khi bạn mở web (chưa gửi khi đóng web).</p></div>';
- document.body.appendChild(d);var close=function(){d.remove()};
+  +'<p class="mut" style="font-size:12px;margin:12px 0 14px">Danh sách theo dõi lưu ngay trong trình duyệt này, không cần đăng nhập.</p>'+puBox()+'</div>';
+ document.body.appendChild(d);puPaintAll();var close=function(){d.remove()};
  d.onclick=function(e){if(e.target===d||e.target.className==="lg-x")close();
   var un=e.target.getAttribute&&e.target.getAttribute("data-un");if(un){var a=un.split("|");delete FL[a[0]][a.slice(1).join("|")];flSave();flRefresh();flPanel();return;}
   var it=e.target.closest&&e.target.closest(".fl-it");if(it){e.preventDefault();close();var k=it.getAttribute("data-k"),id=it.getAttribute("data-id");if(k==="ev"){goForum(id);return;}var r=regById(id);if(r){qF=r.c;statusF=loaiF=cdF=gF=yF=cqF=vfF="all";pageN=40;view="regs";render();window.scrollTo(0,0);}return;}
@@ -1399,7 +1430,7 @@ function fEvents(){var box=$("fev");if(!box)return;
  }).catch(function(){box.innerHTML='<p class="mut f-load">Diễn đàn hoạt động trên web chính niuphotdietnom.pages.dev.</p>';});}
 function fBind(box,reload){
  Array.prototype.forEach.call(box.querySelectorAll(".f-like"),function(b){b.onclick=function(){if(needLogin())return;fPost({action:"like",id:b.getAttribute("data-l")}).then(function(r){if(r.ok){b.classList.toggle("on",r.liked);b.querySelector("b").textContent=r.n;}});};});
- Array.prototype.forEach.call(box.querySelectorAll(".f-rsvp"),function(b){b.onclick=function(){if(needLogin())return;var id=b.getAttribute("data-r");fPost({action:"rsvp",id:id}).then(function(r){if(!r.ok)return;b.classList.toggle("on",r.on);b.innerHTML=(r.on?"★ Đã quan tâm":"☆ Quan tâm")+' <b>'+r.n+'</b>';evRemember(id,b.getAttribute("data-t"),b.getAttribute("data-s"),r.on);});};});
+ Array.prototype.forEach.call(box.querySelectorAll(".f-rsvp"),function(b){b.onclick=function(){if(needLogin())return;var id=b.getAttribute("data-r");fPost({action:"rsvp",id:id}).then(function(r){if(!r.ok)return;b.classList.toggle("on",r.on);b.innerHTML=(r.on?"★ Đã quan tâm":"☆ Quan tâm")+' <b>'+r.n+'</b>';evRemember(id,b.getAttribute("data-t"),b.getAttribute("data-s"),r.on);if(r.on&&puOK()&&!PU.sub&&Notification.permission!=="denied"&&!b.parentNode.querySelector(".pu-box")){var x=document.createElement("div");x.className="pu-box pu-inl";x.setAttribute("data-pu","1");b.parentNode.appendChild(x);puPaintAll();}});};});
  Array.prototype.forEach.call(box.querySelectorAll("[data-mod]"),function(b){b.onclick=function(){if(!confirm("Ẩn nội dung này khỏi diễn đàn?"))return;fPost({action:"mod",id:b.getAttribute("data-mod"),status:b.getAttribute("data-s")}).then(function(){reload&&reload();});};});
  Array.prototype.forEach.call(box.querySelectorAll(".f-evtog"),function(b){b.onclick=function(e){if(e.target.closest("a,button:not(.f-evtog)"))return;b.closest(".f-ev").classList.toggle("open");};});}
 function evRemember(id,t,st,on){try{var L=JSON.parse(localStorage.getItem("nd_ev")||"[]").filter(function(x){return x.id!==id});if(on)L.push({id:id,t:t,s:st});localStorage.setItem("nd_ev",JSON.stringify(L));}catch(e){}try{flBell()}catch(e){}}

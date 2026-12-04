@@ -47,6 +47,11 @@ jobs:
           printf '%s' "$SECRET" | npx --yes wrangler@4 secret put TG_SECRET
           printf '%s' "$GHD" | tr -d '[:space:]' | npx --yes wrangler@4 secret put GH_TOKEN
           printf '%s' "$(printf '%s-rs-key' "$TOKEN" | sha256sum | cut -c1-48)" | npx --yes wrangler@4 secret put RS_KEY
+          # Khóa VAPID cho thông báo đẩy (Web Push): khóa riêng = sha256(token-vapid), khóa công khai tính bằng node. Cố định theo token nên trình duyệt đã đăng ký không bị mất.
+          VD=$(printf '%s-vapid' "$TOKEN" | sha256sum | cut -c1-64)
+          VPUB=$(node -e "const c=require('crypto'),e=c.createECDH('prime256v1');e.setPrivateKey(Buffer.from(process.argv[1],'hex'));process.stdout.write(e.getPublicKey().toString('base64url'))" "$VD")
+          printf '%s' "$(node -e "process.stdout.write(Buffer.from(process.argv[1],'hex').toString('base64url'))" "$VD")" | npx --yes wrangler@4 secret put VAPID_D
+          printf '%s' "$VPUB" | npx --yes wrangler@4 secret put VAPID_PUB
       - name: Nối Telegram (webhook, lệnh, nút bấm)
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
