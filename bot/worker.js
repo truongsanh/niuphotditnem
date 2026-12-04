@@ -29,12 +29,20 @@ const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm t
 const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản", "📚 Tìm tư liệu"], ["📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
 
 async function dispatch(env, wf, inputs = {}) {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, {
+  let err = await dispatchOnce(env, wf, inputs);
+  if (err && !/ 40[134]:/.test(err)) { await new Promise(r => setTimeout(r, 20000)); err = await dispatchOnce(env, wf, inputs); }   // lỗi tạm thời của GitHub: thử lại 1 lần sau 20 giây
+  return err;
+}
+async function dispatchOnce(env, wf, inputs) {
+  let r;
+  try { r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, {
     method: "POST",
     headers: { "authorization": `Bearer ${env.GH_TOKEN}`, "accept": "application/vnd.github+json", "user-agent": "niuphotdietnom-bot", "content-type": "application/json" },
     body: JSON.stringify({ ref: "main", inputs }),
-  });
-  return r.status === 204 ? "" : `GitHub trả lỗi ${r.status}: ${(await r.text()).slice(0, 150)}`;
+  }); } catch (e) { return "không kết nối được GitHub: " + String(e).slice(0, 100); }
+  if (r.status === 204) return "";
+  const t = (await r.text()).slice(0, 150);
+  return `GitHub trả lỗi ${r.status}: ${t}` + (r.status === 401 ? "\n👉 Khóa GH_DISPATCH_TOKEN đã hết hạn hoặc bị thu hồi: tạo khóa mới trên GitHub rồi cập nhật secret GH_DISPATCH_TOKEN." : "");
 }
 
 async function tg(env, method, body) {
