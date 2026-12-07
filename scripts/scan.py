@@ -221,6 +221,27 @@ def cb_detail(url):
     _cbd[url] = info
     return info
 
+def lawgical_check(cands):
+    """Nhờ bot Cloudflare tra Lawgical (tài khoản miễn phí của chủ dự án, bot tự giới hạn 1 lượt/ngày).
+    Ưu tiên Luật, Nghị định, Thông tư lấy từ tin tức. Ghi kết quả vào ghi chú văn bản + PR."""
+    key = os.environ.get("RS_KEY", "")
+    if not key or not cands: return []
+    order = {"luat": 0, "nd": 1, "tt": 2, "qcvn": 3}
+    cands = sorted(cands, key=lambda r: order.get(r.get("loai"), 9))
+    try:
+        req = urllib.request.Request("https://niuphotdietnom-bot.truongsanh1610.workers.dev/c/lawgical/check", method="POST",
+            data=json.dumps({"codes": [r["c"] for r in cands[:3]]}).encode(), headers={"content-type": "application/json", "x-rs-key": key})
+        res = json.load(urllib.request.urlopen(req, timeout=60)).get("results", [])
+    except Exception as e:
+        print("LAWGICAL: lỗi", e); return []
+    by = {r["c"]: r for r in cands}
+    for x in res:
+        r = by.get(x["code"])
+        if r and x.get("ok"):
+            r["note"] += " Đối chiếu Lawgical: " + ("có trong kho." if x["found"] else "không thấy trong kho – cần kiểm tra.")
+    print("LAWGICAL:", [(x["code"], x["found"]) for x in res])
+    return res
+
 def classify(text):
     cd = next((v for k, v in CD if re.search(k, text, re.I)), "phap-ly")
     cd = {"nha-o": "phap-ly", "dat-dai": "phap-ly", "xay-dung": "phap-ly", "tieu-chuan": "phap-ly"}.get(cd, cd)   # lĩnh vực theo bộ lọc mới (site/app.js var CD)
@@ -324,12 +345,14 @@ def main():
         print("ALERT=1")
     if not added and not cb_upd:
         print("CHANGED=0"); return
+    lg = lawgical_check([r for r in added if "congbao.chinhphu.vn" not in (r.get("url") or "")])
     data["regs"].extend(added)
     import datafmt; datafmt.dump(data, DATA)
     title = f"Văn bản mới {TODAY:%d/%m/%Y}: {len(added)} đề xuất" + (f", {len(cb_upd)} văn bản bổ sung từ Công báo" if cb_upd else "")
     body = [f"## {title}", "", "Robot phân loại tự động theo từ khóa. **Mở link nguồn kiểm tra từng dòng**; sửa trạng thái, ngày hiệu lực, nhóm công trình trong tab *Files changed* nếu cần; bấm **Merge** để đăng lên web, **Close** để bỏ. Muốn robot không đề xuất lại văn bản nào thì thêm số hiệu vào `scripts/bo_qua.txt`.", "",
             "| Số hiệu | Trích yếu | Trạng thái | Chủ đề | Nhóm | Nguồn |", "|---|---|---|---|---|---|"]
     body += [f"| {r['c']} | {r['n']} | {r['st']} | {r['cd']} | {', '.join(r['g'])} | [link]({r['url']}) |" for r in added]
+    if lg: body += ["", "### Đối chiếu Lawgical (kho văn bản pháp luật, 1 lượt miễn phí/ngày)", ""] + [f"- {x['code']}: " + ("✅ có trong kho Lawgical" if x["found"] else "⚠️ không thấy trong kho Lawgical – kiểm tra kỹ trước khi duyệt" if x["ok"] else "chưa đối chiếu được (" + x["text"][:120] + ")") for x in lg]
     if cb_upd: body += ["", "### Bổ sung từ Công báo cho văn bản đã có", ""] + [f"- {c}: {x}" for c, x in cb_upd]
     if failed: body += ["", "Nguồn lỗi hôm nay: " + "; ".join(failed)]
     open(os.path.join(ROOT, "pr_title.txt"), "w", encoding="utf-8").write(title)

@@ -15,7 +15,11 @@ jobs:
           python-version: "3.12"
       - name: Đọc nguồn chính thức và lọc văn bản mới
         id: scan
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
+          # khóa gọi bot Cloudflare (đối chiếu Lawgical) – sinh từ token Telegram như bot-deploy.yml
+          export RS_KEY=$(printf '%s-rs-key' "$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]')" | sha256sum | cut -c1-48)
           out=$(python scripts/scan.py)
           echo "$out"
           echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"

@@ -4,6 +4,7 @@
 // Chỉ nhận lệnh từ đúng chat của chủ dự án (TG_CHAT). Khóa bí mật đặt bằng `wrangler secret put` trong workflow bot-deploy.yml.
 import { DurableObject } from "cloudflare:workers";
 import { sendPush } from "./push.js";
+import { lgStart, lgCallback, lgTool, lgLeft } from "./lawgical.js";
 const REPO = "truongsanh/niuphotditnem";
 
 // Lịch hẹn (giờ UTC, Việt Nam = UTC+7) -> robot cần chạy. Phải khớp [triggers] crons trong wrangler.toml.
@@ -62,6 +63,11 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/research")) return research(request, env, url);
     if (url.pathname.startsWith("/c/")) return community(request, env, url);
+    if (url.pathname === "/lawgical/cb") {          // Lawgical chuyển về sau khi chủ dự án đăng nhập + cho phép
+      const r = await lgCallback(env, url);
+      await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? "⚖️ Đã kết nối Lawgical. Robot quét văn bản sẽ dùng 1 lượt/ngày để đối chiếu văn bản lấy từ tin tức; bạn hỏi thêm bằng /luat <số hiệu hoặc từ khóa>. Xem lượt còn: /luatcon" : "❌ Chưa kết nối được Lawgical: " + r.error });
+      return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;padding:24px"><h2>${r.ok ? "✅ Đã kết nối Lawgical" : "❌ Chưa kết nối được"}</h2><p>${r.ok ? "Bạn có thể đóng trang này và quay lại Telegram." : String(r.error).replace(/</g, "&lt;")}</p>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+    }
     if (request.method === "GET") return new Response("Bot Niu Phớt Diệt Nôm đang chạy.", { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (url.pathname !== "/tg" || request.headers.get("x-telegram-bot-api-secret-token") !== env.TG_SECRET) return new Response("forbidden", { status: 403 });
     let u; try { u = await request.json(); } catch { return new Response("ok"); }
@@ -93,6 +99,22 @@ export default {
         await st.fetch("https://do/a/revoke", { method: "POST", body: JSON.stringify({ email: adm[2] }) });
         await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: "Đã thu hồi quyền quản trị của " + adm[2] });
       }
+      return new Response("ok");
+    }
+    if (/^\/lawgical\b/.test(text)) {           // kết nối tài khoản Lawgical (1 lần, khóa tự gia hạn)
+      let link = ""; try { link = await lgStart(env, url.origin); } catch (e) { link = ""; }
+      await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: link ? "⚖️ Kết nối Lawgical cho bot: bấm link dưới, đăng nhập tài khoản Lawgical của bạn rồi bấm Cho phép (link dùng trong 60 phút).\n\n" + link : "❌ Lawgical chưa cho đăng ký kết nối, thử lại sau." });
+      return new Response("ok");
+    }
+    if (/^\/luatcon\b/.test(text)) {
+      const r = await lgLeft(env);
+      await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? "⚖️ Lawgical:\n" + r.text.slice(0, 1500) : "❌ " + r.error });
+      return new Response("ok");
+    }
+    const lq = text.match(/^\/luat\s+(.+)/s);
+    if (lq) {                                    // /luat <số hiệu hoặc từ khóa> – tra Lawgical (1 lượt)
+      const r = await lgTool(env, /\d+\/[\dA-ZĐa-zđ\-\/]+/.test(lq[1]) && lq[1].length < 40 ? "get_summary" : "search_legal_docs", /\d+\/[\dA-ZĐa-zđ\-\/]+/.test(lq[1]) && lq[1].length < 40 ? { query: lq[1].trim() } : { keywords: lq[1].trim() });
+      await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: r.ok ? "⚖️ Lawgical – " + lq[1].trim() + "\n\n" + r.text.slice(0, 3500) : "❌ " + r.error });
       return new Response("ok");
     }
     const key = ALIAS[text] || text;
@@ -517,6 +539,18 @@ async function community(request, env, url) {
   }
   if (request.method === "GET" && p === "/c/admin-pending") return json(await call("/a/pending"));
   if (request.method === "GET" && p === "/c/admin-stats") return json(await call("/a/stats"));
+  if (request.method === "POST" && p === "/c/lawgical/check") {   // robot quét văn bản hỏi: các số hiệu này có trong kho Lawgical không?
+    const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const used = Number((await call("/p/meta", { k: "lg_auto_" + day })).v || 0), cap = 1;          // tự động tối đa 1 lượt/ngày (≈30/tháng, chừa lượt cho /luat)
+    const out = [];
+    for (const code of (body.codes || []).slice(0, Math.max(0, cap - used))) {
+      const r = await lgTool(env, "search_legal_docs", { keywords: String(code).slice(0, 80) });
+      if (r.ok || r.text) await call("/p/meta", { k: "lg_auto_" + day, v: String(used + out.length + 1) });
+      const num = String(code).replace(/^\S+\s+/, "").toLowerCase();
+      out.push({ code, ok: r.ok, found: r.ok && r.text.toLowerCase().includes(num), text: (r.text || r.error || "").slice(0, 600) });
+    }
+    return json({ ok: true, results: out, left: Math.max(0, cap - used - out.length) });
+  }
   if (p === "/c/p/key") return json({ ok: !!env.VAPID_PUB, key: env.VAPID_PUB || "" });
   if (p.startsWith("/c/p/") && request.method === "POST" && ["sub", "unsub", "get", "test", "stats"].includes(p.slice(5))) return json(await call("/p/" + p.slice(5), body));
   if (p.startsWith("/c/f/")) {                 // diễn đàn: chuyển tiếp vào kho, báo Telegram khi có bài / trả lời chờ duyệt
