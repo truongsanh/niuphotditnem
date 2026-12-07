@@ -186,6 +186,41 @@ def spec_link(link, base):
     return link
 
 
+# ---- Công báo Chính phủ (congbao.chinhphu.vn): nguồn chính thống nhất, mở được từ máy chủ nước ngoài ----
+# Đọc danh sách văn bản theo cơ quan ban hành, chỉ mở trang chi tiết của văn bản mới để lấy ngày ban hành, ngày hiệu lực.
+CB = "https://congbao.chinhphu.vn"
+CB_AGENCIES = [("bo-xay-dung-c16", 2, "Bộ Xây dựng"), ("chinh-phu-c1", 1, "Chính phủ"), ("thu-tuong-chinh-phu-c2", 1, "Thủ tướng Chính phủ"),
+               ("quoc-hoi-c31", 1, "Quốc hội"), ("uy-ban-thuong-vu-quoc-hoi-c28", 1, "Ủy ban Thường vụ Quốc hội"), ("bo-cong-an-c26", 1, "Bộ Công an"),
+               ("bo-van-hoa-the-thao-va-du-loch-c23", 1, "Bộ Văn hóa, Thể thao và Du lịch"), ("bo-khoa-hoc-va-cong-nghe-c13", 1, "Bộ Khoa học và Công nghệ"),
+               ("bo-nong-nghiep-va-moi-truong-c167", 1, "Bộ Nông nghiệp và Môi trường")]
+def cb_list():
+    """Trả về [(tiêu đề, link chi tiết, cơ quan)] từ các trang danh sách; và số trang đọc được / lỗi."""
+    out, seen, ok, failed = [], set(), 0, []
+    for slug, pages, cq in CB_AGENCIES:
+        for pg in range(1, pages + 1):
+            url = f"{CB}/van-ban-dang-cong-bao/{slug}.htm" if pg == 1 else f"{CB}/van-ban-dang-cong-bao/{slug}/trang-{pg}.htm"
+            try: text = get(url); ok += 1
+            except Exception as e: failed.append(f"Công báo {cq}: {e}"); continue
+            for m in re.finditer(r'(?is)<a[^>]+href="(/van-ban/[^"#]+\.htm)"[^>]*>(.*?)</a>', text):
+                t = html.unescape(re.sub(r"<[^>]+>|\s+", " ", m.group(2))).strip()
+                if len(t) < 12 or m.group(1) in seen: continue
+                seen.add(m.group(1)); out.append((t, CB + m.group(1), cq))
+    return out, ok, failed
+_cbd = {}
+def cb_detail(url):
+    """Ngày ban hành, ngày hiệu lực ghi trên trang chi tiết Công báo ("Ban hành: dd/mm/yyyy - Hiệu lực: dd/mm/yyyy")."""
+    if url in _cbd: return _cbd[url]
+    info = {}
+    try:
+        t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style).*?</\1>", " ", get(url))))
+        for k, lab in (("bh", "Ban hành"), ("ef", "Hiệu lực")):
+            m = re.search(lab + r"\s*:\s*(\d{1,2}/\d{1,2}/\d{4})", t)
+            if m: info[k] = "%02d/%02d/%s" % tuple([int(x) for x in m.group(1).split("/")[:2]] + [m.group(1).split("/")[2]])
+    except Exception:
+        pass
+    _cbd[url] = info
+    return info
+
 def classify(text):
     cd = next((v for k, v in CD if re.search(k, text, re.I)), "phap-ly")
     cd = {"nha-o": "phap-ly", "dat-dai": "phap-ly", "xay-dung": "phap-ly", "tieu-chuan": "phap-ly"}.get(cd, cd)   # lĩnh vực theo bộ lọc mới (site/app.js var CD)
@@ -210,11 +245,39 @@ def main():
                 raw.append((kind, get(url), url)); ok += 1
             except Exception as e:
                 failed.append(f"{name}: {e}")
+    cb_items, cb_upd = [], []
+    if not os.environ.get("SCAN_INPUT"):
+        lst, cbok, cbfail = cb_list(); ok += 1 if cbok else 0; failed += cbfail
+        cb_items = lst
+        print(f"CONGBAO: {cbok} trang, {len(lst)} văn bản")
+    # Văn bản đã có trên web: dùng Công báo sửa link (thay link tin tức) và bổ sung ngày hiệu lực còn thiếu (tối đa 20/lần)
+    byk = {norm(r["c"]): r for r in data["regs"]}
+    for t, link, cq in cb_items:
+        m = find_code(t)
+        if not m: continue
+        r = byk.get(norm(f"{m.group(1)} {m.group(2)}"))
+        if not r or len(cb_upd) >= 20: continue
+        bad_url = not r.get("url") or "news.google.com" in r.get("url", "")
+        if not bad_url and (r.get("ef") or r.get("st") not in ("kt", "")): continue
+        info = cb_detail(link); ch = []
+        if bad_url: r["url"] = link; ch.append("link Công báo")
+        if info.get("ef") and not r.get("ef"):
+            r["ef"] = info["ef"]; ch.append("hiệu lực " + info["ef"])
+            efd = parse_date(info["ef"])
+            if r.get("st") in ("kt", "", None) and efd: r["st"] = "sap" if efd > TODAY else "hl"
+        if ch: cb_upd.append((r["c"], ", ".join(ch)))
     added, seen = [], set()
+    cbq_of = {link: cq for t, link, cq in cb_items}
+    raw = [("cb", t, link) for t, link, cq in cb_items] + raw
     for kind, text, base in raw:
-        try: lst = items_from(kind, text, base)
-        except Exception as e:
-            failed.append(f"{base}: không đọc được ({e})"); continue
+        if kind == "cb":                       # Công báo: 1 văn bản đã tách sẵn
+            lst = [(text, base, "")]
+        else:
+            lst = None
+        if lst is None:
+            try: lst = items_from(kind, text, base)
+            except Exception as e:
+                failed.append(f"{base}: không đọc được ({e})"); continue
         for t, link, pub in lst:
             if not re.search(INCLUDE, t, re.I) or re.search(EXCLUDE, t, re.I):
                 continue
@@ -227,12 +290,18 @@ def main():
             if not relevant(m.group(1), code, t): continue
             yrs = re.findall(r"(?:19|20)\d\d", code)
             if yrs and int(yrs[0]) < TODAY.year - 1: continue           # văn bản cũ được nhắc lại trong tin tức
-            d = parse_date(t[m.end():m.end() + 40]) or parse_date(pub) or parse_date(t)
+            cbi = cb_detail(link) if kind == "cb" else {}
+            if kind == "cb":
+                if not cbi.get("bh"): continue                          # không đọc được ngày ban hành: bỏ, tránh lấy văn bản cũ
+                t = t + (f" || có hiệu lực từ ngày {cbi['ef']}" if cbi.get("ef") else "")
+                pub = cbi["bh"]
+            d = parse_date(pub) if kind == "cb" else (parse_date(t[m.end():m.end() + 40]) or parse_date(pub) or parse_date(t))
             if d and (TODAY - d).days > DAYS: continue
             if not d and kind == "html": continue          # trang danh mục: bắt buộc có ngày để tránh lấy văn bản cũ
             seen.add(k); seen.add(num)
             # trích yếu: phần sau "về việc"/"về"/"quy định" nếu có
             head = t.split(" || ")[0]
+            cbq = cbq_of.get(link, "") if kind == "cb" else ""
             n = re.split(r"\b(?:về việc|về|ban hành)\b", head[m.end():] if m.end() < len(head) else head, maxsplit=1)
             n = clean_n((n[1] if len(n) > 1 else head), m.group(2))
             t = t.replace(" || ", " ")
@@ -242,9 +311,9 @@ def main():
             efd = parse_date(ef)
             st = ("sap" if efd > TODAY else "hl") if efd else "kt"
             y = d.year if d else None
-            cq = "Bộ Xây dựng" if "BXD" in code else "Chính phủ" if "NĐ-CP" in code or "NQ-CP" in code else "Quốc hội" if m.group(1) == "Luật" else "Bộ KH&CN công bố" if m.group(1) == "TCVN" else ""
+            cq = cbq or ("Bộ Xây dựng" if "BXD" in code else "Chính phủ" if "NĐ-CP" in code or "NQ-CP" in code else "Quốc hội" if m.group(1) == "Luật" else "Bộ KH&CN công bố" if m.group(1) == "TCVN" else "")
             r = {"id": "r-auto-" + k[:40], "c": code, "n": n, "g": g, "st": st, "ef": ef,
-                 "note": f"[Robot phát hiện {TODAY:%d/%m/%Y}, admin đã duyệt] Phân loại tự động theo từ khóa." + (f" Ban hành {d:%d/%m/%Y}." if d else ""),
+                 "note": f"[Robot phát hiện {TODAY:%d/%m/%Y}, admin đã duyệt] Phân loại tự động theo từ khóa." + (f" Ban hành {d:%d/%m/%Y}." if d else "") + (" Nguồn: Công báo Chính phủ (bản chính thức)." if kind == "cb" else ""),
                  "loai": LOAI.get(m.group(1), "tt"), "cd": cd, "url": spec_link(link, base), "cq": cq, "auto": f"{TODAY:%d/%m/%Y}"}
             if y: r["y"] = y
             added.append(r)
@@ -253,18 +322,19 @@ def main():
     if failed and ok == 0:
         open(os.path.join(ROOT, "tg.txt"), "w", encoding="utf-8").write("⚠️ Robot Niu Phớt Diệt Nôm: không truy cập được nguồn nào hôm nay.\n" + "\n".join(failed[:5]))
         print("ALERT=1")
-    if not added:
+    if not added and not cb_upd:
         print("CHANGED=0"); return
     data["regs"].extend(added)
     import datafmt; datafmt.dump(data, DATA)
-    title = f"Văn bản mới {TODAY:%d/%m/%Y}: {len(added)} đề xuất"
+    title = f"Văn bản mới {TODAY:%d/%m/%Y}: {len(added)} đề xuất" + (f", {len(cb_upd)} văn bản bổ sung từ Công báo" if cb_upd else "")
     body = [f"## {title}", "", "Robot phân loại tự động theo từ khóa. **Mở link nguồn kiểm tra từng dòng**; sửa trạng thái, ngày hiệu lực, nhóm công trình trong tab *Files changed* nếu cần; bấm **Merge** để đăng lên web, **Close** để bỏ. Muốn robot không đề xuất lại văn bản nào thì thêm số hiệu vào `scripts/bo_qua.txt`.", "",
             "| Số hiệu | Trích yếu | Trạng thái | Chủ đề | Nhóm | Nguồn |", "|---|---|---|---|---|---|"]
     body += [f"| {r['c']} | {r['n']} | {r['st']} | {r['cd']} | {', '.join(r['g'])} | [link]({r['url']}) |" for r in added]
+    if cb_upd: body += ["", "### Bổ sung từ Công báo cho văn bản đã có", ""] + [f"- {c}: {x}" for c, x in cb_upd]
     if failed: body += ["", "Nguồn lỗi hôm nay: " + "; ".join(failed)]
     open(os.path.join(ROOT, "pr_title.txt"), "w", encoding="utf-8").write(title)
     open(os.path.join(ROOT, "pr_body.md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
-    tg = [f"📐 Niu Phớt Diệt Nôm – {len(added)} văn bản mới cần duyệt"] + [f"• {r['c']}: {r['n'][:100]}\n  {r['url']}" for r in added[:15]]
+    tg = [f"📐 Niu Phớt Diệt Nôm – {len(added)} văn bản mới cần duyệt" + (f" (+{len(cb_upd)} văn bản được bổ sung link/hiệu lực từ Công báo)" if cb_upd else "")] + [f"• {r['c']}: {r['n'][:100]}\n  {r['url']}" for r in added[:15]]
     if len(added) > 15: tg.append(f"… và {len(added) - 15} văn bản khác")
     msg = "\n".join(tg)
     if len(msg) > 3900: msg = msg[:3800].rsplit("\n•", 1)[0] + f"\n… xem đủ {len(added)} văn bản trong Pull request trên GitHub"
