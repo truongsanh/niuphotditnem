@@ -9,11 +9,12 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 
-# app.css, app.js đổi tên theo phiên bản (?v=mã commit) -> trình duyệt lưu lâu được
+# app.css, app.js: luôn hỏi lại máy chủ (không đổi thì trả 304, rất nhẹ). KHÔNG đặt max-age dài: lúc web đang
+# lan bản mới, ?v=mã mới có thể trả về tệp cũ và trình duyệt sẽ kẹt "mã mới + CSS cũ" (đã gặp 23/12/2026).
 /app.css
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 /app.js
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 /img/*
   Cache-Control: public, max-age=604800
 /favicon.*

@@ -76,7 +76,7 @@ function relLinks(e){
  var R=(e.rf||[]).map(regById).filter(Boolean),B=(e.bk||[]).map(entById).filter(Boolean);if(!R.length&&!B.length)return "";
  var h='<div class="rel">';
  if(R.length)h+='<div class="rel-r"><span>Văn bản liên quan</span>'+R.map(function(r){var s=ST[r.st]||ST.kt;return '<span class="rf"><a href="#" class="'+s[1]+'" data-k="r" data-i="'+esc(r.c)+'" title="'+esc(r.n+" – "+s[0])+'">'+esc(String(r.c).replace(/\s*\(.*?\)/g,""))+'</a>'+(r.url&&/^https:\/\//.test(r.url)?'<a class="rel-x" href="'+esc(r.url)+'" target="_blank" rel="noopener" title="Văn bản gốc">↗</a>':'')+'</span>'}).join("")+'</div>';
- if(B.length)h+='<div class="rel-b"><span>Sách, giáo trình</span>'+B.map(function(b){return '<a href="#" data-k="b" data-i="'+esc(b.t)+'">📘 '+esc(b.t.replace(/\s*\(.*?\)\s*$/,""))+'</a>'}).join("")+'</div>';
+ if(B.length)h+='<div class="rel-b"><span>Sách, giáo trình</span>'+B.map(function(b){return '<a href="#" data-k="b" data-i="'+esc(b.t)+'">'+esc(b.t.replace(/\s*\(.*?\)\s*$/,""))+'</a>'}).join("")+'</div>';
  return h+'</div>';}
 /* Văn bản "dùng được" = đã rõ trạng thái, hoặc văn bản pháp luật/QCVN, hoặc tiêu chuẩn từ 2010. Còn lại vào Kho tham khảo. */
 function isCore(r){return r.st==="hl"||r.st==="sap"||r.st==="thay"||r.st==="dt"||(r.st==="kt"&&((r.y||0)>=2010||/^(luat|nd|tt|qcvn|qd|nq|cv)$/.test(r.loai||"")));}
@@ -93,11 +93,11 @@ function regLinks(r){
 var GOV=/(\.gov\.vn|chinhphu\.vn|quochoi\.vn|vbpl\.vn)(\/|$)/i;
 function vfKey(r){return r.vf?"vf":r.auto?"auto":(r.url&&GOV.test(String(r.url).replace(/^https:\/\/([^\/]+).*/,"$1")+"/"))?"gov":"none";}
 var VFO=[["vf","Đã xác thực (người kiểm chứng)"],["auto","Robot thu thập, đã duyệt đăng"],["gov","Có link nguồn chính thức"],["none","Tổng hợp, chưa xác thực"]];
-function vfBadge(r){var k=vfKey(r);return k==="vf"?bd("b-ok","✓ Đã xác thực · "+r.vf):k==="auto"?bd("b-cho","🤖 Robot thu thập "+r.auto,1):k==="gov"?bd("","🏛 Nguồn chính thức",1):"";}
+function vfBadge(r){var k=vfKey(r);return k==="vf"?bd("b-ok","✓ Đã xác thực · "+r.vf):k==="auto"?bd("b-cho","Robot thu thập "+r.auto,1):k==="gov"?bd("","Nguồn chính thức",1):"";}
 function regCard(r){
  var s=ST[r.st]||ST.kt;
  var ef=r.ef?(/^\d/.test(r.ef)?"Hiệu lực: "+r.ef:r.ef):"";
- return '<div class="card lay'+(isCore(r)?'':' kho')+'" id="rg-'+esc(r.id)+'"><h4>'+esc(r.c)+(typeof flStar==="function"?flStar(r.id):"")+'</h4><p class="lay-sum">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh","📍 "+r.tinh,1):"")+(ef?bd("",ef,1):"")+'</div><div class="lay-more"><div class="badges">'+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(r.y?bd("","Năm "+r.y,1):"")+vfBadge(r)+'</div>'+(r.note?'<p class="lay-note">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div><button class="lay-tog" type="button" aria-expanded="false"><span class="lt-o">Xem chi tiết</span><span class="lt-c">Thu gọn</span></button></div>';
+ return '<div class="card lay'+(isCore(r)?'':' kho')+'" id="rg-'+esc(r.id)+'"><h4>'+esc(r.c)+(typeof flStar==="function"?flStar(r.id):"")+'</h4><p class="lay-sum">'+esc(r.n)+'</p><div class="badges">'+bd(s[1],s[0])+(r.tinh?bd("b-tinh",r.tinh,1):"")+(ef?bd("",ef,1):"")+'</div><div class="lay-more"><div class="badges">'+(isCore(r)?"":bd("b-kt","Kho tham khảo",1))+(r.loai&&LOAI[r.loai]?bd("",LOAI[r.loai],1):"")+(r.cd&&CD[r.cd]?bd("",CD[r.cd],1):"")+(r.y?bd("","Năm "+r.y,1):"")+vfBadge(r)+'</div>'+(r.note?'<p class="lay-note">'+esc(r.note)+'</p>':"")+'<div class="src">'+(r.cq?esc(r.cq)+' · ':'')+'Tra văn bản: '+regLinks(r)+'</div></div><button class="lay-tog" type="button" aria-expanded="false"><span class="lt-o">Xem chi tiết</span><span class="lt-c">Thu gọn</span></button></div>';
 }
 
 /* ---------- điều hướng ---------- */
@@ -119,8 +119,8 @@ function nav(){
 }
 
 /* ---------- biểu tượng nét mảnh (thay emoji ở danh mục, mệnh đề) + chuyển động ---------- */
-var ICS={spark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z"/></svg>',bag:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/></svg>',search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>'};
-var ICO={"🏛️":'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',"📜":'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',"📘":'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/>',"✏️":'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',"⚙️":'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',"🧱":'<path d="M3 6h18v4H3zM3 14h18v4H3z"/><path d="M9 6v4M15 14v4M12 10v4"/>',"🏗️":'<path d="M4 21h16M7 21V8l5-4 5 4v13"/><path d="M10 12h4M10 16h4"/>',"🎨":'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3A9 9 0 0012 3z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',"👤":'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',"🖼️":'<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="M3 18l5-5 4 4 3-3 6 5"/>',"🗺️":'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',"🧭":'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5L13.5 13.5 8.5 15.5 10.5 10.5z"/>',"📏":'<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>',"🛒":'<path d="M3 4h3l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',"🧮":'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/>',"🌳":'<path d="M12 21v-6M12 15a5 5 0 01-4-8 4 4 0 018 0 5 5 0 01-4 8z"/>',"📁":'<path d="M3 6h6l2 2h10v11H3z"/>'};
+var ICS={spark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',heart:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>',bag:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/></svg>',search:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>'};
+var ICO={"✍️":'<path d="M4 20c4-1 5-4 8-8s5-7 8-8c0 5-3 9-8 12-3 1.5-5 2-8 4z"/><path d="M9 15l3-3"/>',"🔧":'<path d="M20 7a5 5 0 01-7 5l-7 8-3-3 8-7a5 5 0 015-7l-3 4 3 3z"/>',"🌊":'<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0"/>',"📋":'<rect x="5" y="5" width="14" height="16" rx="1"/><path d="M9 3h6v4H9zM8 12h8M8 16h6"/>',"📰":'<path d="M3 5h15v15H5a2 2 0 01-2-2zM18 9h3v9a2 2 0 01-2 2"/><path d="M6 9h9M6 13h4M6 16h4M13 13h2M13 16h2"/>',"📚":'<path d="M4 4h4v16H4zM8 4h4v16H8z"/><path d="M13.5 5l4-1 3.5 15-4 1z"/>',"🪜":'<path d="M3 20h5v-5h5v-5h5V5h3"/>',"♿":'<path d="M3 19h18L3 10z"/>',"🚗":'<path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',"📐":'<path d="M4 4v16h16z"/><path d="M8 13v3h3"/>',"☀️":'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',"🎒":'<rect x="5" y="8" width="14" height="13" rx="2"/><path d="M9 8V6a3 3 0 016 0v2M8 14h8"/>',"📄":'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',"🗿":'<path d="M8 21v-3l-2-2 1-9a5 5 0 0110 0v11l-2 3"/><path d="M10 9h1M14 9h1M12 10v4h1M10 17h4"/>',"👜":'<path d="M4 9h16l-1 11H5z"/><path d="M8 9a4 4 0 018 0"/>',"🧰":'<rect x="3" y="8" width="18" height="12" rx="1"/><path d="M9 8V5h6v3M3 13h18M12 12v3"/>',"🌐":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"🔒":'<rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 018 0v3"/>',"📣":'<path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19 9v6"/>',"🧪":'<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 001.5 2h11a1.5 1.5 0 001.5-2L14 9V3"/><path d="M8 14h8"/>',"🤍":'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',"📲":'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9.5 11.5L12 14l2.5-2.5"/>',"🏛️":'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',"📜":'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',"📘":'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/>',"✏️":'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',"⚙️":'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',"🧱":'<path d="M3 6h18v4H3zM3 14h18v4H3z"/><path d="M9 6v4M15 14v4M12 10v4"/>',"🏗️":'<path d="M4 21h16M7 21V8l5-4 5 4v13"/><path d="M10 12h4M10 16h4"/>',"🎨":'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3A9 9 0 0012 3z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',"👤":'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',"🖼️":'<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="M3 18l5-5 4 4 3-3 6 5"/>',"🗺️":'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',"🧭":'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5L13.5 13.5 8.5 15.5 10.5 10.5z"/>',"📏":'<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>',"🛒":'<path d="M3 4h3l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',"🧮":'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/>',"🌳":'<path d="M12 21v-6M12 15a5 5 0 01-4-8 4 4 0 018 0 5 5 0 01-4 8z"/>',"📁":'<path d="M3 6h6l2 2h10v11H3z"/>'};
 function ico(e){e=String(e||"");return ICO[e]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[e]+'</svg>':esc(e);}
 var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 function cntUp(el){var t=parseInt(String(el.textContent).replace(/\D/g,""),10);if(RM||!t||t<2||el.dataset.cu)return;el.dataset.cu=1;var d=700,t0=0;el.textContent="0";function f(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(t*e);if(p<1)requestAnimationFrame(f);else el.textContent=t;}requestAnimationFrame(f);}
@@ -173,7 +173,7 @@ function group(m){
   h+='<div class="hero2"><h2>'+esc(g.name)+'</h2><p class="mut" style="margin:6px 0 0">Tương ứng nhóm trong Neufert: '+esc(g.neufert)+'</p><div class="types">'+g.types.map(function(t){return '<span>'+esc(t)+'</span>'}).join("")+'</div></div>';
   h+='<p class="sec-lead">Chọn nội dung bạn cần xem:</p>'+secTiles(T);
  }else{
-  h+='<div class="hero2 hero-sm"><p class="mut hs-up">'+esc(g.name)+'</p><h2>'+cur.ic+' '+esc(cur.n)+'</h2></div>'+secSwitch(T,cur.k);
+  h+='<div class="hero2 hero-sm"><p class="mut hs-up">'+esc(g.name)+'</p><h2><span class="h-ic">'+ico(cur.ic)+'</span>'+esc(cur.n)+'</h2></div>'+secSwitch(T,cur.k);
   var k=cur.k;
   if(k==="vb")h+=R.filter(function(r){return r.st!=="hh"&&r.st!=="kt"}).slice(0,24).map(regCard).join("")+'<div style="text-align:center;margin:12px 0"><button class="btn" id="allvb">Xem tất cả '+R.length+' văn bản của nhóm này (có bộ lọc) →</button></div>';
   else{var L=E.filter(function(e){return e.k===k});
@@ -260,23 +260,23 @@ function catView(m){var c=catById(curCat);if(!c){view="home";return render();}
  var L=resAll().filter(function(x){return x.cat===c.id}),E=allEntries(),extra="";
  if(c.id==="the-loai")extra=groupGrid();
  if(c.id==="sach"){var nb=E.filter(function(e){return e.k==="gt"}).length,ns=(D.aff||[]).filter(function(a){return a.loai==="Sách"}).length;
-  extra='<div class="cat-links"><a href="#" data-go="gt">📘 Giáo trình & sách chuyên ngành <i>'+nb+'</i></a><a href="#" data-go="shop">📚 Sách kiến trúc (gian hàng) <i>'+ns+'</i></a></div>';}
- if(c.id==="quy-hoach")extra='<div class="cat-links"><a href="#" data-go="g:ha-tang">🗺️ Quy hoạch & hạ tầng kỹ thuật</a><a href="#" data-go="g:ngoai-that">🌳 Ngoại thất & cảnh quan</a><a href="#" data-go="vb:quy-hoach">📜 Văn bản quy hoạch – đô thị <i>'+D.regs.filter(function(r){return r.cd==="quy-hoach"}).length+'</i></a></div>';
- if(c.id==="cong-nghe")extra='<div class="cat-links"><a href="#" data-go="calc">🧮 Công cụ tính & mô phỏng: cầu thang, ram dốc, bán kính quay xe, mật độ xây dựng, chiếu sáng <i>5</i></a></div>';
- if(c.id==="thu-vien"){var ns2=E.filter(function(e){return e.k==="sl"}).length;if(ns2)extra='<div class="cat-links"><a href="#" data-go="sl">📐 Hình ảnh, số liệu trong các nhóm công trình <i>'+ns2+'</i></a></div>';}
+  extra='<div class="cat-links"><a href="#" data-go="gt">Giáo trình & sách chuyên ngành <i>'+nb+'</i></a><a href="#" data-go="shop">Sách kiến trúc (gian hàng) <i>'+ns+'</i></a></div>';}
+ if(c.id==="quy-hoach")extra='<div class="cat-links"><a href="#" data-go="g:ha-tang">Quy hoạch & hạ tầng kỹ thuật</a><a href="#" data-go="g:ngoai-that">Ngoại thất & cảnh quan</a><a href="#" data-go="vb:quy-hoach">Văn bản quy hoạch – đô thị <i>'+D.regs.filter(function(r){return r.cd==="quy-hoach"}).length+'</i></a></div>';
+ if(c.id==="cong-nghe")extra='<div class="cat-links"><a href="#" data-go="calc">Công cụ tính & mô phỏng: cầu thang, ram dốc, bán kính quay xe, mật độ xây dựng, chiếu sáng <i>5</i></a></div>';
+ if(c.id==="thu-vien"){var ns2=E.filter(function(e){return e.k==="sl"}).length;if(ns2)extra='<div class="cat-links"><a href="#" data-go="sl">Hình ảnh, số liệu trong các nhóm công trình <i>'+ns2+'</i></a></div>';}
  extra='<div class="ct-contrib"><div><b>Có tài liệu cho danh mục này?</b><span>Gửi giáo trình, công trình, hình ảnh hoặc số liệu. Bài được duyệt trước khi đăng, và tên bạn sẽ ghi trong mục đóng góp.</span></div><button class="btn p" id="ctc">+ Đóng góp cho danh mục này</button></div>'+extra;
  var T=[];L.forEach(function(x){if(x.rt&&T.indexOf(x.rt)<0)T.push(x.rt)});
  /* Hệ thống hóa: danh mục có từ 2 nhóm nội dung trở lên thì hiện các ô nhóm trước, bấm vào mới ra chi tiết */
  var TT=c.id==="the-loai"?[]:T.map(function(rt){return {k:rt,n:rt,ic:RTI[rt]||"📁",x:"",c:L.filter(function(x){return x.rt===rt}).length};}).concat(catLinkTiles(c,E)),tiles=TT.length>=2,secT=null;
  if(!tiles)curSec="";
  if(tiles){secSync(c.id);if(openRes){var orr=L.filter(function(x){return x.id===openRes})[0];if(orr&&orr.rt)curSec=orr.rt;}secT=TT.filter(function(t){return t.k===curSec&&!t.go})[0];if(!secT)curSec="";resT=secT?secT.k:"all";}
- if(tiles&&!secT){var ho='<div class="crumb"><button class="btn sm" id="back">← 11 danh mục</button></div><div class="hero2"><h2>'+esc(c.ic)+' '+c.n+' · '+esc(c.t)+'</h2><p class="mut" style="margin:6px 0 0">'+esc(c.x)+'</p></div><p class="sec-lead">Chọn nội dung bạn cần xem:</p>'+secTiles(TT)
+ if(tiles&&!secT){var ho='<div class="crumb"><button class="btn sm" id="back">← 11 danh mục</button></div><div class="hero2"><h2><span class="h-ic">'+ico(c.ic)+'</span>'+c.n+' · '+esc(c.t)+'</h2><p class="mut" style="margin:6px 0 0">'+esc(c.x)+'</p></div><p class="sec-lead">Chọn nội dung bạn cần xem:</p>'+secTiles(TT)
    +'<div class="ct-contrib"><div><b>Có tài liệu cho danh mục này?</b><span>Gửi giáo trình, công trình, hình ảnh hoặc số liệu. Bài được duyệt trước khi đăng, và tên bạn sẽ ghi trong mục đóng góp.</span></div><button class="btn p" id="ctc">+ Đóng góp cho danh mục này</button></div>'+communityBlock(c);
   m.innerHTML=ho;communityLoad(c);bindSec(m,TT);$("ctc").onclick=function(){contribCat=c.id;view="contrib";render();window.scrollTo(0,0);};$("back").onclick=function(){view="home";render();setTimeout(function(){var g=document.querySelector(".cat-grid");if(g)g.scrollIntoView({block:"start"})},30);};return;}
  if(secT)extra="";
  var GG={};L.forEach(function(x){(x.g||[]).forEach(function(g){GG[g]=1})});
  var t=nrm(resQ),F=L.filter(function(x){return (resG==="all"||(x.g||[]).indexOf(resG)>=0)&&(resT==="all"||x.rt===resT)&&(!t||t.split(/\s+/).every(function(w){return nrm([x.t,x.x,x.d,x.au,x.loc,x.mat,x.tech,(x.kw||[]).join(" ")].join(" ")).indexOf(w)>=0}))});
- var h='<div class="crumb"><button class="btn sm" id="back">← 11 danh mục</button></div>'+(secT?'<div class="hero2 hero-sm"><p class="mut hs-up">'+esc(c.ic)+' '+c.n+' · '+esc(c.t)+'</p><h2>'+secT.ic+' '+esc(secT.n)+'</h2></div>'+secSwitch(TT,secT.k):'<div class="hero2"><h2>'+esc(c.ic)+' '+c.n+' · '+esc(c.t)+'</h2><p class="mut" style="margin:6px 0 0">'+esc(c.x)+'</p></div>'+extra);
+ var h='<div class="crumb"><button class="btn sm" id="back">← 11 danh mục</button></div>'+(secT?'<div class="hero2 hero-sm"><p class="mut hs-up">'+c.n+' · '+esc(c.t)+'</p><h2><span class="h-ic">'+ico(secT.ic)+'</span>'+esc(secT.n)+'</h2></div>'+secSwitch(TT,secT.k):'<div class="hero2"><h2><span class="h-ic">'+ico(c.ic)+'</span>'+c.n+' · '+esc(c.t)+'</h2><p class="mut" style="margin:6px 0 0">'+esc(c.x)+'</p></div>'+extra);
  if(L.length){h+='<div class="fbox"><input id="rsq" placeholder="Tìm trong danh mục (tên, tác giả, vật liệu, từ khóa…)" value="'+esc(resQ)+'"><div class="fgrid">'
   +'<label class="flt"><span>Loại hình công trình</span><select id="rsg"><option value="all">Tất cả</option>'+D.groups.filter(function(g){return GG[g.id]}).map(function(g){return '<option value="'+g.id+'"'+(resG===g.id?' selected':'')+'>'+esc(g.name)+'</option>'}).join("")+'</select></label>'
   +(T.length>1&&!secT?'<label class="flt"><span>Loại tài nguyên</span><select id="rst"><option value="all">Tất cả</option>'+T.map(function(x){return '<option'+(resT===x?' selected':'')+'>'+esc(x)+'</option>'}).join("")+'</select></label>':'')
@@ -298,8 +298,8 @@ var CALCS=[["stair","🪜","Cầu thang"],["ramp","♿","Ram dốc"],["turn","�
 function cNum(id,def){var e=$(id),v=e?parseFloat(String(e.value).replace(",",".")):NaN;return isNaN(v)?def:v;}
 function cIn(id,lab,val,unit,step){return '<label class="cc-f"><span>'+lab+'</span><div><input id="'+id+'" type="number" inputmode="decimal" step="'+(step||"any")+'" value="'+val+'"><i>'+unit+'</i></div></label>';}
 function calcView(m){
- var h='<div class="crumb"><button class="btn sm" id="back">← Công nghệ và giải pháp kỹ thuật</button></div><div class="hero2"><h2>🧮 Công cụ tính & mô phỏng</h2><p class="mut" style="margin:6px 0 0">Tính nhanh các kích thước hay gặp khi thiết kế, kèm hình vẽ minh họa. Kết quả mang tính <b>tham khảo</b>; số liệu bắt buộc phải đối chiếu quy chuẩn hiện hành (QCVN 06, QCVN 10, TCVN…) và bản thẩm định.</p></div>';
- h+='<div class="cc-tabs">'+CALCS.map(function(c){return '<button data-t="'+c[0]+'" class="'+(calcTab===c[0]?"on":"")+'">'+c[1]+' '+c[2]+'</button>'}).join("")+'</div><div class="card cc-box" id="ccbox"></div>';
+ var h='<div class="crumb"><button class="btn sm" id="back">← Công nghệ và giải pháp kỹ thuật</button></div><div class="hero2"><h2>Công cụ tính & mô phỏng</h2><p class="mut" style="margin:6px 0 0">Tính nhanh các kích thước hay gặp khi thiết kế, kèm hình vẽ minh họa. Kết quả mang tính <b>tham khảo</b>; số liệu bắt buộc phải đối chiếu quy chuẩn hiện hành (QCVN 06, QCVN 10, TCVN…) và bản thẩm định.</p></div>';
+ h+='<div class="cc-tabs">'+CALCS.map(function(c){return '<button data-t="'+c[0]+'" class="'+(calcTab===c[0]?"on":"")+'">'+ico(c[1])+c[2]+'</button>'}).join("")+'</div><div class="card cc-box" id="ccbox"></div>';
  m.innerHTML=h;
  $("back").onclick=function(){curCat="cong-nghe";view="cat";render();window.scrollTo(0,0);};
  Array.prototype.forEach.call(m.querySelectorAll(".cc-tabs button"),function(b){b.onclick=function(){calcTab=b.getAttribute("data-t");calcView(m);};});
@@ -339,7 +339,7 @@ function tools(m){
  var GTL=allEntries().filter(function(e){return e.k==="gt"});
  if(toolCat==="__gt"){
   var byG={};GTL.forEach(function(e){(byG[e.g]=byG[e.g]||[]).push(e)});
-  var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2>📘 Giáo trình &amp; sách chuyên ngành <span class="mut" style="font-weight:400;font-size:16px">('+GTL.length+')</span></h2><p class="mut" style="margin:6px 0 4px">Tổng hợp giáo trình, sách tham khảo theo nhóm công trình. Mỗi sách ghi tác giả, nhà xuất bản, năm; bấm "Xem" để mở nguồn hoặc tìm bản gốc.</p></div>'
+  var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2>Giáo trình &amp; sách chuyên ngành <span class="mut" style="font-weight:400;font-size:16px">('+GTL.length+')</span></h2><p class="mut" style="margin:6px 0 4px">Tổng hợp giáo trình, sách tham khảo theo nhóm công trình. Mỗi sách ghi tác giả, nhà xuất bản, năm; bấm "Xem" để mở nguồn hoặc tìm bản gốc.</p></div>'
    +'<div class="fbox"><input id="gtq" placeholder="Tìm tên sách, tác giả (gõ không dấu cũng được)…"></div><div id="gtl"></div>';
   m.innerHTML=h;m.querySelector(".tl-back").onclick=function(e){e.preventDefault();toolCat=null;render();window.scrollTo(0,0);};
   var paint=function(q){var t=nrm(q||""),out="",n=0;D.groups.concat([{id:"all",name:"Khác"}]).forEach(function(g){var L=(byG[g.id]||[]).filter(function(e){return !t||t.split(/\s+/).every(function(w){return nrm(e.t+" "+e.x+" "+(e.s||"")).indexOf(w)>=0})});if(!L.length)return;n+=L.length;
@@ -347,20 +347,20 @@ function tools(m){
    $("gtl").innerHTML=out||'<div class="card empty">Không thấy sách nào khớp.</div>';};
   paint("");var tmq;$("gtq").oninput=function(){var v=this.value;clearTimeout(tmq);tmq=setTimeout(function(){paint(v)},200);};return;}
  if(toolCat&&C[toolCat]){var mt=meta(toolCat),L=C[toolCat];
-  var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2>'+mt[0]+' '+esc(mt[1])+' <span class="mut" style="font-weight:400;font-size:16px">('+L.length+')</span></h2>'+(mt[2]?'<p class="mut" style="margin:6px 0 4px">'+esc(mt[2])+'.</p>':'')+'</div><div class="tl-list">'+L.map(function(a,i){return '<div class="tl-row"><span class="tl-n">'+(i+1)+'</span><div class="tl-tx"><b>'+esc(a.ten)+'</b>'+(a.mota?'<span>'+esc(a.mota)+'</span>':'')+'</div><a class="tl-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">'+(a.gia?esc(a.gia)+' · ':'')+'Shopee ↗</a></div>'}).join("")+'</div><p class="mut tl-note">Link tiếp thị: mua qua link giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>';
+  var h='<div class="tl-bc"><a href="#" class="tl-back">← Sách &amp; dụng cụ tham khảo</a></div><div class="hero2"><h2><span class="h-ic">'+ico(mt[0])+'</span>'+esc(mt[1])+' <span class="mut" style="font-weight:400;font-size:16px">('+L.length+')</span></h2>'+(mt[2]?'<p class="mut" style="margin:6px 0 4px">'+esc(mt[2])+'.</p>':'')+'</div><div class="tl-list">'+L.map(function(a,i){return '<div class="tl-row"><span class="tl-n">'+(i+1)+'</span><div class="tl-tx"><b>'+esc(a.ten)+'</b>'+(a.mota?'<span>'+esc(a.mota)+'</span>':'')+'</div><a class="tl-go" href="'+esc(a.link)+'" target="_blank" rel="sponsored noopener">'+(a.gia?esc(a.gia)+' · ':'')+'Shopee ↗</a></div>'}).join("")+'</div><p class="mut tl-note">Link tiếp thị: mua qua link giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>';
   m.innerHTML=h;m.querySelector(".tl-back").onclick=function(e){e.preventDefault();toolCat=null;render();window.scrollTo(0,0);};return;}
  toolCat=null;
- var card=function(k){var mt=meta(k);return '<button class="tl-cd" data-k="'+esc(k)+'"><span class="tl-ic">'+mt[0]+'</span><span class="tl-ct"><b>'+esc(mt[1])+'</b><small>'+esc(mt[2])+'</small></span><span class="tl-cn">'+C[k].length+'</span></button>'};
+ var card=function(k){var mt=meta(k);return '<button class="tl-cd" data-k="'+esc(k)+'"><span class="tl-ic">'+ico(mt[0])+'</span><span class="tl-ct"><b>'+esc(mt[1])+'</b><small>'+esc(mt[2])+'</small></span><span class="tl-cn">'+C[k].length+'</span></button>'};
  var books=order.filter(function(k){return k==="Sách"}),tools_=order.filter(function(k){return k!=="Sách"});
- var h='<div class="hero2"><h2>Dụng cụ học tập</h2><p class="mut" style="margin:6px 0 10px">Do KTS. Ngô Thế Trường Sanh chọn cho sinh viên Kiến trúc. Chọn một danh mục để xem chi tiết. Đây là <b>link tiếp thị</b>: giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">🛒 '+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
+ var h='<div class="hero2"><h2>Dụng cụ học tập</h2><p class="mut" style="margin:6px 0 10px">Do KTS. Ngô Thế Trường Sanh chọn cho sinh viên Kiến trúc. Chọn một danh mục để xem chi tiết. Đây là <b>link tiếp thị</b>: giá không đổi, web nhận hoa hồng nhỏ để duy trì hoạt động.</p>'+(D.affShop&&/^https?:/.test(D.affShop.link)?'<a class="tl-shop" href="'+esc(D.affShop.link)+'" target="_blank" rel="sponsored noopener">'+esc(D.affShop.ten)+' ↗</a>':"")+'</div>';
  if(!A.length)h+='<p class="mut">Chưa có mục nào.</p>';
- var gtCard=GTL.length?'<button class="tl-cd" data-k="__gt"><span class="tl-ic" style="background:rgba(42,90,160,.12)">📘</span><span class="tl-ct"><b>Giáo trình &amp; sách chuyên ngành</b><small>Tổng hợp theo nhóm công trình, có tác giả, NXB, năm</small></span><span class="tl-cn">'+GTL.length+'</span></button>':'';
- h+='<p class="note">📘 Sách và giáo trình nằm ở <a href="#/cat/sach">danh mục 3 · Sách – bài báo – tài liệu chuyên ngành</a>.</p>';
+ var gtCard=GTL.length?'<button class="tl-cd" data-k="__gt"><span class="tl-ic" style="background:rgba(42,90,160,.12)">'+ico("📘")+'</span><span class="tl-ct"><b>Giáo trình &amp; sách chuyên ngành</b><small>Tổng hợp theo nhóm công trình, có tác giả, NXB, năm</small></span><span class="tl-cn">'+GTL.length+'</span></button>':'';
+ h+='<p class="note">Sách và giáo trình nằm ở <a href="#/cat/sach">danh mục 3 · Sách – bài báo – tài liệu chuyên ngành</a>.</p>';
  if(tools_.length)h+='<div class="tl-sec">Dụng cụ</div><div class="tl-cards">'+tools_.map(card).join("")+'</div>';
  m.innerHTML=h;
  Array.prototype.forEach.call(m.querySelectorAll(".tl-cd"),function(b){b.onclick=function(){toolCat=b.getAttribute("data-k");render();window.scrollTo(0,0);};});
 }
-function segVB(m){m.insertAdjacentHTML("afterbegin",'<div class="seg"><button data-v="regs" class="'+(view==="regs"?"on":"")+'">📜 Văn bản pháp luật <i>'+D.regs.length+'</i></button><button data-v="steps" class="'+(view==="steps"?"on":"")+'">🧭 Quy trình thủ tục <i>'+((D.steps||[]).length)+' bước</i></button></div>');
+function segVB(m){m.insertAdjacentHTML("afterbegin",'<div class="seg"><button data-v="regs" class="'+(view==="regs"?"on":"")+'">Văn bản pháp luật <i>'+D.regs.length+'</i></button><button data-v="steps" class="'+(view==="steps"?"on":"")+'">Quy trình thủ tục <i>'+((D.steps||[]).length)+' bước</i></button></div>');
  Array.prototype.forEach.call(m.querySelectorAll(".seg button"),function(b){b.onclick=function(){view=b.getAttribute("data-v");if(view==="forum")forumP="";render();window.scrollTo(0,0);};});}
 var doanG=null;
 function doan(m){var E=allEntries().filter(function(e){return e.k==="da"}),cnt={};E.forEach(function(e){cnt[e.g]=(cnt[e.g]||0)+1});
@@ -375,7 +375,7 @@ function doan(m){var E=allEntries().filter(function(e){return e.k==="da"}),cnt={
  var sb=$("da-send");if(sb)sb.onclick=function(){view="contrib";render();window.scrollTo(0,0);setTimeout(function(){var k=$("fk");if(k){k.value="da";k.dispatchEvent(new Event("change"));}var gg=$("fg");if(gg&&doanG)gg.value=doanG;},50);};
 }
 function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
- var sec=function(ic,t,body){return '<section class="ab-sec"><h3><span>'+ic+'</span>'+t+'</h3>'+body+'</section>'};
+ var sec=function(ic,t,body){return '<section class="ab-sec"><h3><span>'+ico(ic)+'</span>'+t+'</h3>'+body+'</section>'};
  var h='<div class="tl-bc"><a href="#" class="ab-back">← Trang chủ</a></div><div class="hero2"><h2>Giới thiệu dự án</h2><p class="mut" style="margin:6px 0 4px">Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam trên nền tảng số, do Công ty Noron Group phát triển.</p></div>';
  h+='<div class="ab-nav"><a href="#ab-dn" class="hot">Ủng hộ</a><a href="#ab-da">Dự án</a><a href="#ab-web">Về web</a><a href="#ab-bm">Bảo mật</a><a href="#ab-me">Về tôi</a><a href="#ab-nc">Nghiên cứu</a><a href="#ab-qc">Quảng cáo</a><a href="#ab-dv">Đơn vị</a></div>';
  h+='<div id="ab-web">'+sec("🌐","Về trang web này",'<p>Niu Phớt Diệt Nôm là cẩm nang tra cứu dữ liệu kiến trúc Việt Nam, miễn phí cho sinh viên, giảng viên và kiến trúc sư. Mục tiêu: mọi tài nguyên được tổ chức theo 11 danh mục, có nguồn rõ ràng và trạng thái hiệu lực, để người dùng tìm đúng thứ cần trong vài phút.</p><ul class="ab-ul"><li><b>11 danh mục tra cứu:</b> thể loại công trình, văn bản – quy chuẩn, sách, đồ án, công nghệ, vật liệu, công trình tiêu biểu, phong cách, chuyên gia, thư viện ảnh, quy hoạch</li><li><b>'+D.regs.length+'</b> văn bản pháp luật, quy chuẩn, tiêu chuẩn; robot tự tìm văn bản mới mỗi ngày, người duyệt trước khi đăng</li><li><b>Trợ lý AI</b> trả lời theo dữ liệu của cẩm nang, luôn dẫn nguồn để kiểm chứng</li><li><b>Miễn phí cho người học.</b> Chi phí vận hành được hỗ trợ bởi quảng cáo phù hợp ngành (xem mục Quảng cáo bên dưới)</li></ul><p class="mut">Cẩm nang là công cụ tra cứu nhanh, không thay thế văn bản gốc. Luôn đối chiếu bản còn hiệu lực khi thiết kế.</p>')+'</div>';
@@ -392,7 +392,7 @@ function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
  h+='<div id="ab-nc">'+sec("🧪","Tham gia nghiên cứu",'<p>Nền tảng là môi trường ứng dụng và đánh giá mô hình tổ chức tài nguyên số chuyên ngành kiến trúc (11 danh mục cấp 1, siêu dữ liệu, liên kết đa chiều, trợ lý AI). Bạn có thể góp dữ liệu nghiên cứu ẩn danh:</p><ul class="ab-ul"><li><a href="#/khao-sat">Khảo sát nhu cầu tra cứu</a> – khoảng 5 phút</li><li><a href="#/thuc-nghiem">Thực nghiệm tra cứu</a> – '+((D.tasks||[]).length)+' nhiệm vụ, có mã người tham gia do người hướng dẫn cấp</li><li>Chấm điểm câu trả lời của Trợ lý AI ngay dưới mỗi câu trả lời</li></ul><p class="mut">Không thu họ tên, email; chỉ ghi câu trả lời, thời gian thực hiện và các bước tra cứu.</p>')+'</div>';
  h+='<div id="ab-dv">'+sec("🏛️","Đơn vị phát triển",'<div class="ab-orgs"><div class="ab-org"><span class="lg"><img src="img/noron-group.png" alt="Noron Group"></span><b>Công ty Noron Group</b><span class="mut">Phát triển và vận hành nền tảng · Academy | Architecture | Store</span></div></div>')+'</div>';
  var qr=/^https?:|^img\//.test(dn.qr||"")?dn.qr:"",hasBank=dn.stk&&dn.nh;
- var dnH='<div id="ab-dn"><section class="ab-sec ab-love"><h3><span>🤍</span>Góp một viên gạch nhỏ</h3><div class="ab-dn2"><div class="ab-letter">'
+ var dnH='<div id="ab-dn"><section class="ab-sec ab-love"><h3><span>'+ico("🤍")+'</span>Góp một viên gạch nhỏ</h3><div class="ab-dn2"><div class="ab-letter">'
   +'<p>Niu Phớt Diệt Nôm bắt đầu từ một mong muốn rất giản dị: để bạn sinh viên năm nhất đang lúng túng trước chồng quy chuẩn dày cộp, hay người kiến trúc sư thức khuya chạy hồ sơ xin phép, có một nơi tra cứu nhanh, có nguồn rõ ràng, và <b>miễn phí</b>.</p>'
   +'<p>Mỗi ngày, robot của web lặng lẽ đi tìm văn bản mới; trợ lý AI trả lời những câu hỏi lúc nửa đêm; còn chúng mình thì đọc lại, sửa từng dòng. Web vẫn miễn phí, và sẽ luôn miễn phí cho người học.</p>'
   +'<p>Nếu cẩm nang từng giúp bạn bớt đi một buổi loay hoay, bạn có thể gửi tặng nhóm một ly cà phê. Đóng góp của bạn giúp duy trì và phát triển web: tên miền, công cụ, và những giờ rà soát dữ liệu để thông tin luôn đúng, luôn mới.</p>'
@@ -403,7 +403,7 @@ function about(m){var A=D.about||{},me=A.me||{},T=A.team||[],dn=A.donate||{};
   +(hasBank?'<div class="ab-bank"><div><span class="mut">Ngân hàng</span><b>'+esc(dn.nh)+'</b></div><div><span class="mut">Số tài khoản</span><b>'+esc(dn.stk)+'</b> <button class="ab-cp" data-v="'+esc(dn.stk)+'">Sao chép</button></div>'+(dn.chu?'<div><span class="mut">Chủ tài khoản</span><b>'+esc(dn.chu)+'</b></div>':'')+'</div>':'')
   +'<div class="ab-nd"><span class="mut">Lời nhắn gợi ý</span><b>'+esc(dn.noidung||"Ung ho Niu Phot Diet Nom")+'</b> <button class="ab-cp" data-v="'+esc(dn.noidung||"Ung ho Niu Phot Diet Nom")+'">Sao chép</button></div>'
   +(qr?'<a class="ab-dl" href="'+esc(qr)+'" download="QR-ung-ho-Niu-phot-Dit-Nem.jpg">Tải ảnh QR (dùng trên điện thoại)</a>':'')+'</div></div>'
-  +'<div class="ab-alt2"><span class="ab-alt2-ic">🛍</span><div><b>Ngoài ra, bạn có thể ủng hộ vận hành web bằng cách mua sắm</b><p>Khi cần mua sách hay dụng cụ học Kiến trúc, hãy mua qua mục <a href="#" class="ab-tools">Sách &amp; dụng cụ</a>. Giá bạn trả <b>không đổi</b>, web nhận một phần hoa hồng nhỏ để duy trì hoạt động.</p><a href="#" class="ab-tools ab-alt2-go">Xem Sách &amp; dụng cụ →</a></div></div></section></div>';
+  +'<div class="ab-alt2"><span class="ab-alt2-ic">'+ICS.bag+'</span><div><b>Ngoài ra, bạn có thể ủng hộ vận hành web bằng cách mua sắm</b><p>Khi cần mua sách hay dụng cụ học Kiến trúc, hãy mua qua mục <a href="#" class="ab-tools">Sách &amp; dụng cụ</a>. Giá bạn trả <b>không đổi</b>, web nhận một phần hoa hồng nhỏ để duy trì hoạt động.</p><a href="#" class="ab-tools ab-alt2-go">Xem Sách &amp; dụng cụ →</a></div></div></section></div>';
  h=h.replace('<div id="ab-da">',dnH+'<div id="ab-da">');
  m.innerHTML=h;
  m.querySelector(".ab-back").onclick=function(e){e.preventDefault();view="home";render();window.scrollTo(0,0);};
@@ -610,7 +610,7 @@ async function idbDel(id){try{var d=await idb();d.transaction("docs","readwrite"
 
 function mine(m){
  var h='<div class="hero2"><h2>Tài liệu của tôi</h2><p class="mut" style="margin:6px 0 14px">Tải lên PDF, Word, PowerPoint, Excel, tệp văn bản hoặc <b>ảnh có chữ</b> (ảnh chụp trang sách, bảng quy chuẩn, slide…), rồi tìm kiếm ngay trong chính tài liệu của bạn.</p></div>';
- h+='<div class="priv"><span>🔒</span><div>Tệp được đọc ngay trong trình duyệt của bạn, <b>không gửi lên máy chủ</b> và không ai khác xem được. Nội dung có thể được lưu lại trên trình duyệt này để lần sau còn dùng.</div></div>';
+ h+='<div class="priv"><span>'+ico("🔒")+'</span><div>Tệp được đọc ngay trong trình duyệt của bạn, <b>không gửi lên máy chủ</b> và không ai khác xem được. Nội dung có thể được lưu lại trên trình duyệt này để lần sau còn dùng.</div></div>';
  h+='<label class="drop" id="drop" style="display:block"><b>Kéo thả tệp vào đây hoặc bấm để chọn</b><span>PDF (kể cả PDF scan) · DOCX · PPTX · XLSX · TXT · MD · CSV · HTML · JSON · <b>Ảnh JPG, PNG, WEBP</b> (tự nhận dạng chữ tiếng Việt)</span><input type="file" id="fi" multiple style="display:none"></label><div id="msg" class="mut" style="margin-top:8px">'+esc(myNote)+'</div><div id="fl">'+MY.map(function(d){return fileRow(d);}).join("")+'</div>';
  h+='<div class="sec-h"><h3>Tìm trong tài liệu của tôi</h3><span id="cnt">'+MY.length+' tệp · '+MY.reduce(function(a,d){return a+d.chunks.length;},0)+' đoạn</span></div>'+searchBox("","Gõ từ khóa, số điều, con số… (không cần gõ dấu)");
  h+='<div id="res" style="margin-top:16px"></div>';
@@ -837,7 +837,7 @@ function chatSug(topic,exclude,type){var F=sugPool(),topics=sugTopics(F);
  L=L.slice().sort(function(){return Math.random()-.5}).slice(0,3);L.forEach(function(f){sugSeen[f.q]=1});
  var sg=document.createElement("div");sg.className="csug";var cnt=function(y){return F.filter(function(f){return (!sugTopic||f.t===sugTopic)&&(!y||f.y===y)}).length};
  var head='<div class="csug-h"><span>'+(exclude?"Câu hỏi liên quan":"Gợi ý câu hỏi")+(sugTopic?' · '+esc(sugTopic):'')
-  +'</span><details class="csug-f"'+(!exclude&&(sugTopic||sugType)?' open':'')+'><summary>🔎 Lọc theo chủ đề, dạng câu hỏi</summary>'+(exclude?'':'<span class="csug-tp">'+['<button data-t="" class="'+(!sugTopic?"on":"")+'">Tất cả</button>'].concat(topics.map(function(t){return '<button data-t="'+esc(t)+'" class="'+(sugTopic===t?"on":"")+'">'+esc(t)+'</button>'})).join("")+'</span>')
+  +'</span><details class="csug-f"'+(!exclude&&(sugTopic||sugType)?' open':'')+'><summary>Lọc theo chủ đề, dạng câu hỏi</summary>'+(exclude?'':'<span class="csug-tp">'+['<button data-t="" class="'+(!sugTopic?"on":"")+'">Tất cả</button>'].concat(topics.map(function(t){return '<button data-t="'+esc(t)+'" class="'+(sugTopic===t?"on":"")+'">'+esc(t)+'</button>'})).join("")+'</span>')
   +'<span class="csug-ty">'+['<button data-y="" class="'+(!sugType?"on":"")+'">Mọi dạng</button>'].concat(SUGY.filter(function(y){return cnt(y)}).map(function(y){return '<button data-y="'+esc(y)+'" class="'+(sugType===y?"on":"")+'">'+SUGYI[y]+' '+esc(y)+' <i>'+cnt(y)+'</i></button>'})).join("")+'</span></details></div>';
  sg.innerHTML=head+L.map(function(f){return '<button class="csug-q" data-q="'+esc(f.q)+'">'+(f.y?'<i>'+SUGYI[f.y]+'</i> ':'')+esc(f.q)+'</button>'}).join("")+'<span class="csug-act"><button class="csug-more">↻ Gợi ý khác</button><button class="csug-mx">▦ Ma trận '+F.length+' câu hỏi</button></span>';
  sugBind(sg,exclude);
@@ -987,7 +987,7 @@ var SV=[{s:"A. Thông tin người tham gia"},
  {id:"g",t:"Góp ý khác cho nền tảng (không bắt buộc)",ty:"t"}];
 function lik(name,val){return '<span class="lk">'+[1,2,3,4,5].map(function(v){return '<label><input type="radio" name="'+name+'" value="'+v+'"'+(val==v?' checked':'')+'><i>'+v+'</i></label>'}).join("")+'</span>';}
 function survey(m){var done=lsGet("rs_survey_done",0);
- var h='<div class="hero2"><h2>📝 Khảo sát nhu cầu tra cứu tài nguyên số kiến trúc</h2><p class="mut" style="margin:6px 0 0">Phục vụ nghiên cứu mô hình tổ chức tài nguyên số chuyên ngành kiến trúc trên nền tảng Niu Phớt Diệt Nôm. Ẩn danh, không thu họ tên, email. Khoảng 5 phút.</p></div>';
+ var h='<div class="hero2"><h2>Khảo sát nhu cầu tra cứu tài nguyên số kiến trúc</h2><p class="mut" style="margin:6px 0 0">Phục vụ nghiên cứu mô hình tổ chức tài nguyên số chuyên ngành kiến trúc trên nền tảng Niu Phớt Diệt Nôm. Ẩn danh, không thu họ tên, email. Khoảng 5 phút.</p></div>';
  if(done)h+='<div class="notice" style="margin:0 0 12px"><i>✓</i><div>Bạn đã gửi phiếu trên thiết bị này. Cảm ơn bạn! Có thể gửi lại nếu muốn sửa câu trả lời.</div></div>';
  h+='<form id="svf" class="card svf">'+SV.map(function(q){if(q.s)return '<h3 class="sv-s">'+esc(q.s)+'</h3>';
   var b='<div class="sv-q" data-id="'+q.id+'"><div class="sv-t">'+esc(q.t)+(q.req?' <b class="req">*</b>':'')+'</div>';
@@ -1015,7 +1015,7 @@ function tnTrack(ev){if(!TN||TN.i<0||TN.i>=TN.tasks.length||!TN.t0)return;var L=
 function tnBar(){var el=$("tnbar");if(!TN||TN.i<0||TN.i>=TN.tasks.length){if(el)el.remove();return;}
  if(!el){el=document.createElement("div");el.id="tnbar";document.body.appendChild(el);}
  var T=TN.tasks[TN.i],sec=TN.t0?Math.round((Date.now()-TN.t0)/1000):0;
- el.className=TN.min?"min":"";el.innerHTML='<div class="tn-h" id="tnh" title="Bấm để thu gọn / mở"><b>🧪 Nhiệm vụ '+(TN.i+1)+'/'+TN.tasks.length+' <small>'+(TN.min?"▴":"▾")+'</small></b><span class="tn-tm" id="tntm">'+(TN.t0?Math.floor(sec/60)+":"+("0"+sec%60).slice(-2):"chưa bắt đầu")+'</span></div><div class="tn-q">'+esc(T.q)+'</div>'
+ el.className=TN.min?"min":"";el.innerHTML='<div class="tn-h" id="tnh" title="Bấm để thu gọn / mở"><b>Nhiệm vụ '+(TN.i+1)+'/'+TN.tasks.length+' <small>'+(TN.min?"▴":"▾")+'</small></b><span class="tn-tm" id="tntm">'+(TN.t0?Math.floor(sec/60)+":"+("0"+sec%60).slice(-2):"chưa bắt đầu")+'</span></div><div class="tn-q">'+esc(T.q)+'</div>'
   +(TN.t0?'<div class="tn-a"><input id="tnans" placeholder="Ghi kết quả bạn tìm được (tên, số hiệu…)"><button class="btn sm p" id="tnok">Đã tìm thấy</button><button class="btn sm" id="tnskip">Bỏ qua</button></div>':'<div class="tn-a"><button class="btn sm p" id="tngo">Bắt đầu tính giờ</button><span class="mut">'+(TN.method==="1"?"Dùng công cụ bạn quen dùng (Google…), sau đó quay lại ghi kết quả.":"Dùng web Niu Phớt Diệt Nôm để tìm.")+'</span></div>');
  if($("tngo"))$("tngo").onclick=function(){TN.t0=Date.now();TN.log=[];tnSave();tnBar();};
  $("tnh").onclick=function(){TN.min=!TN.min;tnSave();tnBar();};
@@ -1066,7 +1066,7 @@ function acctPaint(){var el=$("acct");if(!el)return;
  else{el.innerHTML='<button class="acct-btn acct-in" id="acctgo">Đăng nhập</button>';$("acctgo").onclick=loginModal;}}
 function acctMenu(){var o=$("acctmenu");if(o){o.remove();return;}
  var d=document.createElement("div");d.id="acctmenu";d.className="acct-menu";
- d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div>'+(ME.admin?'<button data-a="adm" class="am-adm">🛡 Quản trị web</button>':'')+'<button data-a="ct" class="am-ct">＋ Thêm tư liệu cá nhân</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
+ d.innerHTML='<div class="am-who"><b>'+esc(ME.name||"Thành viên")+'</b><span>'+(ME.provider==="google"?"Gmail":"Facebook")+'</span></div>'+(ME.admin?'<button data-a="adm" class="am-adm">Quản trị web</button>':'')+'<button data-a="ct" class="am-ct">＋ Thêm tư liệu cá nhân</button><button data-a="acc">Tài liệu của tôi</button><a href="/auth/logout">Đăng xuất</a>';
  $("acct").appendChild(d);
  Array.prototype.forEach.call(d.querySelectorAll("button"),function(b){b.onclick=function(){d.remove();var da=b.getAttribute("data-a");view=da==="ct"?"contrib":da==="adm"?"admin":"acc";render();window.scrollTo(0,0);};});
  setTimeout(function(){document.addEventListener("click",function f(){var x=$("acctmenu");if(x)x.remove();document.removeEventListener("click",f)})},0);}
@@ -1094,7 +1094,7 @@ function acctView(m){
    +'<div class="acct-btns"><a class="btn" href="/auth/logout">Đăng xuất</a><button class="btn" id="acctdel" style="color:#b03a2e">Xóa tài khoản và dữ liệu</button></div></div>'
    +'<div class="card acct-card" style="margin-top:14px">'+puBox()+'</div>'
    +'<h3 class="sv-s" style="margin-top:20px">Tài liệu và đóng góp của tôi</h3><div id="mylist" class="mut">Đang tải…</div>';
-  h+=ME.admin?'<p style="margin:18px 0 0"><button class="btn" id="goadm" type="button">🛡 Mở trang quản trị</button></p>':'<p class="mut" style="font-size:12.5px;margin:22px 0 0">Bạn là chủ web? <a href="#" id="claimadm">Nhận quyền quản trị</a> – mã xác nhận sẽ gửi vào Telegram của chủ web.</p>';
+  h+=ME.admin?'<p style="margin:18px 0 0"><button class="btn" id="goadm" type="button">Mở trang quản trị</button></p>':'<p class="mut" style="font-size:12.5px;margin:22px 0 0">Bạn là chủ web? <a href="#" id="claimadm">Nhận quyền quản trị</a> – mã xác nhận sẽ gửi vào Telegram của chủ web.</p>';
  }
  m.innerHTML=h;puPaintAll();
  if(ME){
@@ -1105,7 +1105,7 @@ function acctView(m){
   }).catch(function(){$("mylist").textContent="Chưa tải được danh sách, thử lại sau."});
   $("acctgo2").onclick=function(){view="contrib";render();window.scrollTo(0,0);};
   if($("goadm"))$("goadm").onclick=function(){view="admin";render();window.scrollTo(0,0);};
-  if($("claimadm"))$("claimadm").onclick=function(e){e.preventDefault();var a=this;a.textContent="Đang gửi…";fetch("/api/admin-claim",{method:"POST"}).then(function(r){return r.json()}).then(function(j){a.parentNode.innerHTML=j.ok?"✅ Đã gửi mã vào Telegram của chủ web. Trong Telegram, gõ lệnh /admin kèm mã đó, rồi tải lại trang này.":"Chưa gửi được, thử lại sau.";}).catch(function(){a.textContent="Chưa gửi được, thử lại sau.";});};
+  if($("claimadm"))$("claimadm").onclick=function(e){e.preventDefault();var a=this;a.textContent="Đang gửi…";fetch("/api/admin-claim",{method:"POST"}).then(function(r){return r.json()}).then(function(j){a.parentNode.innerHTML=j.ok?"Đã gửi mã vào Telegram của chủ web. Trong Telegram, gõ lệnh /admin kèm mã đó, rồi tải lại trang này.":"Chưa gửi được, thử lại sau.";}).catch(function(){a.textContent="Chưa gửi được, thử lại sau.";});};
   $("acctdel").onclick=function(){if(!confirm("Xóa tài khoản và toàn bộ tài liệu của bạn? Không thể hoàn tác."))return;fetch("/api/account-delete",{method:"POST"}).then(function(){ME=null;acctPaint();view="home";render();});};
  }
 }
@@ -1113,7 +1113,7 @@ function acctView(m){
 var SAD1={"sach":1,"thu-vien":1,"chuyen-gia":2,"du-an":3,"phong-cach":3,"vat-lieu":4,"cong-nghe":5,"do-an":5,"tools":5,"van-ban":0,"quy-hoach":0,"the-loai":3};
 var sadHide=false;
 function sadCtx(){if(view==="cat")return curCat;if(view==="group")return "the-loai";if(view==="regs"||view==="steps")return "van-ban";if(view==="doan")return "do-an";if(view==="tools")return "tools";return "";}
-function stripAd(){var old=$("hbn");if(old&&view!=="home")old.remove();
+function stripAd(){var old=$("hbn");if(old&&view!=="home")(old.closest(".hbn-w")||old).remove();
  var k=sadCtx();if(!k||sadHide||!D||!(k in SAD1))return;
  var L=adList().filter(function(a){return !a.cat||a.cat===k});L=L.filter(function(a){return a.cat===k}).concat(L.filter(function(a){return a.cat!==k}));
  var w=document.createElement("div");w.className="hbn-w";w.innerHTML=adBox(L,1)+'<button class="hbn-x" aria-label="Ẩn quảng cáo" title="Ẩn quảng cáo">×</button>';
@@ -1126,21 +1126,21 @@ function miniSync(){var el=$("hbmini");
  if(!D||miniHide){if(el)el.classList.remove("on");clearInterval(miniT);miniT=null;return;}
  miniL=adList().map(miniItem);if(!miniL.length)return;
  if(!el){el=document.createElement("div");el.id="hbmini";el.className="hbmini";
-  el.innerHTML='<button class="hbm-go" type="button"><span class="hbm-ic">📣</span><span class="hbm-tx"><small>Quảng cáo</small><b></b></span></button><button class="hbm-x" type="button" aria-label="Ẩn quảng cáo">×</button>';
+  el.innerHTML='<button class="hbm-go" type="button"><span class="hbm-ic">'+ico("📣")+'</span><span class="hbm-tx"><small>Quảng cáo</small><b></b></span></button><button class="hbm-x" type="button" aria-label="Ẩn quảng cáo">×</button>';
   document.body.appendChild(el);
   el.querySelector(".hbm-go").onclick=function(){var c=miniL[miniI%miniL.length];if(!c)return;
    if(c.house){view="about";render();setTimeout(function(){var t=$("ab-qc");if(t)t.scrollIntoView({behavior:"smooth"})},60);}else if(/^#\//.test(c.href)){location.hash=c.href.replace(/^#/,"");try{navApply(navFromHash(),0)}catch(_){}window.scrollTo(0,0);}else if(c.href)window.open(c.href,"_blank","noopener");};
   el.querySelector(".hbm-x").onclick=function(){miniHide=true;el.classList.remove("on");clearInterval(miniT);miniT=null;};}
  var fill=function(){var c=miniL[miniI%miniL.length];if(!c)return;var t=el.querySelector("b"),ic=el.querySelector(".hbm-ic"),k=c.lg+"|"+c.t;
   if(el.getAttribute("data-k")===k)return;el.setAttribute("data-k",k);
-  ic.innerHTML=c.lg?'<img src="'+esc(c.lg)+'" alt="">':"📣";ic.classList.toggle("lg",!!c.lg);
+  ic.innerHTML=c.lg?'<img src="'+esc(c.lg)+'" alt="">':ico("📣");ic.classList.toggle("lg",!!c.lg);
   t.textContent=c.t;t.classList.remove("in");void t.offsetWidth;t.classList.add("in");};
  fill();requestAnimationFrame(function(){el.classList.add("on")});
  if(!miniT)miniT=setInterval(function(){miniI++;fill();},3500);}
 window.addEventListener("scroll",function(){try{miniSync()}catch(e){}},{passive:true});
 /* ---------- Thông báo đẩy (Web Push, miễn phí): nhận tin cả khi đã đóng web ---------- */
 var PU={sub:null,topics:[],ready:false,login:false};
-var PU_T=[["vb","📜 Văn bản mới","Khi web có văn bản pháp luật, quy chuẩn mới"],["ev","📅 Sự kiện","Sự kiện mới + nhắc trước giờ sự kiện bạn bấm Quan tâm"],["fr","💬 Diễn đàn","Có người nhắn trong chủ đề bạn tham gia"]];
+var PU_T=[["vb","Văn bản mới","Khi web có văn bản pháp luật, quy chuẩn mới"],["ev","Sự kiện","Sự kiện mới + nhắc trước giờ sự kiện bạn bấm Quan tâm"],["fr","Diễn đàn","Có người nhắn trong chủ đề bạn tham gia"]];
 function puHost(){return /(^|\.)pages\.dev$|^localhost$|^127\./.test(location.hostname);}
 function puOK(){return puHost()&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
 function puKey(s){var b=atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
@@ -1152,13 +1152,13 @@ function puOn(topics){return fetch("/api/push").then(function(r){return r.json()
 function puOff(){var s=PU.sub;PU.sub=null;PU.topics=[];if(!s)return Promise.resolve();return puApi({action:"unsub",endpoint:s.endpoint}).catch(function(){}).then(function(){return s.unsubscribe()}).catch(function(){});}
 function puBox(){return '<div class="pu-box" data-pu="1"><p class="mut" style="margin:0">Đang kiểm tra thông báo…</p></div>';}
 function puPaintAll(){Array.prototype.forEach.call(document.querySelectorAll("[data-pu]"),puPaint);}
-function puPaint(el){var h='<div class="pu-h">🔔 Thông báo trên điện thoại / máy tính</div>';
+function puPaint(el){var h='<div class="pu-h">Thông báo trên điện thoại / máy tính</div>';
  if(!puHost()){el.innerHTML=h+'<p class="mut pu-p">Thông báo chỉ có trên web chính thức <a href="https://niuphotdietnom.pages.dev" target="_blank" rel="noopener">niuphotdietnom.pages.dev</a>.</p>';return;}
  if(!puOK()){el.innerHTML=h+(appIOS()&&!appStandalone()?'<p class="pu-p">Trên iPhone/iPad: cài web lên màn hình chính trước (Safari → nút <b>Chia sẻ</b> → <b>"Thêm vào MH chính"</b>), rồi mở web từ biểu tượng đó để bật thông báo. Cần iOS 16.4 trở lên.</p>':'<p class="mut pu-p">Trình duyệt này chưa hỗ trợ thông báo đẩy. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.</p>');return;}
  if(!PU.ready){el.innerHTML=h+'<p class="mut pu-p">Đang kiểm tra…</p>';puLoad().then(function(){puPaint(el)});return;}
  if(Notification.permission==="denied"){el.innerHTML=h+'<p class="pu-p">Bạn đã chặn thông báo của web này. Mở cài đặt trang web (biểu tượng ổ khóa cạnh địa chỉ, hoặc Cài đặt → Thông báo trên điện thoại), cho phép Thông báo rồi tải lại trang.</p>';return;}
- if(!PU.sub){el.innerHTML=h+'<p class="pu-p">Nhận tin ngay cả khi đã đóng web: văn bản mới, sự kiện sắp diễn ra, tin nhắn diễn đàn. Miễn phí, tắt lúc nào cũng được.</p><button class="btn p sm" type="button" data-pua="on">🔔 Bật thông báo</button>';}
- else el.innerHTML=h+'<p class="pu-p pu-okl">✅ Đã bật trên thiết bị này. Chọn loại tin muốn nhận:</p>'+PU_T.map(function(t){var dis=t[0]==="fr"&&!ME;return '<label class="pu-t'+(dis?' dis':'')+'"><input type="checkbox" data-put="'+t[0]+'"'+(PU.topics.indexOf(t[0])>=0&&!dis?' checked':'')+(dis?' disabled':'')+'><span><b>'+t[1]+'</b><small>'+t[2]+(dis?' – cần đăng nhập':'')+'</small></span></label>'}).join("")+'<div class="pu-row"><button class="btn sm" type="button" data-pua="test">Gửi thử</button><button class="btn sm" type="button" data-pua="off">Tắt thông báo</button></div>';
+ if(!PU.sub){el.innerHTML=h+'<p class="pu-p">Nhận tin ngay cả khi đã đóng web: văn bản mới, sự kiện sắp diễn ra, tin nhắn diễn đàn. Miễn phí, tắt lúc nào cũng được.</p><button class="btn p sm" type="button" data-pua="on">Bật thông báo</button>';}
+ else el.innerHTML=h+'<p class="pu-p pu-okl">Đã bật trên thiết bị này. Chọn loại tin muốn nhận:</p>'+PU_T.map(function(t){var dis=t[0]==="fr"&&!ME;return '<label class="pu-t'+(dis?' dis':'')+'"><input type="checkbox" data-put="'+t[0]+'"'+(PU.topics.indexOf(t[0])>=0&&!dis?' checked':'')+(dis?' disabled':'')+'><span><b>'+t[1]+'</b><small>'+t[2]+(dis?' – cần đăng nhập':'')+'</small></span></label>'}).join("")+'<div class="pu-row"><button class="btn sm" type="button" data-pua="test">Gửi thử</button><button class="btn sm" type="button" data-pua="off">Tắt thông báo</button></div>';
  el.onclick=function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-pua");if(!a)return;var b=e.target;b.disabled=true;
   if(a==="on"){b.textContent="Đang bật…";Notification.requestPermission().then(function(p){if(p!=="granted")return puPaintAll();return puOn().then(function(){puPaintAll();puApi({action:"test",endpoint:PU.sub.endpoint});});}).catch(function(){b.disabled=false;b.textContent="Chưa bật được, thử lại";});}
   if(a==="off")puOff().then(puPaintAll);
@@ -1176,8 +1176,8 @@ function appIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigat
 function appHidden(){try{return localStorage.getItem("nd_app_x")==="1"}catch(e){return false}}
 function appCard(){
  if(appStandalone()||appHidden())return "";
- if(appDefer)return '<div class="appcard" id="appcard"><span class="ap-ic">📲</span><div><b>Cài Niu Phớt Diệt Nôm lên điện thoại</b><span>Mở nhanh từ màn hình chính, đọc được cả khi mất mạng.</span></div><button class="btn p sm" id="apgo" type="button">Cài đặt</button><button class="ap-x" id="apx" type="button" aria-label="Ẩn">×</button></div>';
- if(appIOS())return '<div class="appcard" id="appcard"><span class="ap-ic">📲</span><div><b>Cài lên iPhone/iPad</b><span>Trong Safari, bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) rồi chọn <b>"Thêm vào MH chính"</b>.</span></div><button class="ap-x" id="apx" type="button" aria-label="Ẩn">×</button></div>';
+ if(appDefer)return '<div class="appcard" id="appcard"><span class="ap-ic">'+ico("📲")+'</span><div><b>Cài Niu Phớt Diệt Nôm lên điện thoại</b><span>Mở nhanh từ màn hình chính, đọc được cả khi mất mạng.</span></div><button class="btn p sm" id="apgo" type="button">Cài đặt</button><button class="ap-x" id="apx" type="button" aria-label="Ẩn">×</button></div>';
+ if(appIOS())return '<div class="appcard" id="appcard"><span class="ap-ic">'+ico("📲")+'</span><div><b>Cài lên iPhone/iPad</b><span>Trong Safari, bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) rồi chọn <b>"Thêm vào MH chính"</b>.</span></div><button class="ap-x" id="apx" type="button" aria-label="Ẩn">×</button></div>';
  return "";}
 function appBind(){var g=$("apgo"),x=$("apx");
  if(g)g.onclick=function(){if(!appDefer)return;appDefer.prompt();appDefer.userChoice.then(function(){appDefer=null;var c=$("appcard");if(c)c.remove();});};
@@ -1254,22 +1254,22 @@ function admBars(days){if(!days||!days.length)return '<p class="mut">Chưa có s
 function admList(t,L,fmt){if(!L||!L.length)return "";return '<div class="card"><b>'+t+'</b>'+admKV(L.map(function(x){return [fmt?fmt(x.k):(x.k||"(không rõ)"),x.n]}))+'</div>';}
 function admPage(p){if(!p||p==="/")return "Trang chủ";try{p=decodeURIComponent(p)}catch(e){}return p;}
 function admForum(){var box=$("adm-fr");if(!box)return;
- fetch("/api/forum?pending=1&t="+Date.now()).then(function(r){return r.json()}).then(function(j){if(!j.ok){box.innerHTML='<h3 class="sv-s">💬 Diễn đàn – chờ duyệt</h3><p class="mut">Không tải được.</p>';return;}
+ fetch("/api/forum?pending=1&t="+Date.now()).then(function(r){return r.json()}).then(function(j){if(!j.ok){box.innerHTML='<h3 class="sv-s">Diễn đàn – chờ duyệt</h3><p class="mut">Không tải được.</p>';return;}
   var P=j.posts||[],A=j.answers||[],st=j.stats||{};
-  var h='<h3 class="sv-s">💬 Diễn đàn – chờ duyệt ('+(P.length+A.length)+')</h3><div class="adm-ks">'+[["Câu hỏi đã đăng",st.q],["Trả lời",st.ans],["Sự kiện",st.ev],["Đang chờ duyệt",st.pending]].map(function(x){return '<div class="adm-k'+(x[0]==="Đang chờ duyệt"&&x[1]?" hot":"")+'"><b>'+(x[1]==null?"–":x[1])+'</b><span>'+x[0]+'</span></div>'}).join("")+'</div>';
+  var h='<h3 class="sv-s">Diễn đàn – chờ duyệt ('+(P.length+A.length)+')</h3><div class="adm-ks">'+[["Câu hỏi đã đăng",st.q],["Trả lời",st.ans],["Sự kiện",st.ev],["Đang chờ duyệt",st.pending]].map(function(x){return '<div class="adm-k'+(x[0]==="Đang chờ duyệt"&&x[1]?" hot":"")+'"><b>'+(x[1]==null?"–":x[1])+'</b><span>'+x[0]+'</span></div>'}).join("")+'</div>';
   h+='<div class="f-row" style="margin:0 0 10px"><button class="btn p sm" id="admnewev" type="button">＋ Tạo sự kiện</button><button class="btn sm" id="admgoforum" type="button">Mở diễn đàn</button></div>';
-  var row=function(id,title,body,who,kind){return '<div class="card adm-it"><div class="adm-hd"><b>'+kind+' '+esc(title||"")+'</b><span class="mut">'+esc(who)+'</span></div>'+(body?'<p style="margin:6px 0 0;white-space:pre-wrap">'+esc(String(body).slice(0,600))+'</p>':'')+'<div class="adm-act"><button class="btn p sm" data-fm="'+esc(id)+'" data-s="ok">✓ Duyệt, cho hiện</button><button class="btn sm" data-fm="'+esc(id)+'" data-s="an">✕ Ẩn</button><button class="btn sm" data-fm="'+esc(id)+'" data-s="xoa">🗑 Xóa</button></div></div>'};
+  var row=function(id,title,body,who,kind){return '<div class="card adm-it"><div class="adm-hd"><b>'+kind+' '+esc(title||"")+'</b><span class="mut">'+esc(who)+'</span></div>'+(body?'<p style="margin:6px 0 0;white-space:pre-wrap">'+esc(String(body).slice(0,600))+'</p>':'')+'<div class="adm-act"><button class="btn p sm" data-fm="'+esc(id)+'" data-s="ok">✓ Duyệt, cho hiện</button><button class="btn sm" data-fm="'+esc(id)+'" data-s="an">✕ Ẩn</button><button class="btn sm" data-fm="'+esc(id)+'" data-s="xoa">Xóa</button></div></div>'};
   h+=(P.length||A.length)?P.map(function(x){return row(x.id,x.title,x.body,(x.uname||"")+(x.uemail?" · "+x.uemail:"")+" · "+String(x.created||"").slice(0,10),"❓")}).join("")+A.map(function(a){return row(a.id,"Trả lời cho: "+(a.title||""),a.body,(a.uname||"")+(a.uemail?" · "+a.uemail:"")+" · "+String(a.created||"").slice(0,10),"💬")}).join(""):'<p class="mut">Không có câu hỏi hay trả lời nào đang chờ.</p>';
   box.innerHTML=h;
   $("admnewev").onclick=function(){goForum("tao-su-kien");};$("admgoforum").onclick=function(){goForum("");};
   Array.prototype.forEach.call(box.querySelectorAll("[data-fm]"),function(b){b.onclick=function(){if(b.getAttribute("data-s")==="xoa"&&!confirm("Xóa hẳn nội dung này?"))return;b.disabled=true;fPost({action:"mod",id:b.getAttribute("data-fm"),status:b.getAttribute("data-s")}).then(function(){admForum();});};});
- }).catch(function(){box.innerHTML='<h3 class="sv-s">💬 Diễn đàn – chờ duyệt</h3><p class="mut">Không tải được.</p>';});}
+ }).catch(function(){box.innerHTML='<h3 class="sv-s">Diễn đàn – chờ duyệt</h3><p class="mut">Không tải được.</p>';});}
 function admStats(){fetch("/api/admin-stats").then(function(r){return r.json()}).then(function(j){
   var tc=$("adm-tc"),rb=$("adm-rb");if(!tc)return;var t=j.traffic||{};
-  if(t.err){tc.innerHTML='<h3 class="sv-s">📈 Truy cập</h3><p class="mut">'+esc(t.err)+'</p>';}
+  if(t.err){tc.innerHTML='<h3 class="sv-s">Truy cập</h3><p class="mut">'+esc(t.err)+'</p>';}
   else{var pct=function(a,b){if(!b)return "";var c=Math.round((a-b)/b*100);return ' <span class="'+(c>=0?"up":"down")+'">'+(c>=0?"▲ +":"▼ ")+c+'%</span>'};
    var k=function(n,l,sub){return '<div class="adm-k"><b>'+(n==null?"–":n.toLocaleString("vi-VN"))+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
-   var h='<h3 class="sv-s">📈 Truy cập</h3><div class="adm-ks">'+k(t.today.visits,"Truy cập hôm nay",t.today.views+" lượt xem")+k(t.d7.visits,"Truy cập 7 ngày",t.d7.views+" lượt xem")
+   var h='<h3 class="sv-s">Truy cập</h3><div class="adm-ks">'+k(t.today.visits,"Truy cập hôm nay",t.today.views+" lượt xem")+k(t.d7.visits,"Truy cập 7 ngày",t.d7.views+" lượt xem")
     +k(t.month.visits,"Tháng "+t.month_no+" (đến nay)",t.month.views+" lượt xem"+(t.same?pct(t.month.visits,t.same.visits)+" so cùng kỳ":""))+(t.prev?k(t.prev.visits,"Cả tháng "+t.prev_no,t.prev.views+" lượt xem"):"")+'</div>';
    h+='<div class="card">'+'<b>30 ngày gần nhất</b>'+(t.detail_err?'<p class="mut">Chưa đọc được chi tiết: '+esc(t.detail_err)+'</p>':admBars(t.days))+'</div>';
    var DV={desktop:"Máy tính",mobile:"Điện thoại",tablet:"Máy tính bảng"};
@@ -1277,23 +1277,23 @@ function admStats(){fetch("/api/admin-stats").then(function(r){return r.json()})
    h+='<p class="mut" style="font-size:12px">Lượt truy cập ≈ số người vào web (Cloudflare không dùng cookie). Không tính robot. Báo cáo này cũng được gửi Telegram lúc 17:00.</p>';
    tc.innerHTML=h;}
   var r=j.robots||{};
-  if(r.err){rb.innerHTML='<h3 class="sv-s">🤖 Robot và đề xuất chờ duyệt</h3><p class="mut">'+esc(r.err)+'</p>';}
-  else{var lab=function(b){return /^auto\/van-ban/.test(b)?"📜 Văn bản mới":/^auto\/tu-lieu/.test(b)?"📚 Tư liệu":/^claude\//.test(b)?"🤖 Claude":"Khác"};
-   var h2='<h3 class="sv-s">🤖 Robot và đề xuất chờ duyệt</h3><div class="card"><b>Đề xuất chờ duyệt ('+r.prs.length+')</b>'+(r.prs.length?r.prs.map(function(p){return '<div class="adm-pr"><span class="tag">'+lab(p.branch)+'</span><a href="'+esc(p.url)+'" target="_blank" rel="noopener">#'+p.n+' '+esc(p.t)+'</a><small>'+esc(p.at.slice(0,10))+'</small></div>'}).join(""):'<p class="mut">Không có đề xuất nào đang chờ.</p>')+'<p class="mut" style="font-size:12px;margin:8px 0 0">Bấm vào đề xuất → xem nội dung → <b>Merge</b> để đăng lên web, hoặc <b>Close</b> để bỏ.</p></div>';
+  if(r.err){rb.innerHTML='<h3 class="sv-s">Robot và đề xuất chờ duyệt</h3><p class="mut">'+esc(r.err)+'</p>';}
+  else{var lab=function(b){return /^auto\/van-ban/.test(b)?"Văn bản mới":/^auto\/tu-lieu/.test(b)?"Tư liệu":/^claude\//.test(b)?"Claude":"Khác"};
+   var h2='<h3 class="sv-s">Robot và đề xuất chờ duyệt</h3><div class="card"><b>Đề xuất chờ duyệt ('+r.prs.length+')</b>'+(r.prs.length?r.prs.map(function(p){return '<div class="adm-pr"><span class="tag">'+lab(p.branch)+'</span><a href="'+esc(p.url)+'" target="_blank" rel="noopener">#'+p.n+' '+esc(p.t)+'</a><small>'+esc(p.at.slice(0,10))+'</small></div>'}).join(""):'<p class="mut">Không có đề xuất nào đang chờ.</p>')+'<p class="mut" style="font-size:12px;margin:8px 0 0">Bấm vào đề xuất → xem nội dung → <b>Merge</b> để đăng lên web, hoặc <b>Close</b> để bỏ.</p></div>';
    h2+='<div class="card"><b>Robot chạy gần đây</b>'+r.runs.slice(0,15).map(function(x){var ic=x.st!=="completed"?"⏳":x.ok==="success"?"✅":x.ok==="skipped"?"⏭":"❌";var at=new Date(x.at);return '<div class="adm-pr"><span>'+ic+'</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.name)+'</a><small>'+at.toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})+'</small></div>'}).join("")+'</div>';
    rb.innerHTML=h2;}
- }).catch(function(){var tc=$("adm-tc");if(tc)tc.innerHTML='<h3 class="sv-s">📈 Truy cập</h3><p class="mut">Không tải được thống kê.</p>';});}
+ }).catch(function(){var tc=$("adm-tc");if(tc)tc.innerHTML='<h3 class="sv-s">Truy cập</h3><p class="mut">Không tải được thống kê.</p>';});}
 var admTab="cho";
 function adminView(m){
  if(!ME){m.innerHTML='<div class="hero2"><h2>Quản trị</h2></div><div class="card">Bạn cần đăng nhập bằng tài khoản quản trị.</div>';return;}
  if(!ME.admin){m.innerHTML='<div class="hero2"><h2>Quản trị</h2></div><div class="card">Tài khoản này chưa có quyền quản trị. Vào <a href="#/acc">Tài liệu của tôi</a> → "Nhận quyền quản trị".</div>';return;}
- m.innerHTML='<div class="hero2"><h2>🛡 Quản trị web</h2><p class="mut" style="margin:6px 0 0">Thống kê truy cập, duyệt tài liệu, dữ liệu trên web, robot và người dùng.</p></div>'
-  +'<nav class="adm-nav"><a href="#" data-to="adm-tc">📈 Truy cập</a><a href="#" data-to="admbox">📝 Duyệt bài</a><a href="#" data-to="adm-fr">💬 Diễn đàn</a><a href="#" data-to="adm-dl">📚 Dữ liệu</a><a href="#" data-to="adm-rb">🤖 Robot</a><a href="#" data-to="adm-nd">👥 Người dùng</a></nav>'
-  +'<section id="adm-tc" class="adm-sec"><h3 class="sv-s">📈 Truy cập</h3><div class="mut">Đang tải số liệu truy cập…</div></section>'
-  +'<section class="adm-sec"><h3 class="sv-s">📝 Duyệt tài liệu cộng đồng</h3><div id="admbox" class="mut">Đang tải…</div></section>'
-  +'<section id="adm-fr" class="adm-sec"><h3 class="sv-s">💬 Diễn đàn – chờ duyệt</h3><div class="mut">Đang tải…</div></section>'
-  +'<section id="adm-dl" class="adm-sec"><h3 class="sv-s">📚 Dữ liệu trên web</h3>'+admData()+'</section>'
-  +'<section id="adm-rb" class="adm-sec"><h3 class="sv-s">🤖 Robot và đề xuất chờ duyệt</h3><div class="mut">Đang tải…</div></section>';
+ m.innerHTML='<div class="hero2"><h2>Quản trị web</h2><p class="mut" style="margin:6px 0 0">Thống kê truy cập, duyệt tài liệu, dữ liệu trên web, robot và người dùng.</p></div>'
+  +'<nav class="adm-nav"><a href="#" data-to="adm-tc">Truy cập</a><a href="#" data-to="admbox">Duyệt bài</a><a href="#" data-to="adm-fr">Diễn đàn</a><a href="#" data-to="adm-dl">Dữ liệu</a><a href="#" data-to="adm-rb">Robot</a><a href="#" data-to="adm-nd">Người dùng</a></nav>'
+  +'<section id="adm-tc" class="adm-sec"><h3 class="sv-s">Truy cập</h3><div class="mut">Đang tải số liệu truy cập…</div></section>'
+  +'<section class="adm-sec"><h3 class="sv-s">Duyệt tài liệu cộng đồng</h3><div id="admbox" class="mut">Đang tải…</div></section>'
+  +'<section id="adm-fr" class="adm-sec"><h3 class="sv-s">Diễn đàn – chờ duyệt</h3><div class="mut">Đang tải…</div></section>'
+  +'<section id="adm-dl" class="adm-sec"><h3 class="sv-s">Dữ liệu trên web</h3>'+admData()+'</section>'
+  +'<section id="adm-rb" class="adm-sec"><h3 class="sv-s">Robot và đề xuất chờ duyệt</h3><div class="mut">Đang tải…</div></section>';
  Array.prototype.forEach.call(m.querySelectorAll(".adm-nav a"),function(a){a.onclick=function(e){e.preventDefault();var t=$(a.getAttribute("data-to"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
  admStats();admForum();
  fetch("/api/admin").then(function(r){return r.json()}).then(function(j){
@@ -1310,8 +1310,8 @@ function adminView(m){
     +'<div class="adm-act">'+(x.status!=="ok"?'<button class="btn p sm" data-s="ok" data-id="'+esc(x.id)+'">✓ Duyệt, đăng lên web</button>':'')+(x.status!=="tu-choi"?'<button class="btn sm" data-s="tu-choi" data-id="'+esc(x.id)+'">✕ Từ chối</button>':'')+(x.status!=="cho"?'<button class="btn sm" data-s="cho" data-id="'+esc(x.id)+'">↺ Đưa về chờ</button>':'')+'</div></div>'}).join(""):'<p class="mut">Không có tài liệu nào ở mục này.</p>';
   var R=s.recent||[];
   var AL=s.adminList||[];
-  h+='<div class="adm-sec"><h3 class="sv-s" style="margin-top:22px">🛡 Quản trị viên ('+AL.length+')</h3><div class="card adm-users">'+(AL.length?AL.map(function(a){return '<div><b>'+esc(a.name||"(không tên)")+'</b><span>'+esc(a.email||"")+'</span><span>từ '+esc(String(a.since||"").slice(0,10))+'</span><button class="btn sm adm-rv" data-u="'+esc(a.uid)+'" type="button">Thu hồi quyền</button></div>'}).join(""):'<p class="mut" style="margin:8px 0">Chưa có quản trị viên.</p>')+'</div></div>';
-  h+='<div id="adm-nd" class="adm-sec"><h3 class="sv-s" style="margin-top:22px">👥 Người dùng mới nhất ('+(s.users||0)+')</h3></div>'+(R.length?'<div class="card adm-users">'+R.map(function(u){return '<div><b>'+esc(u.name||"(không tên)")+'</b><span>'+esc(u.email||"")+'</span><span>'+(u.provider==="google"?"Gmail":"Facebook")+' · '+esc(String(u.created||"").slice(0,10))+'</span></div>'}).join("")+'</div>':'<p class="mut">Chưa có.</p>');
+  h+='<div class="adm-sec"><h3 class="sv-s" style="margin-top:22px">Quản trị viên ('+AL.length+')</h3><div class="card adm-users">'+(AL.length?AL.map(function(a){return '<div><b>'+esc(a.name||"(không tên)")+'</b><span>'+esc(a.email||"")+'</span><span>từ '+esc(String(a.since||"").slice(0,10))+'</span><button class="btn sm adm-rv" data-u="'+esc(a.uid)+'" type="button">Thu hồi quyền</button></div>'}).join(""):'<p class="mut" style="margin:8px 0">Chưa có quản trị viên.</p>')+'</div></div>';
+  h+='<div id="adm-nd" class="adm-sec"><h3 class="sv-s" style="margin-top:22px">Người dùng mới nhất ('+(s.users||0)+')</h3></div>'+(R.length?'<div class="card adm-users">'+R.map(function(u){return '<div><b>'+esc(u.name||"(không tên)")+'</b><span>'+esc(u.email||"")+'</span><span>'+(u.provider==="google"?"Gmail":"Facebook")+' · '+esc(String(u.created||"").slice(0,10))+'</span></div>'}).join("")+'</div>':'<p class="mut">Chưa có.</p>');
   h+='<p class="mut" style="font-size:12px;margin-top:14px">Cấp quyền quản trị cho người khác: họ bấm "Nhận quyền quản trị" ở trang Tài liệu của tôi, bạn gõ /admin &lt;mã&gt; trong Telegram. Thu hồi: bấm nút "Thu hồi quyền" ở mục Quản trị viên phía trên, hoặc gõ /boadmin &lt;email&gt; trong Telegram (xem danh sách bằng /dsadmin).</p>';
   $("admbox").className="";$("admbox").innerHTML=h;
   Array.prototype.forEach.call(m.querySelectorAll(".cc-tabs button"),function(b){b.onclick=function(){admTab=b.getAttribute("data-t");adminView(m);};});
@@ -1358,8 +1358,8 @@ function goForum(p){view="forum";forumP=p||"";render();window.scrollTo(0,0);}
 function forumBox(){var old=$("fbox");if(old)old.remove();if(!D||view==="forum"||view==="admin")return;
  var m=$("main");if(!m)return;var box=document.createElement("section");box.id="fbox";box.className="fbox2";
  var cat=view==="cat"?curCat:"";var cn=cat&&catById(cat)?catById(cat).t:"";
- box.innerHTML='<div class="fb-hd"><div><h3><a href="#" data-f="go" class="fb-title">💬 Diễn đàn Niu Phớt <span aria-hidden="true">›</span></a></h3><span>'+(cn?'Trao đổi về <b>'+esc(cn)+'</b> và các buổi talk, workshop sắp tới':'Nhóm chat chuyên môn, chủ đề thảo luận, talk – workshop cùng cộng đồng kiến trúc')+'</span></div><div class="fb-act"><button class="btn p sm" data-f="ask" type="button">＋ Chủ đề mới</button><button class="btn sm" data-f="go" type="button">Vào diễn đàn →</button></div></div>'
-  +'<div class="fb-cols fb-3"><div class="fb-c" data-f="go"><h4>💬 Trao đổi chung</h4><div class="fb-r mut">Đang tải…</div></div><div class="fb-c"><h4>🧵 Chủ đề đang bàn</h4><div class="fb-q mut">Đang tải…</div></div><div class="fb-c"><h4>🎙 Sự kiện sắp tới</h4><div class="fb-e mut">Đang tải…</div></div></div>';
+ box.innerHTML='<div class="fb-hd"><div><h3><a href="#" data-f="go" class="fb-title">Diễn đàn Niu Phớt <span aria-hidden="true">›</span></a></h3><span>'+(cn?'Trao đổi về <b>'+esc(cn)+'</b> và các buổi talk, workshop sắp tới':'Nhóm chat chuyên môn, chủ đề thảo luận, talk – workshop cùng cộng đồng kiến trúc')+'</span></div><div class="fb-act"><button class="btn p sm" data-f="ask" type="button">＋ Chủ đề mới</button><button class="btn sm" data-f="go" type="button">Vào diễn đàn →</button></div></div>'
+  +'<div class="fb-cols fb-3"><div class="fb-c" data-f="go"><h4>Trao đổi chung</h4><div class="fb-r mut">Đang tải…</div></div><div class="fb-c"><h4>Chủ đề đang bàn</h4><div class="fb-q mut">Đang tải…</div></div><div class="fb-c"><h4>Sự kiện sắp tới</h4><div class="fb-e mut">Đang tải…</div></div></div>';
  m.appendChild(box);
  Array.prototype.forEach.call(box.querySelectorAll('[data-f="go"]'),function(x){x.onclick=function(e){if(e.target.closest("[data-p]"))return;e.preventDefault();forumCat=cat;goForum("");};});
  box.querySelector('[data-f="ask"]').onclick=function(){if(needLogin())return;forumCat=cat;goForum("moi");};
@@ -1370,7 +1370,7 @@ function forumBox(){var old=$("fbox");if(old)old.remove();if(!D||view==="forum"|
  }).catch(function(){forumOff=true;fbOffline(box);});}
 /* Bản không có máy chủ diễn đàn (bản trên Claude): vẫn hiện ô, bấm mở diễn đàn trên web public */
 function fbOffline(box){var U="https://niuphotdietnom.pages.dev/#/forum";
- box.querySelector(".fb-cols").innerHTML='<div class="fb-c"><h4>💬 Trao đổi chung</h4><p class="mut fb-note">Nhóm chat cho mọi người – vào trên web chính thức.</p></div><div class="fb-c"><h4>🧵 Chủ đề đang bàn</h4><p class="mut fb-note">Mở chủ đề và bàn sâu trên web chính thức.</p></div><div class="fb-c"><h4>🎙 Sự kiện sắp tới</h4><p class="mut fb-note">Talk, workshop online – xem lịch trên web chính thức.</p></div>';
+ box.querySelector(".fb-cols").innerHTML='<div class="fb-c"><h4>Trao đổi chung</h4><p class="mut fb-note">Nhóm chat cho mọi người – vào trên web chính thức.</p></div><div class="fb-c"><h4>Chủ đề đang bàn</h4><p class="mut fb-note">Mở chủ đề và bàn sâu trên web chính thức.</p></div><div class="fb-c"><h4>Sự kiện sắp tới</h4><p class="mut fb-note">Talk, workshop online – xem lịch trên web chính thức.</p></div>';
  Array.prototype.forEach.call(box.querySelectorAll("[data-f]"),function(b){b.onclick=function(e){e.preventDefault();window.open(U+(b.getAttribute("data-f")==="ask"?"/moi":""),"_blank","noopener");};});}
 function paintFB(box,Q,E,M,gen){
  box.querySelector(".fb-r").outerHTML='<div class="fb-r">'+(M.length?M.map(function(x){return '<div class="fb-msg">'+fAv(x)+'<div><b>'+esc(x.uname||"Thành viên")+(x.isbot?' <i class="f-tag bot">AI</i>':'')+'</b><span>'+esc(String(x.body||"").slice(0,90))+(String(x.body||"").length>90?'…':'')+'</span></div></div>'}).join(""):'<p class="mut fb-note">Chưa có tin nhắn – mở lời trước nhé!</p>')+'</div>';
@@ -1381,11 +1381,11 @@ function paintFB(box,Q,E,M,gen){
 var FROOM="f00000000000",FT={topics:[],cur:"",tab:"c1",timer:0,last:{}};
 function forumView(m){
  var adm=ME&&ME.admin;
- m.innerHTML='<div class="hero2 f-hero"><h2>💬 Diễn đàn Niu Phớt</h2><p class="mut">Trò chuyện như nhóm chat – hỏi nhanh ở hộp chung, bàn sâu trong từng chủ đề, theo dõi talk – workshop sắp tới.</p></div>'
+ m.innerHTML='<div class="hero2 f-hero"><h2>Diễn đàn Niu Phớt</h2><p class="mut">Trò chuyện như nhóm chat – hỏi nhanh ở hộp chung, bàn sâu trong từng chủ đề, theo dõi talk – workshop sắp tới.</p></div>'
   +'<div class="f-grid f-stack" id="fgrid">'
-  +'<section class="f-col f-c1"><header class="f-ch"><div><b>💬 Trao đổi chung</b><span>Hỏi nhanh, làm quen, chia sẻ</span></div></header><div class="f-msgs" id="fm1"><p class="mut f-load">Đang tải…</p></div>'+fInput("fi1","Nhắn cho mọi người…")+'</section>'
-  +'<section class="f-col f-c2"><header class="f-ch"><div><b>🧵 Chủ đề đang bàn</b><span>Chọn chủ đề để vào trao đổi</span></div><button class="btn p sm" id="fnt" type="button">＋ Chủ đề mới</button></header><div class="f-topics" id="ftp"></div><div class="f-ttl" id="ftt"></div><div class="f-msgs" id="fm2"></div>'+fInput("fi2","Góp ý vào chủ đề này…")+'</section>'
-  +'<section class="f-col f-c3"><header class="f-ch"><div><b>🎙 Sự kiện sắp tới</b><span>Talk · workshop · cinema</span></div>'+(adm?'<button class="btn p sm" id="fnew" type="button">＋ Tạo</button>':'')+'</header><div id="fform"></div><div class="f-evs" id="fev"><p class="mut f-load">Đang tải…</p></div></section>'
+  +'<section class="f-col f-c1"><header class="f-ch"><div><b>Trao đổi chung</b><span>Hỏi nhanh, làm quen, chia sẻ</span></div></header><div class="f-msgs" id="fm1"><p class="mut f-load">Đang tải…</p></div>'+fInput("fi1","Nhắn cho mọi người…")+'</section>'
+  +'<section class="f-col f-c2"><header class="f-ch"><div><b>Chủ đề đang bàn</b><span>Chọn chủ đề để vào trao đổi</span></div><button class="btn p sm" id="fnt" type="button">＋ Chủ đề mới</button></header><div class="f-topics" id="ftp"></div><div class="f-ttl" id="ftt"></div><div class="f-msgs" id="fm2"></div>'+fInput("fi2","Góp ý vào chủ đề này…")+'</section>'
+  +'<section class="f-col f-c3"><header class="f-ch"><div><b>Sự kiện sắp tới</b><span>Talk · workshop · cinema</span></div>'+(adm?'<button class="btn p sm" id="fnew" type="button">＋ Tạo</button>':'')+'</header><div id="fform"></div><div class="f-evs" id="fev"><p class="mut f-load">Đang tải…</p></div></section>'
   +'</div><p class="mut f-rule">Quy tắc: tôn trọng, đúng chuyên môn, không quảng cáo, không chia sẻ tài liệu vi phạm bản quyền. Tin có nhãn 🤖 là trợ lý AI của web, có thể sai – hãy đối chiếu văn bản gốc. Quản trị viên có thể ẩn tin vi phạm.</p>';
  Array.prototype.forEach.call(m.querySelectorAll(".f-mtabs button"),function(b){b.onclick=function(){fTab(b.getAttribute("data-t"));};});
  if($("fnew"))$("fnew").onclick=function(){fEvForm(null);};
@@ -1456,7 +1456,7 @@ function fBind(box,reload){
 function evRemember(id,t,st,on){try{var L=JSON.parse(localStorage.getItem("nd_ev")||"[]").filter(function(x){return x.id!==id});if(on)L.push({id:id,t:t,s:st});localStorage.setItem("nd_ev",JSON.stringify(L));}catch(e){}try{flBell()}catch(e){}}
 function fEvCard(e,open,mine){var t=evTime(e.ev_start),up=t>=Date.now()-3*3600e3,d=fDate(e.ev_start),on=mine&&mine.rsvp;
  return '<article class="card f-ev'+(open?' open':'')+(up?'':' past')+'"><div class="f-evtog"><div class="f-date"><b>'+esc(d.slice(0,2))+'</b><span>Th'+esc(d.slice(3,5))+'</span></div><div class="f-ev-b"><h4>'+esc(e.title)+'</h4><div class="f-meta"><span>🕘 '+esc(d.slice(11))+(e.ev_end?' – '+esc(fDate(e.ev_end).slice(11)):'')+'</span>'+(e.ev_who?'<span>🎤 '+esc(e.ev_who)+'</span>':'')+(e.ev_place?'<span>📍 '+esc(e.ev_place)+'</span>':'')+'<span>'+(up?'Sắp diễn ra':'Đã diễn ra')+'</span></div></div></div>'
-  +'<div class="f-ev-more">'+(e.body?'<div class="f-body">'+fBody(e.body)+'</div>':'')+'<div class="f-row">'+(up&&e.ev_link?'<a class="btn p sm" href="'+esc(e.ev_link)+'" target="_blank" rel="noopener">▶ Tham gia / xem trực tiếp</a>':'')+(e.ev_rec?'<a class="btn sm" href="'+esc(e.ev_rec)+'" target="_blank" rel="noopener">🎬 Xem lại</a>':'')+(up?'<button class="btn sm f-rsvp'+(on?' on':'')+'" data-r="'+esc(e.id)+'" data-t="'+esc(e.title)+'" data-s="'+esc(e.ev_start)+'" type="button">'+(on?"★ Đã quan tâm":"☆ Quan tâm")+' <b>'+(e.nrsvp||0)+'</b></button>':'')+(open?'':'<a href="#" class="f-open" data-p="'+esc(e.id)+'">Trang sự kiện →</a>')+(ME&&ME.admin?'<button class="btn sm" data-edit="'+esc(e.id)+'" type="button">✎ Sửa</button><button class="btn sm" data-mod="'+esc(e.id)+'" data-s="an" type="button">Ẩn</button>':'')+'</div></div></article>';}
+  +'<div class="f-ev-more">'+(e.body?'<div class="f-body">'+fBody(e.body)+'</div>':'')+'<div class="f-row">'+(up&&e.ev_link?'<a class="btn p sm" href="'+esc(e.ev_link)+'" target="_blank" rel="noopener">▶ Tham gia / xem trực tiếp</a>':'')+(e.ev_rec?'<a class="btn sm" href="'+esc(e.ev_rec)+'" target="_blank" rel="noopener">Xem lại</a>':'')+(up?'<button class="btn sm f-rsvp'+(on?' on':'')+'" data-r="'+esc(e.id)+'" data-t="'+esc(e.title)+'" data-s="'+esc(e.ev_start)+'" type="button">'+(on?"★ Đã quan tâm":"☆ Quan tâm")+' <b>'+(e.nrsvp||0)+'</b></button>':'')+(open?'':'<a href="#" class="f-open" data-p="'+esc(e.id)+'">Trang sự kiện →</a>')+(ME&&ME.admin?'<button class="btn sm" data-edit="'+esc(e.id)+'" type="button">✎ Sửa</button><button class="btn sm" data-mod="'+esc(e.id)+'" data-s="an" type="button">Ẩn</button>':'')+'</div></div></article>';}
 function fEvForm(e){var f=$("fform");if(!f)return;e=e||{};var v=function(k){return esc(e[k]||"")};
  f.innerHTML='<div class="f-form"><h4>'+(e.id?'Sửa sự kiện':'Tạo sự kiện mới')+'</h4><label>Tên sự kiện *</label><input id="ft" maxlength="200" value="'+v("title")+'" placeholder="Ví dụ: Talk – Kiến trúc nhiệt đới cho nhà phố Việt Nam">'
   +'<div class="f-2"><div><label>Bắt đầu *</label><input id="fs" type="datetime-local" value="'+v("ev_start")+'"></div><div><label>Kết thúc</label><input id="fe" type="datetime-local" value="'+v("ev_end")+'"></div></div>'
@@ -1467,7 +1467,7 @@ function fEvForm(e){var f=$("fform");if(!f)return;e=e||{};var v=function(k){retu
   +'<label>Giới thiệu</label><textarea id="fb" rows="4" maxlength="5000">'+v("body")+'</textarea><div class="f-row"><button class="btn p" id="fsv" type="button">'+(e.id?'Lưu':'Đăng sự kiện')+'</button><button class="btn" id="fx" type="button">Hủy</button><span id="fm" class="mut"></span></div></div>';
  $("fx").onclick=function(){f.innerHTML="";};
  $("fsv").onclick=function(){var b=this;b.disabled=true;var g=function(i){return $(i).value};
-  fPost({action:e.id?"edit":"event",id:e.id||"",title:g("ft"),ev_start:g("fs"),ev_end:g("fe"),ev_who:g("fw"),ev_place:g("fpl"),cat:g("fc"),ev_link:g("fl"),ev_rec:g("fr"),body:g("fb")}).then(function(r){b.disabled=false;if(!r.ok){$("fm").textContent=r.error||"Chưa lưu được.";return;}f.innerHTML='<div class="f-ok">✅ Đã lưu sự kiện.</div>';fEvents();}).catch(function(){b.disabled=false;});};}
+  fPost({action:e.id?"edit":"event",id:e.id||"",title:g("ft"),ev_start:g("fs"),ev_end:g("fe"),ev_who:g("fw"),ev_place:g("fpl"),cat:g("fc"),ev_link:g("fl"),ev_rec:g("fr"),body:g("fb")}).then(function(r){b.disabled=false;if(!r.ok){$("fm").textContent=r.error||"Chưa lưu được.";return;}f.innerHTML='<div class="f-ok">Đã lưu sự kiện.</div>';fEvents();}).catch(function(){b.disabled=false;});};}
 function communityBlock(c){
  var h='<div class="sec-h" id="s-cong"><h3>Tài liệu cộng đồng</h3><span id="cong-n">…</span></div><div id="conglist" class="cong-list"><p class="mut">Đang tải…</p></div>';
  h+=ME?'<details class="ly-more cong-form"><summary><span class="lm-o">+ Lưu tài liệu lên cẩm nang</span><span class="lm-c">Thu gọn</span></summary><div class="ly-d">'

@@ -1153,3 +1153,19 @@ a{color:inherit}
 @media(hover:hover){.th-btn[data-tip]:hover::after{transform:none}}
 @media(max-width:700px){.top-in{flex-wrap:nowrap;gap:8px}.brand small{display:none}.brand b{font-size:18px;white-space:nowrap}.acct-in{padding:8px 12px}}
 .logo{flex:none}.brand{min-width:0}
+/* Biểu tượng nét mảnh ở mọi nơi còn lại (23/12/2026) */
+.tl-ic svg,.ab-sec h3 span svg,.priv span svg,.ap-ic svg,.hbm-ic svg,.cc-tabs svg,.h-ic svg,.ab-alt2-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+.tl-ic{background:var(--surface2)!important;border:1px solid var(--line);border-radius:var(--r-s);color:var(--ink)}
+.h-ic{margin-right:10px;color:var(--mut)}.h-ic svg{width:26px;height:26px}
+.cc-tabs button{display:inline-flex;align-items:center;gap:8px;border-radius:var(--r-s)}.cc-tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dnp,.afx-pill,.cbtn,.th-btn,[data-tip]::after{font-family:"Be Vietnam Pro",system-ui,sans-serif!important}
+@media(max-width:700px){.top-in{gap:6px}.brand{gap:8px;flex:1 1 auto}.logo{width:34px;height:34px}.brand b{font-size:clamp(14px,4.3vw,17px);letter-spacing:-.025em}.th-btn,.fl-bell{width:34px;height:34px;margin:0}.acct{margin:0;gap:0}.acct-in{padding:8px 10px;font-size:12.5px}}
+/* Chữ trên nền --acc: ban đêm --acc là bạc sáng nên chữ phải tối (không dùng #fff cứng) */
+.aff a.go,.cin button,.tl-n,.ab-av,.seg button.on,.ab-dl,.csug-tp button.on,.ms-go,.ab-alt2-go,.afx-go,.acct-ct,.tl-go,.tl-shop{background:var(--ink)!important;color:var(--bg)!important}
+.seg button.on i{color:inherit;opacity:.7}
+.ab-nav a{border-radius:var(--r-s)}.ab-nav a.hot{border-color:var(--ink);color:var(--ink);font-weight:600}
+.ab-dn{background:var(--surface2);border-color:var(--line)}.ab-love,.ms-dn{border-color:var(--line)}
+.afx-pill::after{animation:none!important}
+@media(max-width:370px){.acct-in{padding:8px;font-size:12px}.brand b{font-size:14px}.brand{gap:6px}.top-in{gap:4px;padding-left:8px;padding-right:8px}}
+.cc-ok{color:var(--ok)}.cc-warn{color:var(--warn)}
+.afx-ft{border-top-color:var(--line)}.afx-ft a,.afx-row small{color:var(--mut)}

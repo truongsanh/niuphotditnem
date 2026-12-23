@@ -50,6 +50,9 @@ Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc Việt 
 - Hướng dẫn cài đặt cho người: `HUONG_DAN.md`.
 - **Danh sách việc cần làm / lộ trình phát triển**: `VIEC_CAN_LAM.md` (10 đề xuất chia 3 giai đoạn + việc tồn của chủ dự án). Làm xong mục nào thì đánh dấu `[x]`. Chủ dự án GIỮ NGUYÊN ý đồ 11 danh mục là cửa vào chính – không đề xuất tổ chức lại theo "việc người dùng đang làm" (mục 1 đã bỏ).
 
+- **Giao diện đen – bạc + ngày/đêm (23/12/2026, chủ dự án yêu cầu)**: tông trung tính than/bạc, KHÔNG quay lại màu xanh lá, gradient, phát sáng. Bảng màu ở khối "BẢNG MÀU ĐEN – BẠC" cuối `site/app.css` (ghi đè các khối cũ phía trên); chế độ chọn bằng `html[data-theme=light|dark]`, nút `#thbtn` (`themeSet()` trong app.js), nhớ ở localStorage `nd_theme`, chưa chọn thì theo máy; đoạn mã đặt sẵn trong `<head>` của index.html và build_static.py (trong f-string phải nhân đôi ngoặc nhọn). Chữ trên nền `--acc`/`--ink` dùng `--acc-ink`/`--bg`, không dùng `#fff` cứng (ban đêm nền là bạc sáng). Biểu tượng: dùng `ico("<emoji>")` để đổi emoji thành nét mảnh (bảng `ICO`), thêm emoji mới thì thêm nét vẽ vào `ICO`. Chuyển động: `motionIn()`, chỉ transform/opacity, tắt khi prefers-reduced-motion. `app.css`/`app.js` đặt `max-age=0, must-revalidate` trong `_headers` – không đổi lại thành lưu lâu (từng bị kẹt mã mới + CSS cũ).
+- **Quyền đẩy GitHub**: nếu push báo 403 "Claude doesn't have GitHub access", kiểm tra App Claude trên GitHub (Settings → Applications → Claude → Repository access) đã chọn kho `niuphotditnem` chưa.
+
 ## Chạy thử
 `cd site && python3 -m http.server 8080` rồi mở http://localhost:8080 (`/api/*` sẽ 404 – bình thường khi chạy cục bộ).
 
