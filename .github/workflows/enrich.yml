@@ -36,7 +36,7 @@ jobs:
         id: pr
         uses: peter-evans/create-pull-request@v7
         with:
-          branch: auto/tu-lieu-${{ steps.run.outputs.day }}
+          branch: auto/tu-lieu
           delete-branch: true
           commit-message: ${{ steps.run.outputs.title }}
           title: ${{ steps.run.outputs.title }}

@@ -8,7 +8,7 @@ chủ dự án duyệt Pull Request. Không lấy thông tin liên lạc cá nh�
 Đầu ra: sửa site/data.json, ghi pr_title.txt, pr_body.md, tg.txt; in CHANGED=1 khi có mục mới.
 Chạy tay: python scripts/enrich.py [hạng-mục ...]   (ví dụ: python scripts/enrich.py du-an vat-lieu)
 """
-import json, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
+import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timedelta, timezone
 
 DATA = "site/data.json"
@@ -16,6 +16,8 @@ API = "https://vi.wikipedia.org/w/api.php"
 SUMMARY = "https://vi.wikipedia.org/api/rest_v1/page/summary/"
 UA = "Mozilla/5.0 (compatible; tu-lieu-kien-truc-bot/1.0; doc Wikipedia de tom tat tu lieu kien truc)"
 MAX_PER_CAT = 4
+MAX_WAIT = 30   # đang chờ duyệt từ ngần này mục thì ngừng tìm thêm, đợi chủ dự án duyệt
+IGNORE = "scripts/bo_qua_tu_lieu.txt"   # mã tư liệu đã bỏ, không đề xuất lại
 
 # Danh mục -> thể loại Wikipedia + từ khóa tìm dự phòng (sach, thu-vien dùng nguồn khác, xem SOURCES).
 CATS = {
@@ -139,7 +141,7 @@ def src_wiki(cat):
         rest = ext[len(x):].strip()
         d = "## Tóm tắt (theo Wikipedia tiếng Việt)\n- " + (sentences(rest, 3)[:700] if rest else x)
         yield base(cat, f"{spec['pre']}-wp-{slug(t)}", s.get("title") or t, x, url, "Wikipedia tiếng Việt",
-                   "Wikipedia tiếng Việt (CC BY-SA); tóm tắt tự động", au=s.get("description"), d=d)
+                   "Wikipedia tiếng Việt (CC BY-SA); tóm tắt tự động", au=s.get("description") if cat == "chuyen-gia" else None, d=d)
 
 
 NEWS_REL = {"du-an": r"kiến trúc|giải thưởng kiến trúc|bảo tồn|di tích|tòa nhà|công trình biểu tượng",
@@ -152,6 +154,10 @@ NEWS_Q = {"du-an": ["\"công trình kiến trúc\"", "\"giải thưởng kiến 
           "quy-hoach": ["quy hoạch đô thị phê duyệt", "đồ án quy hoạch phân khu"]}
 
 
+# Tin không phải tư liệu nghề: tên công ty trùng chữ "BIM", giá cả, cung ứng, khởi công, lễ hội
+NEWS_BAD = re.compile(r"\bBIM (Energy|Land|Group)\b|giá vật liệu|nguồn (cung|vật liệu)|công bố giá|khởi công|khoe sắc|bất động sản", re.I)
+
+
 def src_news(cat):
     for q in NEWS_Q.get(cat, []):
         xml = get_text("https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:7d", "hl": "vi", "gl": "VN", "ceid": "VN:vi"}))
@@ -162,7 +168,7 @@ def src_news(cat):
             title = re.sub(r"<!\[CDATA\[|\]\]>", "", g("title")).strip()
             link, srcn, pub = g("link").strip(), re.sub(r"<.*?>", "", g("source")).strip(), g("pubDate").strip()
             if not link.startswith("https://") or len(title) < 25: continue
-            if not re.search(NEWS_REL.get(cat, "."), title, re.I): continue
+            if not re.search(NEWS_REL.get(cat, "."), title, re.I) or NEWS_BAD.search(title): continue
             title = re.sub(r"\s+-\s+[^-]{2,60}$", "", title)
             try: day = datetime.strptime(pub[:16], "%a, %d %b %Y").strftime("%d/%m/%Y")
             except Exception: day = TODAY
@@ -240,6 +246,22 @@ SOURCES = {"chuyen-gia": [src_wiki], "du-an": [src_wiki, src_news], "phong-cach"
 SRC_NAME = {src_wiki: "Wikipedia", src_news: "Google Tin tức", src_books: "Google Books", src_openalex: "OpenAlex", src_commons: "Wikimedia Commons"}
 
 
+def waiting(have):
+    """Mục robot đã đề xuất và còn chờ duyệt (đọc từ các PR auto/tu-lieu* đang mở) – gom chung vào một đề xuất duy nhất."""
+    repo, out = os.environ.get("GITHUB_REPOSITORY", "truongsanh/niuphotditnem"), []
+    try:
+        prs = json.loads(get_text(f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100") or "[]")
+        for p in sorted(prs, key=lambda p: p["number"]):
+            if not p["head"]["ref"].startswith("auto/tu-lieu"): continue
+            old = json.loads(get_text(f"https://raw.githubusercontent.com/{repo}/{p['head']['sha']}/site/data.json"))
+            for x in old.get("res", []):
+                if x.get("vs") == "robot" and x["id"] not in have: have.add(x["id"]); out.append(x)
+    except Exception as e:
+        # Không đọc được danh sách đang chờ thì dừng: chạy tiếp sẽ ghi đè và làm mất các mục đó
+        print("Không đọc được đề xuất đang chờ:", e); print("CHANGED=0"); sys.exit(0)
+    return out
+
+
 def main():
     d = json.load(open(DATA, encoding="utf-8"))
     raw_end = open(DATA, encoding="utf-8").read().endswith("\n")
@@ -247,6 +269,12 @@ def main():
     have_keys = {key(x.get("t", "")) for x in res}
     have_urls = {urllib.parse.unquote(x.get("url", "")).lower() for x in res}
     ids = {x.get("id") for x in res} | {x.get("id") for x in d.get("entries", [])}
+    skip = {l.split("|")[0].strip() for l in open(IGNORE, encoding="utf-8") if l.strip() and l[0] != "#"} if os.path.exists(IGNORE) else set()
+    ids |= skip
+    wait = waiting(set(ids))
+    for x in wait: res.append(x); ids.add(x["id"]); have_keys.add(key(x.get("t", ""))); have_urls.add(urllib.parse.unquote(x.get("url", "")).lower())
+    print(f"Đang chờ duyệt từ trước: {len(wait)} mục")
+    if len(wait) >= MAX_WAIT: print("Đủ nhiều, đợi duyệt bớt rồi tìm tiếp."); print("CHANGED=0"); return
     now = datetime.now(timezone(timedelta(hours=7)))
     if len(sys.argv) > 1:
         todo = [c for c in sys.argv[1:] if c in CATS]
@@ -276,11 +304,13 @@ def main():
 
     import datafmt; datafmt.dump(d, DATA)
     names = ", ".join(CATS[c]["name"] for c in todo)
-    title = f"Tư liệu mới {TODAY}: {len(added)} mục ({names})"
+    total = len(wait) + len(added)
+    title = f"Tư liệu chờ duyệt: {total} mục (mới {TODAY}: {len(added)} – {names})"
     open("pr_title.txt", "w", encoding="utf-8").write(title)
     lines = [f"- [{CATS[a['cat']]['name']} · {a['rt']}] {a['t']} – {a['url']}" for a in added]
-    body = "Robot miễn phí (nguồn: " + ", ".join(sorted(used)) + ") đề xuất các mục sau (nhãn \"Robot đề xuất\").\n\n" + "\n".join(lines)
-    body += "\n\n---\nDuyệt: xem từng mục, sửa hoặc xóa mục không phù hợp rồi bấm Merge."
+    body = "Robot miễn phí (nguồn: " + ", ".join(sorted(used)) + ") đề xuất các mục sau (nhãn \"Robot đề xuất\").\n\n**Mới hôm nay**\n" + "\n".join(lines)
+    if wait: body += "\n\n**Còn chờ từ những ngày trước**\n" + "\n".join(f"- [{CATS[x['cat']]['name']} · {x.get('rt', '')}] {x['t']} – {x.get('url', '')}" for x in wait if x.get("cat") in CATS)
+    body += "\n\n---\nDuyệt: xem từng mục, sửa hoặc xóa mục không phù hợp rồi bấm Merge. Muốn robot không đề xuất lại mục nào thì thêm mã của mục đó vào `scripts/bo_qua_tu_lieu.txt`."
     open("pr_body.md", "w", encoding="utf-8").write(body)
     tg = f"📚 {title}\nNguồn: {', '.join(sorted(used))}\n\n" + "\n".join(f"• {a['t'][:110]} ({a['rt']})" for a in added)
     open("tg.txt", "w", encoding="utf-8").write(tg[:3500])

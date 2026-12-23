@@ -253,6 +253,8 @@ def classify(text):
 def main():
     data = json.load(open(DATA, encoding="utf-8"))
     have = {norm(r["c"]) for r in data["regs"]}
+    # "Luật Đất đai 2026" ghi số hiệu ở dòng tên ("Luật số 47/2026/QH16 …") – vẫn phải nhận ra để không đề xuất lại
+    have |= {norm("Luật " + m.group(1)) for r in data["regs"] if (m := re.match(r"Luật số (\d+/\d{4}/QH\d+)", r.get("n") or ""))}
     ignore = set()
     if os.path.exists(IGNORE):
         ignore = {norm(l) for l in open(IGNORE, encoding="utf-8") if l.strip() and not l.startswith("#")}

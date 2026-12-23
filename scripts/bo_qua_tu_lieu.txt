@@ -1,0 +1,30 @@
+# Mỗi dòng một mã tư liệu robot KHÔNG đề xuất lại (phần sau dấu | chỉ để đọc).
+
+# Bỏ 23/12/2026 khi dọn 18 đề xuất tồn: lạc đề, tin thời sự ngắn hạn, sai danh mục
+vl-wp-bun | Bùn
+tin-ha-tinh-cong-bo-gia-vat-lieu-xay-dung-qu | Hà Tĩnh công bố giá vật liệu xây dựng quý I/2026
+tin-thuc-day-dau-tu-san-xuat-quan-ly-va-tang | Thúc đẩy đầu tư sản xuất, quản lý và tăng cường sử dụng vật liệu xây dựng mới, vật liệu xanh, tiết kiệm năng lượng trên địa bàn tỉnh Đắk Lắk - Chi tiết tin - Trang chủ
+qh-wp-can-ho-sieu-nho | Căn hộ siêu nhỏ
+tin-bim-land-dua-nghe-thuat-vao-doi-song-con | BIM Land đưa nghệ thuật vào đời sống cộng đồng Thanh Xuan Valley
+tin-xot-xa-cong-trinh-kien-truc-gan-20-ti-do | Xót xa công trình kiến trúc gần 20 tỉ đồng ở Đà Nẵng nay xuống cấp, nhếch nhác
+tin-hung-yen-phe-duyet-nhiem-vu-quy-hoach-ch | Hưng Yên phê duyệt nhiệm vụ quy hoạch chi tiết khu đô thị hỗn hợp 169,1ha
+tin-quyet-dinh-3921-qd-ubnd-hue-2026-phe-duy | Quyết định 3921/QĐ-UBND Huế 2026 phê duyệt Nhiệm vụ quy hoạch chung đô thị Phong Điền
+tin-dak-lak-huong-nganh-vat-lieu-xay-dung-de | Đắk Lắk hướng ngành vật liệu xây dựng đến sản xuất thân thiện môi trường
+tin-doanh-nghiep-ha-tinh-chu-dong-nguon-cung | Doanh nghiệp Hà Tĩnh chủ động nguồn cung vật liệu xây dựng dịp cuối năm
+tin-trien-khai-huong-dan-ap-dung-mo-hinh-tho | Triển khai hướng dẫn áp dụng Mô hình thông tin công trình (BIM) trong hoạt động xây dựng
+tin-lam-ro-nhung-bat-cap-ve-gia-vat-lieu-xay | Làm rõ những bất cập về giá vật liệu xây dựng, giao thông và thị trường bất động sản
+tin-bao-dam-nguon-cung-vat-lieu-xay-dung-cho | Bảo đảm nguồn cung vật liệu xây dựng cho đầu tư công
+tin-ha-tinh-tang-cuong-quan-ly-quy-hoach-pha | Hà Tĩnh tăng cường quản lý quy hoạch, phát triển đô thị và hạ tầng kỹ thuật đáp ứng yêu cầu tổ chức chính quyền địa phương hai cấp
+tin-ung-dung-bim-giup-giam-chi-phi-rut-ngan- | Ứng dụng BIM giúp giảm chi phí, rút ngắn thời gian thi công
+tin-shb-khoi-cong-tru-so-moi-huong-toi-kien- | SHB khởi công trụ sở mới: Hướng tới kiến trúc xanh giữa không gian di sản Hà Nội
+tin-ket-noi-sang-tao-kien-truc-nghe-thuat-vo | Kết nối sáng tạo kiến trúc, nghệ thuật với giá trị di sản và công nghệ
+tin-phe-duyet-quy-hoach-phan-khu-co-trung-ta | Phê duyệt quy hoạch phân khu có Trung tâm hành chính mới của Quảng Ninh
+tin-dieu-chinh-phuong-an-dieu-phoi-nguon-vat | Điều chỉnh phương án điều phối nguồn vật liệu xây dựng phục vụ các dự án trọng điểm quốc gia
+tin-ban-hanh-quy-chuan-moi-siet-quan-ly-chat | Ban hành quy chuẩn mới, siết quản lý chất lượng vật liệu xây dựng
+tin-lam-dong-ngan-hoa-khoe-sac-o-khong-gian- | Lâm Đồng: Ngàn hoa khoe sắc ở không gian kiến trúc cổ Đà Lạt
+tin-do-an-tot-nghiep-cua-nam-sinh-kien-truc- | Đồ án tốt nghiệp của nam sinh Kiến trúc ghi điểm nhờ tính ứng dụng và khả năng bảo tồn di sản
+tin-bim-energy-hop-tac-cung-cap-dien-tai-tao | BIM Energy hợp tác cung cấp điện tái tạo cho đối tác sản xuất giày của Nike
+tin-bim-energy-bat-tay-huali-group-mo-rong-t | BIM Energy bắt tay Huali Group, mở rộng thị trường điện tái tạo sang sản xuất công nghiệp
+tin-bo-xay-dung-ban-hanh-quy-chuan-moi-ve-ch | Bộ Xây dựng ban hành quy chuẩn mới về chất lượng vật liệu xây dựng
+cg-wp-le-hoang-phuong | Lê Hoàng Phương
+pc-wp-truong-dai-hoc-kien-truc-thanh-pho-ho-chi-minh | Trường Đại học Kiến trúc Thành phố Hồ Chí Minh
