@@ -1169,3 +1169,5 @@ a{color:inherit}
 @media(max-width:370px){.acct-in{padding:8px;font-size:12px}.brand b{font-size:14px}.brand{gap:6px}.top-in{gap:4px;padding-left:8px;padding-right:8px}}
 .cc-ok{color:var(--ok)}.cc-warn{color:var(--warn)}
 .afx-ft{border-top-color:var(--line)}.afx-ft a,.afx-row small{color:var(--mut)}
+/* Chữ trên nền màu trạng thái đậm: ban đêm các màu này sáng lên nên chữ phải tối */
+.btn.ok,.f-tag.bot{color:var(--bg)}
