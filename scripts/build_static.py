@@ -54,7 +54,7 @@ def page(path, title, desc, body, app_link, crumbs):
 <title>{e(title)} | Niu Phớt Diệt Nôm</title>
 <meta name="description" content="{e(cut(desc, 300))}">
 <meta name="theme-color" content="#eceef0">
-<script>try{var t=localStorage.getItem("nd_theme");document.documentElement.setAttribute("data-theme",t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))}catch(e){}</script>
+<script>try{{var t=localStorage.getItem("nd_theme");document.documentElement.setAttribute("data-theme",t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))}}catch(e){{}}</script>
 <link rel="canonical" href="{e(url)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Niu Phớt Diệt Nôm"><meta property="og:locale" content="vi_VN">
