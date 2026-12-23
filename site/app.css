@@ -1095,3 +1095,61 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border
 .crumbs a{border-radius:4px;transition:color var(--d-micro),background var(--d-micro)}
 .seg{border-radius:var(--r)}.seg button{border-radius:var(--r-s)}
 .secnav a,.fl-star,.fl-btn{border-radius:var(--r-s)}
+
+/* =====================================================================
+   BẢNG MÀU ĐEN – BẠC (23/12/2026): trung tính như bản vẽ kiến trúc
+   Sáng = giấy bạc + mực than; Tối = đen than + bạc. Chọn bằng html[data-theme].
+   ===================================================================== */
+:root{
+ --bg:#eceef0;--surface:#f8f9fa;--surface2:#e3e6e9;--ink:#111214;--ink2:#383b40;--mut:#666a71;--line:#cdd1d6;
+ --acc:#17181a;--acc-ink:#f8f9fa;--acc-soft:#dde0e4;--hl:#d9dce1;
+ --ok:#2f6b4a;--ok-bg:#e1e8e4;--warn:#7a5a1e;--warn-bg:#ebe7de;--bad:#9a3b2e;--bad-bg:#ede2df;--info:#3d5470;--info-bg:#dfe4ea;--pur:#58506b;--pur-bg:#e4e2ea;
+ --shadow:0 1px 2px rgba(15,17,20,.06);
+ color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){
+ --bg:#0b0b0c;--surface:#141416;--surface2:#1b1c1f;--ink:#ececee;--ink2:#b4b7bc;--mut:#82868d;--line:#2a2c30;
+ --acc:#d6d9de;--acc-ink:#0b0b0c;--acc-soft:#25272b;--hl:#3a3d43;
+ --ok:#8fbfa3;--ok-bg:#1a2420;--warn:#c9ad78;--warn-bg:#262118;--bad:#d89082;--bad-bg:#2a1d1a;--info:#9db2cc;--info-bg:#1a2029;--pur:#b4aac8;--pur-bg:#221f2b;
+ --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme=dark]{
+ --bg:#0b0b0c;--surface:#141416;--surface2:#1b1c1f;--ink:#ececee;--ink2:#b4b7bc;--mut:#82868d;--line:#2a2c30;
+ --acc:#d6d9de;--acc-ink:#0b0b0c;--acc-soft:#25272b;--hl:#3a3d43;
+ --ok:#8fbfa3;--ok-bg:#1a2420;--warn:#c9ad78;--warn-bg:#262118;--bad:#d89082;--bad-bg:#2a1d1a;--info:#9db2cc;--info-bg:#1a2029;--pur:#b4aac8;--pur-bg:#221f2b;
+ --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+/* Đổi sáng/tối: chuyển màu êm trong 250ms */
+html.tt,html.tt *,html.tt *::before,html.tt *::after{transition:background-color .25s var(--ease-io),color .25s var(--ease-io),border-color .25s var(--ease-io),fill .25s,stroke .25s!important}
+/* Màu cam/vàng/xanh lẻ → trung tính */
+.hbn-slide .hbn-btn,.hbn a.cta,.hbn .btn-y{background:var(--acc)!important;color:var(--acc-ink)!important}
+.fl-bell b{background:var(--ink);color:var(--bg)}
+.afx-pill::after{background:var(--ink)!important;border-color:var(--surface)!important}
+.cbtn .dot,.cb-dot{background:var(--acc-ink)!important}
+.ad-h1,.ad-h2,.ad-h3,.ad-h4,.ad-h5,.ad-h6{background:linear-gradient(120deg,#0c0d0f,#1d1f23 60%,#4a4e55)}
+.logo{background:var(--ink);color:var(--bg)}
+.btn.p,.acct-in,.search .btn,.sq-ai .search .btn{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.btn.p:hover{background:color-mix(in srgb,var(--ink) 82%,var(--bg))!important}
+.cbtn{background:var(--ink)!important;color:var(--bg)!important}
+.cbtn .cb-ic{background:rgba(128,128,128,.25)!important}
+.cat-c:hover .cat-ic,.st-tile:hover .st-ic{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sec-sw a.on{background:var(--ink);color:var(--bg)}
+.tabs button::after{background:var(--ink)}
+.h1x .hl{color:var(--mut)}
+.sec-h h3::before{background:var(--ink)}
+.sec-h h3{border-left-color:var(--ink)}
+.cat-c:hover,.gc:hover,.st-tile:hover{border-color:var(--ink)}
+:focus-visible{outline-color:var(--ink)}
+.search:focus-within,.sq-ai .search:focus-within{box-shadow:0 0 0 3px var(--acc-soft);border-color:var(--ink)!important}
+a{color:inherit}
+/* Nút đổi sáng / tối */
+.th-btn{position:relative;flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-grid;place-items:center;padding:0;transition:border-color var(--d-hover),transform var(--d-micro) var(--ease)}
+.th-btn:hover{border-color:var(--ink)}.th-btn:active{transform:scale(.94)}
+.th-btn svg{grid-area:1/1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--d-menu) var(--ease),opacity var(--d-menu) var(--ease)}
+.th-btn .th-moon{opacity:0;transform:rotate(-40deg) scale(.7)}
+:root[data-theme=dark] .th-btn .th-sun{opacity:0;transform:rotate(40deg) scale(.7)}
+:root[data-theme=dark] .th-btn .th-moon{opacity:1;transform:none}
+.fl-bell{margin-left:auto}.th-btn+.fl-bell,.fl-bell+.th-btn{margin-left:0}
+.th-btn[data-tip]::after{bottom:auto;top:calc(100% + 6px);transform:translate(-50%,-4px);left:auto;right:0;transform:translateY(-4px)}
+@media(hover:hover){.th-btn[data-tip]:hover::after{transform:none}}
+@media(max-width:700px){.top-in{flex-wrap:nowrap;gap:8px}.brand small{display:none}.brand b{font-size:18px;white-space:nowrap}.acct-in{padding:8px 12px}}
+.logo{flex:none}.brand{min-width:0}

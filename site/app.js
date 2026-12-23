@@ -127,7 +127,17 @@ function cntUp(el){var t=parseInt(String(el.textContent).replace(/\D/g,""),10);i
 function motionIn(){var m=$("main");if(!m||RM)return;m.classList.remove("pg-in");void m.offsetWidth;m.classList.add("pg-in");
  Array.prototype.forEach.call(m.querySelectorAll(".cat-c,.st-tile,.gc"),function(el,i){el.style.setProperty("--i",Math.min(i,14));el.classList.add("st-in");});
  Array.prototype.forEach.call(m.querySelectorAll(".cat-c i,.st-n"),cntUp);}
-function render(){_render();try{pushNav()}catch(e){}try{motionIn()}catch(e){}}
+/* ---------- giao diện sáng / tối ---------- */
+function themeNow(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";}
+function themeSet(t,save){var h=document.documentElement;h.classList.add("tt");h.setAttribute("data-theme",t);if(save){try{localStorage.setItem("nd_theme",t)}catch(e){}}
+ var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",t==="dark"?"#0b0b0c":"#eceef0");
+ var b=$("thbtn");if(b){b.setAttribute("aria-pressed",t==="dark");b.setAttribute("aria-label",t==="dark"?"Chuyển sang giao diện ngày":"Chuyển sang giao diện đêm");b.setAttribute("data-tip",t==="dark"?"Giao diện ngày":"Giao diện đêm");}
+ setTimeout(function(){h.classList.remove("tt")},320);}
+function themeBtn(){if($("thbtn"))return;var a=$("acct");if(!a||!a.parentNode)return;var b=document.createElement("button");b.id="thbtn";b.type="button";b.className="th-btn";
+ b.innerHTML='<svg class="th-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg><svg class="th-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>';
+ b.onclick=function(){themeSet(themeNow()==="dark"?"light":"dark",true);};a.parentNode.insertBefore(b,a);themeSet(themeNow(),false);}
+try{if(matchMedia){matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(e){var s="";try{s=localStorage.getItem("nd_theme")}catch(x){}if(!s)themeSet(e.matches?"dark":"light",false);});}}catch(e){}
+function render(){_render();try{themeBtn()}catch(e){}try{pushNav()}catch(e){}try{motionIn()}catch(e){}}
 function _render(){prevV=lastV;lastV=view;nav();crumbTail="";try{tnTrack({v:view,g:curG||curCat||""})}catch(e){}affOff=false;setTimeout(function(){try{affShow()}catch(e){}try{dnShow()}catch(e){}try{mstripPaint()}catch(e){}try{stripAd()}catch(e){}try{miniSync()}catch(e){}try{flPost();flBell()}catch(e){}try{forumBox()}catch(e){}try{crumbs()}catch(e){}},0);var m=$("main");
  if(view==="home")return home(m);if(view==="group")return group(m);if(view==="regs"||view==="steps"){if(view==="regs")regs(m);else steps(m);return segVB(m);}if(view==="doan")return doan(m);if(view==="calc")return calcView(m);if(view==="cat")return catView(m);if(view==="acc")return acctView(m);if(view==="admin")return adminView(m);if(view==="forum")return forumView(m);if(view==="khao-sat")return survey(m);if(view==="thuc-nghiem")return tnView(m);if(view==="tools")return tools(m);if(view==="about")return about(m);
  if(view==="contrib")return contrib(m);if(view==="review")return review(m);if(view==="mine")return mine(m);
