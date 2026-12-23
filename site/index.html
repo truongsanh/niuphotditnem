@@ -7,6 +7,10 @@
 <meta name="description" content="Cẩm nang tra cứu tài nguyên số kiến trúc Việt Nam, miễn phí: 11 danh mục gồm văn bản, quy chuẩn QCVN và TCVN, giáo trình, công trình tiêu biểu, phong cách, vật liệu, quy hoạch. Có nguồn, trạng thái hiệu lực và trợ lý AI dẫn nguồn.">
 <meta name="theme-color" content="#eceef0">
 <script>try{var t=localStorage.getItem("nd_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);else if(matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<script>/* Màn mở đầu: lần đầu vào trang chủ trong ngày; chạm, gõ phím hay cuộn là bỏ qua */
+try{(function(){var h=document.documentElement,d=new Date().toDateString();if(!/^#?\/?(home)?$/.test(location.hash)||matchMedia("(prefers-reduced-motion:reduce)").matches||localStorage.getItem("nd_intro")===d)return;localStorage.setItem("nd_intro",d);
+h.classList.add("intro-on");window.__introEnd=performance.now()+1650;var off=function(){h.classList.remove("intro-on","intro-x")};setTimeout(off,2400);
+["pointerdown","keydown","wheel"].forEach(function(e){addEventListener(e,function(){if(!h.classList.contains("intro-on"))return;h.classList.add("intro-x");window.__introEnd=0;setTimeout(off,320)},{once:true,passive:true})})})()}catch(e){}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -32,6 +36,7 @@
 <link rel="stylesheet" href="app.css?v=__BUILD__">
 </head>
 <body>
+<div class="intro" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M3 21h18"/><path pathLength="1" d="M5 21V10l7-5 7 5v11"/><path pathLength="1" d="M10 21v-5h4v5"/></svg><div class="in-t"><span style="--i:0">N</span><span style="--i:1">i</span><span style="--i:2">u</span> <span style="--i:4">P</span><span style="--i:5">h</span><span style="--i:6">ớ</span><span style="--i:7">t</span> <span style="--i:9">D</span><span style="--i:10">i</span><span style="--i:11">ệ</span><span style="--i:12">t</span> <span style="--i:14">N</span><span style="--i:15">ô</span><span style="--i:16">m</span></div><i></i></div>
 <div class="top"><div class="top-in">
  <div class="brand" id="home-link" role="link" tabindex="0" title="Về trang chủ" aria-label="Về trang chủ"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/></svg></div><div><b>Niu Phớt Diệt Nôm</b><small>Cẩm nang tra cứu dữ liệu Kiến trúc online</small></div></div>
  <div id="acct" class="acct"></div>

@@ -1689,7 +1689,7 @@
 {"id":"T8","q":"Hỏi trợ lý AI: nhà ở riêng lẻ 4 tầng có phải thẩm định thiết kế PCCC không? Mở văn bản được dẫn nguồn.","ref":"Câu trả lời dẫn về quy định PCCC hiện hành (Luật PCCC và CNCH 2024, nghị định hướng dẫn, QCVN 06:2022/BXD); người tham gia mở được văn bản gốc."}
 ],
 "ads":[
-{"ten":"Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc online","img":"img/qc/00-niu-phot-diet-nom.jpg","link":"#/about","mini":"Cẩm nang Kiến trúc online","logo":"img/noron-group.png","noibo":1},
+{"ten":"Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc online","ve":1,"img":"img/qc/00-niu-phot-diet-nom.jpg","link":"#/about","mini":"Cẩm nang Kiến trúc online","logo":"img/noron-group.png","noibo":1},
 {"ten":"Thể loại công trình","img":"img/qc/01-the-loai.jpg","link":"#/cat/the-loai","mini":"Thể loại công trình","logo":"img/noron-group.png","noibo":1,"cat":"the-loai"},
 {"ten":"Văn bản & quy chuẩn","img":"img/qc/02-van-ban.jpg","link":"#/regs","mini":"Văn bản & quy chuẩn","logo":"img/noron-group.png","noibo":1,"cat":"van-ban"},
 {"ten":"Sách & bài báo","img":"img/qc/03-sach.jpg","link":"#/cat/sach","mini":"Sách & bài báo","logo":"img/noron-group.png","noibo":1,"cat":"sach"},

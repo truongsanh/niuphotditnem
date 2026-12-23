@@ -150,7 +150,8 @@ def main():
         gl_html = ", ".join(f'<a href="/nhom/{g}/">{e(groups[g]["name"])}</a>' if g in groups else "Áp dụng chung mọi loại công trình" for g in r["g"])
         rel = [x for x in core if x["id"] != r["id"] and x.get("cd") == r.get("cd") and set(x["g"]) & set(r["g"])]
         rel.sort(key=lambda x: (SO.get(x["st"], 9), -(x.get("y") or 0)))
-        body = f"""<article class="card"><h1 style="font-size:clamp(24px,3.6vw,32px);margin:0 0 6px">{e(r["c"])}</h1>
+        stamp = "" if r["st"] == "kt" else f'<span class="stamp st-now {s[1]}" aria-hidden="true">{e(s[0])}</span>'
+        body = f"""<article class="card">{stamp}<h1 style="font-size:clamp(24px,3.6vw,32px);margin:0 0 6px">{e(r["c"])}</h1>
 <p style="font-size:16px;margin:0 0 10px">{e(r["n"])}</p>
 <div class="badges">{badge(s[0], s[1])}{badge(LOAI.get(r.get("loai"), ""), "b-n") if r.get("loai") in LOAI else ""}</div>
 <dl class="st-dl"><dt>Trạng thái</dt><dd>{e(s[0])}</dd>

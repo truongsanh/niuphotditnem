@@ -1171,3 +1171,90 @@ a{color:inherit}
 .afx-ft{border-top-color:var(--line)}.afx-ft a,.afx-row small{color:var(--mut)}
 /* Chữ trên nền màu trạng thái đậm: ban đêm các màu này sáng lên nên chữ phải tối */
 .btn.ok,.f-tag.bot{color:var(--bg)}
+
+/* =====================================================================
+   CHUYỂN ĐỘNG NÉT VẼ (23/12/2026) – mã ở khối cùng tên trong app.js
+   Mỗi nơi một chuyển động riêng, đều là "nét vẽ". Tắt hết khi prefers-reduced-motion.
+   ===================================================================== */
+:root{--e-out:cubic-bezier(.16,1,.3,1);--e-cut:cubic-bezier(.65,0,.2,1)}
+/* Vẽ nét: chỉ đặt dash trong lúc chạy, xong trả về nét liền (trình duyệt cũ không bị nét đứt) */
+@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes fadeIn{from{opacity:0}}
+/* 1. Mặt đứng tự vẽ (banner) */
+.hbn-ve{position:relative;height:100%;background:#141518;color:#eceef0;overflow:hidden}
+.hbn-ve .ev{position:absolute;right:0;top:0;width:66%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.ev-a{color:#777b83}.ev-b{color:#b4b8bf}.ev text{font:500 22px "Be Vietnam Pro",system-ui,sans-serif;fill:#a9adb5;stroke:none;text-anchor:middle}
+.ev-1,.ev-2,.ev-3{transition:transform .9s var(--e-out)}.ev-1{transform:translateX(calc(var(--px,0)*-5px))}.ev-2{transform:translateX(calc(var(--px,0)*-10px))}.ev-3{transform:translateX(calc(var(--px,0)*-16px))}
+.ve-t{position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%;box-sizing:border-box;width:44%;padding:16px 0 30px 34px}
+.ve-t b{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(20px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em}
+.ve-t span{font-size:clamp(12.5px,1.5vw,16px);line-height:1.4;color:#d3d6da}.ve-t small{font-size:13px;color:#a9adb5}
+.hbn-ve.play .d{animation:draw var(--t,1s) var(--e-cut) var(--w,0s) backwards}
+.hbn-ve.play .fd{animation:fadeIn .6s ease var(--w,0s) backwards}
+.hbn-ve.play .ve-t>*{animation:veUp 1s var(--e-out) .15s backwards}.hbn-ve.play .ve-t>:nth-child(2){animation-delay:.3s}.hbn-ve.play .ve-t>:nth-child(3){animation-delay:.42s}
+@keyframes veUp{from{opacity:0;transform:translateY(18px)}}
+@media(max-width:700px){.ve-t{width:50%;padding:10px 0 26px 16px;gap:4px}.ve-t small{display:none}.hbn-ve .ev{width:62%;stroke-width:2.4}.ev text{font-size:26px}}
+/* 2. Ngôi nhà tự vẽ khi mở web */
+.intro{display:none}
+.intro-on .intro{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#111214;color:#eceef0;animation:inUp .65s cubic-bezier(.76,0,.24,1) 1.6s forwards}
+.intro svg{width:96px;height:96px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.intro path{animation:draw .7s var(--e-cut) .05s backwards}.intro path:nth-child(2){animation-duration:.85s;animation-delay:.2s}.intro path:nth-child(3){animation-duration:.5s;animation-delay:.75s}
+.in-t{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(24px,5vw,32px);line-height:1.3;letter-spacing:-.01em;overflow:hidden;white-space:pre}
+.in-t span{display:inline-block;animation:inCh .7s var(--e-out) calc(.5s + var(--i)*22ms) backwards}
+.intro i{width:180px;height:1px;background:linear-gradient(90deg,transparent,#d6d9de,transparent);animation:inLn .7s var(--e-cut) .75s backwards}
+@keyframes inUp{to{transform:translateY(-101%);visibility:hidden}}@keyframes inCh{from{transform:translateY(110%)}}@keyframes inLn{from{transform:scaleX(0)}}
+.intro-x .intro{animation:inUp .3s ease-in forwards}
+/* 3. Ô danh mục đổ mực */
+.cat-c,.st-tile,.gc{position:relative;isolation:isolate;overflow:hidden}
+.cat-c::before,.st-tile::before,.gc::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--ink);transform:scaleY(0);transform-origin:50% 0;transition:transform .5s var(--e-out);pointer-events:none}
+.cat-c *,.st-tile *,.gc *{transition:color .3s var(--e-out),border-color .3s,background-color .3s,transform .45s var(--e-out)}
+@media(hover:hover){
+ .cat-c:hover,.st-tile:hover,.gc:hover{transform:none;border-color:var(--ink);background:var(--surface)}
+ .cat-c:hover::before,.st-tile:hover::before,.gc:hover::before{transform:none;transform-origin:50% 100%}
+ .cat-c:hover *,.st-tile:hover *,.gc:hover *{color:var(--bg)!important}
+ .cat-c:hover .cat-ic,.st-tile:hover .st-ic,.gc:hover .mono,.cat-c:hover i,.st-tile:hover .st-n{background:transparent;border-color:color-mix(in srgb,var(--bg) 45%,transparent)}
+ .gc:hover .meter{background:color-mix(in srgb,var(--bg) 28%,transparent)}.gc:hover .meter i{background:var(--bg)}
+ .st-tile:hover .st-go{transform:translateX(4px)}
+ .cat-c:hover .cat-ic svg *,.st-tile:hover .st-ic svg *{animation:draw .8s var(--e-cut) backwards}
+}
+.cat-c:focus-visible::before,.st-tile:focus-visible::before,.gc:focus-visible::before,.cat-c:active::before,.st-tile:active::before,.gc:active::before{transform:none;transform-origin:50% 100%;transition-duration:.25s}
+.cat-c:focus-visible *,.st-tile:focus-visible *,.gc:focus-visible *,.cat-c:active *,.st-tile:active *,.gc:active *{color:var(--bg)!important}
+.cat-c:focus-visible .cat-ic,.st-tile:focus-visible .st-ic,.gc:focus-visible .mono,.cat-c:active .cat-ic,.st-tile:active .st-ic,.gc:active .mono{background:transparent}
+.ink-in .cat-ic svg *,.ink-in .st-ic svg *{animation:draw .9s var(--e-cut) calc(.12s + var(--i,0)*45ms) backwards}
+/* 4. Chuyển trang bằng đường cắt A–A */
+.pg-cut{scroll-behavior:auto}
+.pg-ghost{position:fixed;left:0;right:0;bottom:0;z-index:9;overflow:hidden;pointer-events:none;will-change:transform;color:var(--ink)}
+.pg-w{position:absolute;inset:0;background:var(--bg);will-change:transform}
+.pg-ghost *,.pg-ghost *::before,.pg-ghost *::after{animation:none!important;transition:none!important}
+.pg-ghost::before{content:"";position:absolute;z-index:2;left:0;top:0;bottom:0;width:1.5px;background:repeating-linear-gradient(0deg,currentColor 0 18px,transparent 18px 23px,currentColor 23px 26px,transparent 26px 31px)}
+.pg-ghost::after{content:"A";position:absolute;z-index:2;left:8px;top:12px;font:600 14px/1 "Be Vietnam Pro",system-ui,sans-serif}
+.pg-r::before,.pg-r::after{left:auto;right:0}.pg-r::after{right:8px}
+.pg-cut .ab-nav{z-index:8}
+/* 5. Ngày/đêm loang từ nút */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* 6. Dải chữ trôi chậm */
+.mq{display:flex;flex-direction:column;gap:6px;margin:0 0 22px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.mq-t{display:flex;width:max-content;animation:mqGo 60s linear infinite}.mq-b .mq-t{animation-direction:reverse}
+.mq:hover .mq-t,.mq:focus-within .mq-t,.mq.off .mq-t{animation-play-state:paused}
+@keyframes mqGo{to{transform:translateX(-50%)}}
+.mq button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;padding:9px 1.1em 9px 0;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(20px,2.7vw,30px);line-height:1.25;letter-spacing:-.01em;color:var(--ink);transition:opacity .3s}
+.mq-b button{color:var(--mut)}@media(hover:hover){.mq:hover button{opacity:.45}.mq button:hover{opacity:1}}
+.mq button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+/* 7. Chữ sáng dần theo nhịp đọc */
+.sw{opacity:.28;transition:opacity .5s ease}.sw.on{opacity:1}
+/* 8. Compa quay khi đang tìm */
+.compa{width:28px;height:28px;flex:none;overflow:visible;fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.cp-l{transform-origin:50px 50px;animation:cpGo 1.7s cubic-bezier(.6,0,.35,1) infinite}.cp-a{animation:draw 1.7s cubic-bezier(.6,0,.35,1) infinite}@keyframes cpGo{to{transform:rotate(360deg)}}
+.typing em{font-size:13px;margin-left:8px}
+/* 9. Con dấu hiệu lực */
+.stamp{float:right;margin:6px 6px 10px 16px;padding:5px 13px;border:2px solid currentColor;border-radius:5px;font-weight:600;font-size:14px;line-height:1.4;background:transparent!important;transform:rotate(-6deg)}
+.lay.open .stamp,.stamp.st-now{animation:stamp .45s cubic-bezier(.3,0,.2,1) .3s backwards}
+@keyframes stamp{0%{opacity:0;transform:rotate(-13deg) scale(1.9)}62%{opacity:1;transform:rotate(-6deg) scale(.95)}100%{transform:rotate(-6deg)}}
+.lay .lay-more{border-top:0;position:relative}
+.lay.open .lay-more::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink);opacity:.35;transform-origin:left;animation:inLn .6s var(--e-cut) backwards}
+/* 10. Thước tỉ lệ báo đọc tới đâu */
+.ruler{position:absolute;left:0;right:0;bottom:-1px;height:7px;pointer-events:none;opacity:0;transition:opacity .3s;overflow:hidden;color:var(--ink)}.ruler.on{opacity:1}
+.ruler i{position:absolute;inset:0 0 1px;opacity:.3;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 2%)}
+.ruler b{position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;transform-origin:left;transform:scaleX(0)}
+@media(prefers-reduced-motion:reduce){.intro{display:none!important}.sw{opacity:1}.mq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.mq-t,.compa *,.stamp,.hbn-ve *,.ink-in svg *{animation:none!important}}
+/* Sơ đồ đường đi dính ở đầu trang phải có nền, nếu không chữ bên dưới chồng lên khi cuộn */
+.crumbs{background:var(--bg);width:auto;top:calc(var(--toph,70px) - 1px);padding:10px 0}
