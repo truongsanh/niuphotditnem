@@ -103,9 +103,10 @@ def find_code(t):
     if not b: return None
     suf = b.group(2)
     if suf.startswith("QH"):          # luật và nghị quyết của Quốc hội dùng chung đuôi QHxx: chỉ gọi là "Luật" khi tiêu đề ghi rõ
-        kind = "Luật" if re.search(r"(?<!pháp )(?<!Pháp )\bLuật\b", t) and not re.search(r"\bnghị quyết\b", t, re.I) else "Nghị quyết"
+        kind = "Luật" if re.search(r"(?<!pháp )\bluật\b", t, re.I) and not re.search(r"\bnghị quyết\b", t, re.I) else "Nghị quyết"
     else: kind = BARE_T.get(suf) or ("Thông tư" if suf.startswith("TT") else "Nghị quyết" if "UBTVQH" in suf else "Luật" if suf.startswith("QH") else "Quyết định")
-    return _M(kind, b.group(1), b.start(), b.end())
+    m = _M(kind, b.group(1), b.start(), b.end()); m.doan = suf.startswith("QH")   # loại văn bản do đoán
+    return m
 
 DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 LOAI = {"Luật": "luat", "Nghị quyết": "nq", "Nghị định": "nd", "Thông tư": "tt", "Quyết định": "qd", "Chỉ thị": "qd", "Công văn": "cv", "QCVN": "qcvn", "TCVN": "tcvn"}
@@ -312,6 +313,7 @@ def main():
             k = norm(code)
             num = norm(m.group(2))
             if k in have or k in seen or k in ignore or num in seen: continue
+            if getattr(m, "doan", False) and {norm("Luật " + m.group(2)), norm("Nghị quyết " + m.group(2))} & (have | ignore): continue   # đoán loại mà số hiệu đã có: bỏ
             if not re.search(r"\d{4}/\D", code) and "/" in code and any(h.startswith(k) for h in have | ignore | seen): continue   # tin ghi tắt "Nghị định 105/2025" cho văn bản đã có
             if not relevant(m.group(1), code, t): continue
             yrs = re.findall(r"(?:19|20)\d\d", code)
