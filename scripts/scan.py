@@ -90,7 +90,7 @@ def relevant(kind, code, t):
 DOC = re.compile(r"(Luật|Nghị quyết|Nghị định|Thông tư|Quyết định|Chỉ thị|Công văn)\s+(?:số\s+)?([0-9][0-9A-Za-zĐđ\.\-]*(?:/[0-9A-Za-zĐđ\.\-]+)+)")
 STD = re.compile(r"\b(QCVN|TCVN)\s+([0-9][0-9\-\.]*:\d{4}(?:/[A-ZĐ]+)?)")
 BARE = re.compile(r"(?<![\w/])(\d{1,5}/(?:(?:19|20)\d\d/)?(NĐ-CP|NQ-CP|QĐ-TTg|QĐ-BXD|TT-BXD|TT-BCA|TT-BKHCN|TT-BTNMT|TT-BNNMT|TT-BVHTTDL|TTLT-[A-ZĐ\-]+|QH1[5-9]|UBTVQH1[5-9]))(?![\w])")
-BARE_T = {"NĐ-CP": "Nghị định", "NQ-CP": "Nghị quyết", "QĐ-TTg": "Quyết định", "QĐ-BXD": "Quyết định", "QH15": "Luật", "QH16": "Luật"}
+BARE_T = {"NĐ-CP": "Nghị định", "NQ-CP": "Nghị quyết", "QĐ-TTg": "Quyết định", "QĐ-BXD": "Quyết định"}
 class _M:
     def __init__(s, kind, num, a, b): s._g = (None, kind, num); s._a, s._b = a, b
     def group(s, i): return s._g[i]
@@ -102,7 +102,9 @@ def find_code(t):
     b = BARE.search(t)
     if not b: return None
     suf = b.group(2)
-    kind = BARE_T.get(suf) or ("Thông tư" if suf.startswith("TT") else "Nghị quyết" if "UBTVQH" in suf else "Luật" if suf.startswith("QH") else "Quyết định")
+    if suf.startswith("QH"):          # luật và nghị quyết của Quốc hội dùng chung đuôi QHxx: chỉ gọi là "Luật" khi tiêu đề ghi rõ
+        kind = "Luật" if re.search(r"(?<!pháp )(?<!Pháp )\bLuật\b", t) and not re.search(r"\bnghị quyết\b", t, re.I) else "Nghị quyết"
+    else: kind = BARE_T.get(suf) or ("Thông tư" if suf.startswith("TT") else "Nghị quyết" if "UBTVQH" in suf else "Luật" if suf.startswith("QH") else "Quyết định")
     return _M(kind, b.group(1), b.start(), b.end())
 
 DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
@@ -310,6 +312,7 @@ def main():
             k = norm(code)
             num = norm(m.group(2))
             if k in have or k in seen or k in ignore or num in seen: continue
+            if not re.search(r"\d{4}/\D", code) and "/" in code and any(h.startswith(k) for h in have | ignore | seen): continue   # tin ghi tắt "Nghị định 105/2025" cho văn bản đã có
             if not relevant(m.group(1), code, t): continue
             yrs = re.findall(r"(?:19|20)\d\d", code)
             if yrs and int(yrs[0]) < TODAY.year - 1: continue           # văn bản cũ được nhắc lại trong tin tức
