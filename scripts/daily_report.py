@@ -3,6 +3,7 @@
 So sánh site/data.json đầu ngày (giờ Việt Nam) với hiện tại. Ghi tin vào report_tg.html (định dạng HTML của Telegram) và report_tg.txt (chữ thường, dự phòng).
 Cần lịch sử git đầy đủ (actions/checkout với fetch-depth: 0). GITHUB_TOKEN + GITHUB_REPOSITORY để đọc PR và robot."""
 import collections, datetime as dt, html as html_mod, json, os, re, subprocess, unicodedata, urllib.parse, urllib.request
+import trang_thai
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VN = dt.timezone(dt.timedelta(hours=7))
@@ -169,6 +170,8 @@ def main():
     web_head = git("log", "-1", "--format=%H", "--", "site", "functions", "wrangler.toml") or head   # lần đổi gần nhất của chính web
     base = git("rev-list", "-1", "--before=" + START.isoformat(), "HEAD") or git("rev-list", "--max-parents=0", "HEAD").split("\n")[0]
     now_d, old_d = data_at("HEAD"), data_at(base) or {}
+    if now_d: trang_thai.ap_dung(now_d)                  # văn bản tới ngày hiệu lực thì tự đổi trạng thái…
+    trang_thai.ap_dung(old_d, trang_thai.hom_nay() - dt.timedelta(days=1))   # …và hiện trong "thay đổi trong ngày"
     out = [f"📊 <b>NIU PHỚT DỊT NEM</b>\n<i>{"Báo cáo theo yêu cầu" if os.environ.get("REPORT_KIND") == "theo-yeu-cau" else "Tóm tắt cuối ngày"} · {NOW:%d/%m/%Y} · {NOW:%H:%M}</i>"]
     warn = []
 

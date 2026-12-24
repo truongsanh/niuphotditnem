@@ -10,6 +10,7 @@ Script này đọc site/data.json và tạo các trang HTML thật, có tiêu đ
   /sitemap.xml, /robots.txt
 Mỗi trang có nút mở vào cẩm nang đầy đủ (tìm kiếm, bộ lọc, trợ lý AI). Chạy: python3 scripts/build_static.py"""
 import collections, datetime as dt, html, json, os, re, shutil, unicodedata
+import trang_thai
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_DIR = os.path.join(ROOT, "site")
@@ -25,6 +26,7 @@ e = lambda s: html.escape(str(s or ""), quote=True)
 
 
 def is_core(r):   # giống isCore() trong app.js
+    if r.get("tu_doi"): return True   # vừa tự hết hiệu lực: giữ trang (ghi rõ "Hết hiệu lực") để link trên Google không hỏng
     return r["st"] in ("hl", "sap", "thay", "dt") or (r["st"] == "kt" and ((r.get("y") or 0) >= 2010 or r.get("loai") in ("luat", "nd", "tt", "qcvn", "qd", "nq", "cv")))
 
 
@@ -119,6 +121,7 @@ def _q(s):
 
 def main():
     d = json.load(open(os.path.join(SITE_DIR, "data.json"), encoding="utf-8"))
+    trang_thai.ap_dung(d)                                # tự đổi "sắp có hiệu lực" / "sắp bị thay" theo ngày
     for x in OUT_DIRS:                                   # xóa bản sinh cũ
         shutil.rmtree(os.path.join(SITE_DIR, x), ignore_errors=True)
     groups = {g["id"]: g for g in d["groups"]}

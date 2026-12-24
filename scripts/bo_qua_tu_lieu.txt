@@ -28,3 +28,4 @@ tin-bim-energy-bat-tay-huali-group-mo-rong-t | BIM Energy bắt tay Huali Group,
 tin-bo-xay-dung-ban-hanh-quy-chuan-moi-ve-ch | Bộ Xây dựng ban hành quy chuẩn mới về chất lượng vật liệu xây dựng
 cg-wp-le-hoang-phuong | Lê Hoàng Phương
 pc-wp-truong-dai-hoc-kien-truc-thanh-pho-ho-chi-minh | Trường Đại học Kiến trúc Thành phố Hồ Chí Minh
+tin-bim-energy-va-huali-group-hop-tac-dppa-h | BIM Energy và Huali Group hợp tác DPPA (tin doanh nghiệp, không phải BIM trong xây dựng)

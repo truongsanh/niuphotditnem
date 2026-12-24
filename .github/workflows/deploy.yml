@@ -2,7 +2,7 @@ name: Đăng web lên Cloudflare Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "functions/**", "wrangler.toml", "scripts/check_data.py", "scripts/build_static.py"]
+    paths: ["site/**", "functions/**", "wrangler.toml", "scripts/check_data.py", "scripts/build_static.py", "scripts/trang_thai.py"]
   workflow_dispatch: {}
 jobs:
   deploy:

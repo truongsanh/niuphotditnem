@@ -5,6 +5,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -51,3 +52,11 @@ jobs:
             --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@tg.txt" \
             --data-urlencode "disable_web_page_preview=true")
           echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }
+      - name: Dựng lại web nếu hôm nay có văn bản đổi trạng thái
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Trang chính tự đổi theo ngày; trang tĩnh cho Google cần dựng lại
+          git checkout -q -f "$GITHUB_SHA"
+          if python scripts/trang_thai.py; then gh workflow run deploy.yml --ref main; else echo "Hôm nay không có văn bản đổi trạng thái"; fi

@@ -35,6 +35,35 @@ function bm25(items,q,minCov){
   var cov=hit/qt.length;if(s>0&&cov>=minCov)res.push({d:x.d,s:s,cov:cov});});
  res.sort(function(a,b){return b.s-a.s});return res;
 }
+/* ---------- Tìm tài liệu cho Trợ lý AI ----------
+   Khác bm25() ở trên: hiểu dấu tiếng Việt ("chợ" khác "cho", "gió" khác "giờ"), tính cặp từ liền nhau, tên mục nặng hơn phần chi tiết,
+   câu hỏi dài không bị loại vì thiếu vài từ, và nhận một số cách gọi khác nhau của cùng một thứ (QSYN). */
+var QSTOP={},QSTOPF={};
+"va là và của cho các một những trong với có nên thì khi được bị bởi tại từ đến ở ra vào lên xuống này đó kia ấy tôi mình bạn em anh chị ta họ ai gì nào sao đâu mấy bao nhiêu thế như vậy phải cần muốn hãy xin giúp biết hỏi cách làm về theo để mà nếu hay hoặc không chưa còn đã đang sẽ cũng rất quá nhất hơn nhé ạ nhỉ à cái chiếc việc điều loại kiểu mỗi mọi gồm bằng do lưu ý chú xem tìm".split(" ").forEach(function(w){QSTOP[w]=1});
+"va la cua cac mot nhung trong voi co nen thi khi duoc bi boi den ra vao len xuong nay toi minh ta ai gi nao sao bao nhieu the nhu vay phai can muon hay xin giup biet hoi cach lam ve de ma neu hoac khong chua con da dang se cung rat qua nhat hon nhe gom bang cho".split(" ").forEach(function(w){QSTOPF[w]=1});
+var QSYN=[["cứu hỏa","chữa cháy"],["pccc","phòng cháy chữa cháy"],["phòng cháy","chống cháy","an toàn cháy"],["cháy lan","lan truyền cháy","khoảng cách phòng cháy"],["xe lăn","người khuyết tật","tiếp cận"],["nhà phố","nhà ở riêng lẻ","nhà ở liên kế"],["nhà riêng","nhà ở riêng lẻ"],["chung cư","nhà chung cư","căn hộ"],["hoàn công","nghiệm thu","bàn giao"],["xin phép","giấy phép xây dựng","cấp phép"],["giấy tờ","hồ sơ","thành phần hồ sơ"],["ảnh","hình ảnh","bộ sưu tập ảnh"],["sách","giáo trình"],["tác giả","kiến trúc sư"],["lô đất","thửa đất","khu đất"],["máy lạnh","điều hòa"],["pin mặt trời","điện mặt trời"],["chỗ để xe","chỗ đỗ xe","bãi đỗ xe"],["rác","chất thải rắn"],["cũ","cải tạo"],["văn phòng","trụ sở","công sở"],["bệnh viện","y tế"],["trường học","trường"],["nhà thờ","công trình tôn giáo"],["lùi","khoảng lùi"],["nhô ra","đua ra","ban công"],["kính","mặt kính","vách kính"],["kho","nhà kho"],["tải trọng gió","tải trọng và tác động"]];
+function qnorm(s){return String(s||"").normalize("NFC").toLowerCase();}
+function qwords(s){return s.split(/[^a-z0-9\u00c0-\u1ef9]+/).filter(Boolean);}
+function qgrams(s,stop){var w=qwords(s),o=[];stop=stop||{};for(var i=0;i<w.length;i++){if(stop[w[i]])continue;o.push(w[i]);if(i<w.length-1&&!stop[w[i+1]])o.push(w[i]+"_"+w[i+1]);}return o;}
+var QP={t:3,x:1,d:.4,bi:.9,fold:.2,b:.7,k:1.3,cov:.4,syn:.6,old:.45,hh:.6,ov:.85};
+var qIdx=null;
+function qIndex(items){
+ var key=items.length+"|"+vnToday();if(qIdx&&qIdx.key===key&&qIdx.src===D)return qIdx;
+ var L=items.map(function(it){var a={},f={},n=0;[["title",QP.t],["text",QP.x],["detail",QP.d]].forEach(function(p){var s=qnorm(it[p[0]]);if(!s)return;
+   qgrams(s).forEach(function(g){a[g]=(a[g]||0)+p[1];var h=fold(g);f[h]=(f[h]||0)+p[1];});n+=p[1]*qwords(s).length;});return {a:a,f:f,n:n||1};});
+ var da={},df={},s=0;L.forEach(function(x){var g;for(g in x.a)da[g]=(da[g]||0)+1;for(g in x.f)df[g]=(df[g]||0)+1;s+=x.n;});
+ return qIdx={key:key,src:D,L:L,da:da,df:df,avg:s/L.length};}
+function qRank(items,q){
+ var X=qIndex(items),N=X.L.length,s=qnorm(q),dau=s!==fold(s),ST0=dau?QSTOP:QSTOPF,T={},add=function(g,w){if(!T[g]||T[g]<w)T[g]=w;};
+ qgrams(s,ST0).forEach(function(g){add(g,g.indexOf("_")>0?QP.bi:1)});
+ var base=Object.keys(T),flat=" "+qwords(s).join(" ")+" ",ff=fold(flat);
+ QSYN.forEach(function(S){var hit=S.some(function(p){return dau?flat.indexOf(" "+p+" ")>=0:ff.indexOf(" "+fold(p)+" ")>=0});if(hit)S.forEach(function(p){qgrams(dau?p:fold(p),ST0).forEach(function(g){add(g,QP.syn*(g.indexOf("_")>0?QP.bi:1))});});});
+ var terms=Object.keys(T).map(function(g){var h=fold(g),d=dau&&X.da[g]?X.da[g]:(X.df[h]||0);return {g:g,h:h,w:T[g],idf:d?Math.log(1+(N-d+.5)/(d+.5)):0,b:base.indexOf(g)>=0};});
+ var tot=0;terms.forEach(function(t){if(t.b)tot+=t.idf*t.w});if(!tot)return [];
+ var res=[];X.L.forEach(function(x,i){var sc=0,cov=0;terms.forEach(function(t){if(!t.idf)return;var a=x.a[t.g]||0,f=x.f[t.h]||0,tf=dau?a+QP.fold*(f-a):f;if(tf<=0)return;
+   var v=t.idf*t.w*tf*(QP.k+1)/(tf+QP.k*(1-QP.b+QP.b*x.n/X.avg));sc+=v;if(t.b)cov+=t.idf*t.w*Math.min(1,tf);});
+  if(sc>0){cov/=tot;res.push({d:items[i],s:sc*(1-QP.cov+QP.cov*cov)*(items[i].m||1),cov:cov});}});
+ return res.sort(function(a,b){return b.s-a.s});}
 function hl(text,q){
  var words=fold(q).split(/[^a-z0-9]+/).filter(function(w){return w.length>1&&!STOP[w]});
  if(!words.length)return esc(text);
@@ -79,6 +108,12 @@ function relLinks(e){
  if(B.length)h+='<div class="rel-b"><span>Sách, giáo trình</span>'+B.map(function(b){return '<a href="#" data-k="b" data-i="'+esc(b.t)+'">'+esc(b.t.replace(/\s*\(.*?\)\s*$/,""))+'</a>'}).join("")+'</div>';
  return h+'</div>';}
 /* Văn bản "dùng được" = đã rõ trạng thái, hoặc văn bản pháp luật/QCVN, hoặc tiêu chuẩn từ 2010. Còn lại vào Kho tham khảo. */
+/* Tự đổi trạng thái theo ngày (giờ Việt Nam): tới ngày thì "sắp có hiệu lực" -> "đang hiệu lực"; qua ngày cuối thì "sắp bị thay thế" -> "hết hiệu lực". Trùng scripts/trang_thai.py */
+function vnToday(){return new Date(Date.now()+7*36e5).toISOString().slice(0,10);}
+function autoSt(regs,today){today=today||vnToday();var iso=function(m){return m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2)};
+ (regs||[]).forEach(function(r){var ef=String(r.ef||"").trim(),m;
+  if(r.st==="sap"&&(m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(ef))&&iso(m)<=today)r.st="hl";
+  else if(r.st==="thay"&&(m=/^đến (?:hết )?(?:ngày )?(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(ef))&&iso(m)<today){r.st="hh";r.ef="Hết hiệu lực sau "+("0"+m[1]).slice(-2)+"/"+("0"+m[2]).slice(-2)+"/"+m[3];}});}
 function isCore(r){return r.st==="hl"||r.st==="sap"||r.st==="thay"||r.st==="dt"||(r.st==="kt"&&((r.y||0)>=2010||/^(luat|nd|tt|qcvn|qd|nq|cv)$/.test(r.loai||"")));}
 function regLinks(r){
  var code=String(r.c||"").replace(/\s*\(.*?\)\s*/g," ").trim(),out=[],u=r.url&&/^https:\/\//.test(r.url)?r.url:"",news=/news\.google\.|baomoi\.|vnexpress\.|tuoitre\.|thanhnien\./.test(u);
@@ -841,29 +876,32 @@ var affI=0,affOff=false;
 /* ---------- Trợ lý AI ---------- */
 var chatH=[],chatBusy=false,sampleFn,apiOK=null;
 var CHAT_SYS="Bạn là trợ lý AI của web \"Niu Phớt Diệt Nôm – Cẩm nang tra cứu dữ liệu Kiến trúc sư online\" (cẩm nang tra cứu dữ liệu Kiến trúc Việt Nam do Công ty Noron Group phát triển), hỗ trợ sinh viên, giảng viên và kiến trúc sư. Trả lời bằng tiếng Việt, ngắn gọn, rõ ràng, có thể gạch đầu dòng. Ưu tiên dùng TÀI LIỆU TRONG CẨM NANG được cung cấp; khi nêu văn bản phải ghi đúng số hiệu và trạng thái hiệu lực như trong tài liệu (hl=đang hiệu lực, sap=sắp có hiệu lực, thay=sắp bị thay thế, kt=cần kiểm tra, dt=dự thảo, hh=hết hiệu lực). Không bịa số hiệu, điều khoản hay con số. Nếu tài liệu không đủ, nói rõ cẩm nang chưa có dữ liệu và có thể trả lời theo kiến thức chung nhưng ghi rõ là chưa đối chiếu. Với nội dung pháp lý hoặc kỹ thuật quan trọng, nhắc người dùng đối chiếu văn bản gốc. Không dùng định dạng bảng. Khi dẫn nguồn ghi tên hoặc số hiệu văn bản, không ghi số thứ tự [1], [2] của tài liệu. Câu hỏi về web này hoặc người sáng lập: chỉ giới thiệu sơ bộ theo mục GIỚI THIỆU DỰ ÁN (tên người tạo ra web, đơn vị Noron Group), không nêu học vấn, nơi học, số điện thoại hay thông tin cá nhân khác. Số liên hệ chỉ đưa khi người hỏi muốn hợp tác, quảng cáo (mục HỢP TÁC, QUẢNG CÁO).";
+var CTXN=9;
 function chatCtx(q,pin){
- var items=[];
- allEntries().forEach(function(e){items.push({kind:"e",ref:e,text:(e.t||"")+" "+(e.k||"")+" "+(e.x||"")+" "+(e.d||"")});});
- D.regs.forEach(function(r){items.push({kind:"r",ref:r,text:r.c+" "+r.n+" "+(r.note||"")+" "+(CD[r.cd]||"")});});
- (D.steps||[]).forEach(function(st){items.push({kind:"s",ref:st,text:st.t+" "+st.x+" quy trình thủ tục"});});
+ var items=[],KW={ly:"nguyên lý thiết kế",qt:"quy tắc quy chuẩn",sl:"số liệu kích thước",gt:"giáo trình sách tài liệu học",da:"đồ án tham khảo"};
+ allEntries().forEach(function(e){items.push({kind:"e",ref:e,title:e.t||"",text:(e.x||"")+" "+(KW[e.k]||"")+" "+(e.g?gname(e.g):""),detail:e.d||"",m:/-0$/.test(e.id)?QP.ov:1});});
+ D.regs.forEach(function(r){items.push({kind:"r",ref:r,title:r.c+" "+r.n,text:(r.note||"")+" "+(CD[r.cd]||"")+" "+(LOAI[r.loai]||""),m:!isCore(r)?QP.old:r.st==="hh"?QP.hh:1});});
+ (D.steps||[]).forEach(function(st){items.push({kind:"s",ref:st,title:st.t,text:st.x+" quy trình thủ tục"});});
  try{var AB=D.about||{},ME0=AB.me||{};items.push({kind:"a",ref:{t:"Giới thiệu Niu Phớt Diệt Nôm",x:"Người tạo ra web: "+(ME0.ten||"")+". Đơn vị phát triển: Công ty Noron Group."},text:"giới thiệu về web này niu phớt diệt nôm là gì ai làm ai tạo ai lập người sáng lập sáng lập viên chủ dự án tác giả người tạo đơn vị phát triển noron group công ty mục đích "+(ME0.ten||"")+" sanh trường sanh ngô thế"});
   if(AB.quangcao)items.push({kind:"a",ref:{t:"Hợp tác, quảng cáo",x:"Liên hệ hợp tác, quảng cáo: "+AB.quangcao},text:"liên hệ hợp tác quảng cáo đặt quảng cáo tài trợ đồng hành "+AB.quangcao});}catch(e){}
- resAll().forEach(function(x){items.push({kind:"x",ref:x,text:[x.t,x.x,x.au,x.loc,x.mat,x.tech,(x.kw||[]).join(" "),(catById(x.cat)||{}).t].join(" ")});});
- var QW={"khong":1,"con":1,"hieu":1,"luc":1,"gi":1,"nao":1,"nhung":1,"can":1,"bao":1,"nhieu":1,"sao":1,"hoi":1,"toi":1,"minh":1,"ban":1,"giup":1,"cho":1,"biet":1,"la":1,"ve":1,"thi":1,"phai":1,"lam":1,"gom":1};
- var qc=fold(q).split(/[^a-z0-9:\/\.\-]+/).filter(function(w){return w&&!QW[w]}).join(" ")||q;
- var hits=bm25(items,qc,0.3);
+ resAll().forEach(function(x){items.push({kind:"x",ref:x,title:x.t,text:[x.x,x.rt,x.au,x.y,x.era,x.loc,x.mat,x.tech,(x.kw||[]).join(" "),(catById(x.cat)||{}).t].join(" "),detail:x.d||""});});
+ var hits=qRank(items,q);
  var codes=(q.match(/\d[\d\-\.]*[:\/]\d{2,4}/g)||[]).map(fold);
  if(codes.length){var ex=items.filter(function(it){return it.kind==="r"&&codes.some(function(c){return new RegExp("(^|[^0-9])"+c.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")).test(fold(it.ref.c))})}).map(function(it){return {d:it,s:1e6}});
   ex.sort(function(a,b){return a.d.ref.c.length-b.d.ref.c.length});hits=ex.concat(hits.filter(function(h){return ex.every(function(e){return e.d!==h.d})}));}
  if(pin&&pin.length){var P=pinHits(pin);hits=P.concat(hits.filter(function(h){return P.every(function(p){return p.d.ref!==h.d.ref})}));}
- hits=hits.slice(0,7);
- var ctx=hits.map(function(h,i){var d=h.d,r=d.ref;
-  if(d.kind==="r")return "["+(i+1)+"] VĂN BẢN "+r.c+" – "+r.n+" | trạng thái: "+r.st+(r.ef?" | "+r.ef:"")+(isCore(r)?"":" | KHO THAM KHẢO: tiêu chuẩn cũ chưa rà soát, có thể đã bị thay – phải nói rõ điều này nếu dùng")+(r.note?" | ghi chú: "+r.note:"");
-  if(d.kind==="s")return "["+(i+1)+"] QUY TRÌNH bước "+r.n+": "+r.t+" – "+r.x;
+ hits=hits.slice(0,CTXN);
+ /* Máy chủ chỉ nhận 7.000 ký tự: mục đứng đầu lấy dài, mục sau lấy ngắn dần để không mục nào bị cắt mất */
+ var cut=function(t,n){t=String(t||"").replace(/\n+/g," ");return t.length>n?t.slice(0,n)+"…":t;};
+ var line=function(h,i,k){var X=Math.round((i<3?600:320)*k),Y=Math.round((i<2?900:i<4?350:0)*k),d=h.d,r=d.ref;
+  if(d.kind==="r")return "["+(i+1)+"] VĂN BẢN "+r.c+" – "+r.n+" | trạng thái: "+r.st+(r.ef?" | "+r.ef:"")+(isCore(r)?"":" | KHO THAM KHẢO: tiêu chuẩn cũ chưa rà soát, có thể đã bị thay – phải nói rõ điều này nếu dùng")+(r.note?" | ghi chú: "+cut(r.note,X):"");
+  if(d.kind==="s")return "["+(i+1)+"] QUY TRÌNH bước "+r.n+": "+r.t+" – "+cut(r.x,X);
   if(d.kind==="a")return r.t==="Hợp tác, quảng cáo"?"["+(i+1)+"] HỢP TÁC, QUẢNG CÁO: "+r.x:"["+(i+1)+"] GIỚI THIỆU DỰ ÁN: Niu Phớt Diệt Nôm – cẩm nang tra cứu dữ liệu kiến trúc Việt Nam miễn phí, tổ chức theo 11 danh mục tài nguyên số chuyên ngành kiến trúc; đơn vị phát triển: Công ty Noron Group. NGƯỜI TẠO RA WEB: "+((D.about||{}).me||{}).ten+". Chỉ giới thiệu sơ bộ như vậy; không nêu học vấn, nơi học, số điện thoại hay thông tin cá nhân khác về người sáng lập. Xem thêm: trang Giới thiệu (mục Tụi tui là ai).";
-  if(d.kind==="x")return "["+(i+1)+"] TÀI NGUYÊN ("+((catById(r.cat)||{}).t||"")+"): "+r.t+" – "+String(r.x||"").slice(0,500)+(r.d?" CHI TIẾT: "+String(r.d).replace(/\n+/g," ").slice(0,700):"")+" | NGUỒN: "+(r.src||"")+(r.url?" "+r.url:"")+" | trạng thái: "+((VS[r.vs]||VS.cho)[0]);
-  return "["+(i+1)+"] MỤC "+(r.t||"")+": "+String(r.x||"").slice(0,600)+(r.d?" CHI TIẾT: "+String(r.d).replace(/\n+/g," ").slice(0,1400):"")+(r.s?" | NGUỒN: "+r.s:"");}).join("\n");
- return {hits:hits,ctx:ctx.slice(0,9000)};
+  if(d.kind==="x")return "["+(i+1)+"] TÀI NGUYÊN ("+((catById(r.cat)||{}).t||"")+"): "+r.t+" – "+cut(r.x,X)+(r.d&&Y?" CHI TIẾT: "+cut(r.d,Y):"")+" | NGUỒN: "+(r.src||"")+(r.url?" "+r.url:"")+" | trạng thái: "+((VS[r.vs]||VS.cho)[0]);
+  return "["+(i+1)+"] MỤC "+(r.t||"")+": "+cut(r.x,X)+(r.d&&Y?" CHI TIẾT: "+cut(r.d,Y):"")+(r.s?" | NGUỒN: "+r.s:"");};
+ var head="NGÀY HÔM NAY: "+vnToday().split("-").reverse().join("/")+"\n",k=1.6,ctx="";
+ do{ctx=head+hits.map(function(h,i){return line(h,i,k)}).join("\n");k-=.15;}while(ctx.length>6900&&k>.2);
+ return {hits:hits,ctx:hits.length?ctx.slice(0,6900):""};
 }
 /* Tài liệu gắn sẵn của câu hỏi gợi ý: id mục tra cứu, id văn bản hoặc "s<n>" (bước quy trình) */
 function pinHits(pin){var o=[];(pin||[]).forEach(function(id){var m=/^s(\d+)$/.exec(id),x;
@@ -1201,7 +1239,7 @@ setTimeout(function(){try{rsFlush();tnBar();}catch(e){}},1500);
 idbAll().then(function(a){MY=a||[];});
 acctLoad();
 fetch("data.json").then(function(r){return r.json();}).then(function(j){
- D=j;try{if(location.hash&&location.hash.length>2){var s0=navFromHash();navApply(s0,0);history.replaceState({s:navState(),y:0},"",location.hash);}else render();}catch(e){render();}try{chatInit();}catch(e){console.error(e)}
+ D=j;autoSt(D.regs);try{if(location.hash&&location.hash.length>2){var s0=navFromHash();navApply(s0,0);history.replaceState({s:navState(),y:0},"",location.hash);}else render();}catch(e){render();}try{chatInit();}catch(e){console.error(e)}
  try{liveShop()}catch(e){}
  if(typeof claude!=="undefined"&&claude.use)initDb();
 }).catch(function(){$("main").innerHTML='<div class="card">Không tải được dữ liệu.</div>';});
