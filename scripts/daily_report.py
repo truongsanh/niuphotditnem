@@ -13,6 +13,8 @@ SITE = "https://niuphotdietnom.pages.dev"
 REPO = os.environ.get("GITHUB_REPOSITORY", "truongsanh/niuphotditnem")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ST = {"hl": "đang hiệu lực", "sap": "sắp hiệu lực", "thay": "sắp bị thay", "kt": "cần kiểm tra", "dt": "dự thảo", "hh": "hết hiệu lực"}
+# phút mà bot Cloudflare gọi từng robot (khớp jobsFor() trong bot/worker.js); bot gọi qua workflow_dispatch nên GitHub không ghi là "schedule"
+GIO_BOT = {"shop-sync.yml": ("08", "38"), "contrib-sync.yml": ("23", "53"), "daily-scan.yml": ("00",), "enrich.yml": ("00",), "daily-report.yml": ("00",), "check-links.yml": ("17",)}
 WF = {"deploy.yml": "Đăng web", "shop-sync.yml": "Shopee", "contrib-sync.yml": "Duyệt bài góp",
       "daily-scan.yml": "Quét văn bản", "claude-scan-telegram.yml": "Báo VB Claude", "daily-report.yml": "Tóm tắt 17h"}
 
@@ -260,7 +262,7 @@ def main():
             name = WF.get(os.path.basename(r.get("path", "")))
             if not name: continue
             by[name]["lần"] += 1
-            by[name]["lịch"] += r.get("event") == "schedule"
+            by[name]["lịch"] += r.get("event") == "schedule" or r.get("created_at", "")[14:16] in GIO_BOT.get(os.path.basename(r.get("path", "")), ())
             by[name]["lỗi"] += r.get("conclusion") == "failure"
         if by:
             rows = [row("", "Lần", "Lịch", "Lỗi", widths=[5, 5, 5])]
@@ -273,6 +275,13 @@ def main():
             out.append("<i>Hôm nay không có robot nào chạy.</i>")
     except Exception as e:
         out.append(f"<i>Không đọc được ({h(cut(e, 60))})</i>")
+
+    # ---- gian hàng Shopee: robot vẫn "chạy xong" khi bị chặn, nên phải nói rõ tình trạng thật
+    try:
+        loi_tu = json.load(open(os.path.join(ROOT, "scripts", "shop_trang_thai.json"), encoding="utf-8")).get("loi_tu")
+        if loi_tu: warn.append(f"Shopee chưa cho robot đọc gian hàng từ {loi_tu}: sản phẩm mới chưa tự lên web (sản phẩm cũ vẫn hiện).")
+    except (OSError, ValueError):
+        pass
 
     # ---- cần chú ý
     if warn:

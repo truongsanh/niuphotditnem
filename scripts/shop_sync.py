@@ -6,14 +6,21 @@
 - KHÔNG tự xóa gì: sản phẩm đã gỡ khỏi gian hàng chỉ được báo qua Telegram để admin quyết định.
 - Muốn robot bỏ qua một sản phẩm: thêm link (hoặc mã ngắn sau s.shopee.vn/) vào scripts/shop_bo_qua.txt.
 
-Kết quả in ra: CHANGED=1/0, ALERT=1 (khi không đọc được gian hàng). Tin Telegram ghi vào shop_tg.txt.
+- Shopee chặn / không đọc được: báo Telegram ĐÚNG 1 LẦN, ghi vào scripts/shop_trang_thai.json, sau đó chỉ thử lại 4 lần/ngày
+  (8, 12, 16, 20 giờ Việt Nam); đọc lại được thì báo và chạy bình thường. Bấm nút trên Telegram thì luôn thử ngay và luôn trả lời.
+  Không tìm cách lách lớp chặn của Shopee (có thể ảnh hưởng tài khoản tiếp thị của chủ gian hàng).
+
+Kết quả in ra: CHANGED=1/0, STATE=1 (đổi tệp trạng thái), ALERT=1 (có tin cần báo khi không đọc được). Tin Telegram ghi vào shop_tg.txt.
 """
-import json, os, re, sys, uuid, urllib.request
+import datetime, json, os, re, sys, time, uuid, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "site", "data.json")
 IGNORE = os.path.join(ROOT, "scripts", "shop_bo_qua.txt")
 TG = os.path.join(ROOT, "shop_tg.txt")
+STATE = os.environ.get("SHOP_STATE") or os.path.join(ROOT, "scripts", "shop_trang_thai.json")
+VN = datetime.timezone(datetime.timedelta(hours=7))
+THU_LAI = (8, 12, 16, 20)   # khi đang bị chặn: giờ Việt Nam được thử lại
 STORE = os.environ.get("SHOP_SUFFIX", "noron_store")
 AFF_META = {"affiliateId": "17398410260", "userId": "54839841"}
 BO = "Dụng cụ, sách & vật liệu khác"   # mục chứa hàng từ gian hàng (khác bộ CSKT 1)
@@ -76,6 +83,29 @@ def fetch_all():
     return items
 
 
+def read_state():
+    try: return json.load(open(STATE, encoding="utf-8"))
+    except (OSError, ValueError): return {}
+
+
+def write_state(st):
+    with open(STATE, "w", encoding="utf-8") as f: f.write(json.dumps(st, ensure_ascii=False) + "\n")
+    print("STATE=1")
+
+
+def now_vn():
+    t = os.environ.get("SHOP_NOW")            # chạy thử: giả giờ
+    return datetime.datetime.fromisoformat(t) if t else datetime.datetime.now(VN)
+
+
+def read_store():
+    """Lỗi mạng thoáng qua thì thử lại 1 lần; bị từ chối (401/403/429) thì dừng ngay, không gọi dồn."""
+    try: return fetch_all()
+    except Exception as e:
+        if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429): raise
+        time.sleep(15); return fetch_all()
+
+
 def norm(t):
     return re.sub(r"\W+", "", (t or "").lower())
 
@@ -114,12 +144,31 @@ def main():
     ignore = set()
     if os.path.exists(IGNORE):
         ignore = {code(l.strip()) for l in open(IGNORE, encoding="utf-8") if l.strip() and not l.startswith("#")}
+    st, now, tay = read_state(), now_vn(), os.environ.get("THU_TELEGRAM") == "1"
+    if st.get("loi_tu") and not tay and not (now.hour in THU_LAI and now.minute < 30):
+        print(f"NGHI: Shopee đang chặn từ {st['loi_tu']}, chờ giờ thử lại {THU_LAI}"); print("CHANGED=0"); return
     try:
-        items = fetch_all()
+        items = read_store()
+        if not items: raise RuntimeError("gian hàng trả về danh sách rỗng")
     except Exception as e:
-        open(TG, "w", encoding="utf-8").write(f"⚠️ Robot Sách & dụng cụ: không đọc được gian hàng {STORE} ({e}).")
-        print("ALERT=1"); print("CHANGED=0"); return
+        chan = isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429)
+        print(f"LOI_DOC: {e}")
+        moi = not st.get("loi_tu")
+        if moi:
+            st = {"loi_tu": now.strftime("%H:%M %d/%m/%Y"), "loi": str(e)[:120]}; write_state(st)
+        if moi or tay:
+            n = sum(1 for a in aff if a.get("bo") == BO)
+            open(TG, "w", encoding="utf-8").write(
+                ("⚠️ Shopee đang chặn robot đọc gian hàng" if chan else "⚠️ Robot chưa đọc được gian hàng Shopee") + f" (từ {st['loi_tu']}).\n"
+                f"• {n} sản phẩm đang có trên web vẫn hiện bình thường.\n"
+                "• Sản phẩm mới thêm vào gian hàng thì CHƯA tự lên web.\n"
+                "• Robot tự thử lại lúc 8, 12, 16, 20 giờ; đọc lại được sẽ báo bạn. Trong lúc đó robot không nhắn thêm.\n"
+                f"Mã lỗi: {str(e)[:120]}")
+            print("ALERT=1")
+        print("CHANGED=0"); return
     print(f"SHOP_ITEMS={len(items)}")
+    khoi_phuc = st.get("loi_tu")
+    if khoi_phuc: write_state({})
     by_code = {code(a.get("link")): a for a in aff}
     changed = False
     if sorted(ignore) != sorted(d.get("shopIgnore", [])):      # để web (đọc gian hàng trực tiếp) cũng bỏ qua các mục này
@@ -166,6 +215,8 @@ def main():
     if added or changed:
         import datafmt; datafmt.dump(d, DATA)
     msg = []
+    if khoi_phuc:
+        msg.append(f"✅ Robot đã đọc lại được gian hàng Shopee ({len(items)} sản phẩm; mất kết nối từ {khoi_phuc}).")
     if added:
         msg.append(f"🛍 Sách & dụng cụ: đã tự thêm {len(added)} sản phẩm mới từ gian hàng lên web")
         msg += [f"• [{a['loai']}] {a['ten']}\n  {a['link']}" for a in added[:20]]

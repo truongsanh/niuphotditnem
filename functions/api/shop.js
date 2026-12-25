@@ -9,7 +9,7 @@ const QUERY = `query StorefrontProductListQuery($urlSuffix: String, $keyword: St
     pagination { offset limit hasMore totalCount }
   }
 }`;
-const TTL = 120;
+const TTL = 120, TTL_LOI = 3600;   // bị Shopee chặn thì nghỉ 1 giờ mới hỏi lại (không để mỗi lượt khách là một lượt gọi)
 
 async function readStore() {
   const uuId = crypto.randomUUID(), items = [], seen = new Set();
@@ -48,6 +48,9 @@ export async function onRequestGet({ request, waitUntil }) {
     waitUntil(cache.put(key, res.clone()));
     return res;
   } catch (e) {
-    return new Response(JSON.stringify({ items: [], error: String(e).slice(0, 120) }), { status: 502, headers: { "content-type": "application/json; charset=utf-8" } });
+    const res = new Response(JSON.stringify({ items: [], error: String(e).slice(0, 120), at: new Date().toISOString() }), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${TTL_LOI}` } });
+    waitUntil(cache.put(key, res.clone()));
+    return res;
   }
 }
