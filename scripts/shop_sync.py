@@ -10,7 +10,10 @@
   (8, 12, 16, 20 giờ Việt Nam); đọc lại được thì báo và chạy bình thường. Bấm nút trên Telegram thì luôn thử ngay và luôn trả lời.
   Không tìm cách lách lớp chặn của Shopee (có thể ảnh hưởng tài khoản tiếp thị của chủ gian hàng).
 
-Kết quả in ra: CHANGED=1/0, STATE=1 (đổi tệp trạng thái), ALERT=1 (có tin cần báo khi không đọc được). Tin Telegram ghi vào shop_tg.txt.
+- Sản phẩm chủ dự án gửi qua Telegram (dán link kèm tên, bot/shop.js) nằm trong hàng đợi của bot: robot lấy ra ĐẦU MỖI LƯỢT, kể cả khi
+  Shopee đang chặn, thêm/gỡ trên web rồi báo bot xóa khỏi hàng đợi (ACK=...). Sản phẩm này có tay=1, không bị báo "không còn trong gian hàng".
+
+Kết quả in ra: CHANGED=1/0, STATE=1 (đổi tệp trạng thái), NOTIFY=1 (có tin cần gửi), ACK=<mã yêu cầu đã làm>. Tin Telegram ghi vào shop_tg.txt.
 """
 import datetime, json, os, re, sys, time, uuid, urllib.error, urllib.request
 
@@ -106,6 +109,76 @@ def read_store():
         time.sleep(15); return fetch_all()
 
 
+def hang_doi():
+    """Yêu cầu thêm/gỡ sản phẩm chủ dự án gửi qua Telegram, đang chờ trong kho của bot Cloudflare."""
+    if os.environ.get("SHOP_QUEUE"):          # chạy thử offline
+        return json.load(open(os.environ["SHOP_QUEUE"], encoding="utf-8"))
+    key = os.environ.get("RS_KEY", "")
+    if not key: return []
+    try:
+        req = urllib.request.Request("https://niuphotdietnom-bot.truongsanh1610.workers.dev/c/shopq", headers={"x-rs-key": key, "User-Agent": "niuphotdietnom-robot"})
+        with urllib.request.urlopen(req, timeout=30) as r: return json.load(r).get("items") or []
+    except Exception as e:
+        print("HANG_DOI: lỗi", e); return []
+
+
+class _KhongDiTheo(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a): return None
+
+
+def kiem_link(link):
+    """Xem link tiếp thị trỏ tới đâu (cùng quy tắc với kiemLink() trong bot/shop.js). Trả về (mã sản phẩm, lỗi)."""
+    toi = ""
+    try:
+        urllib.request.build_opener(_KhongDiTheo).open(urllib.request.Request(link, headers={"User-Agent": "niuphotdietnom-robot"}), timeout=20)
+    except urllib.error.HTTPError as e: toi = e.headers.get("Location") or ""
+    except Exception as e: print("KIEM_LINK: lỗi mạng", e)
+    if not toi: return "", ""                                    # không kiểm được: vẫn cho qua, chủ dự án tự chịu trách nhiệm link mình gửi
+    if "error_page" in toi: return "", "link không tồn tại hoặc đã hết hạn"
+    if f"utm_source=an_{AFF_META['affiliateId']}" not in toi: return "", "link không thuộc tài khoản tiếp thị của bạn"
+    m = re.search(r"/opaanlp/\d+/(\d+)|-i\.\d+\.(\d+)|/product/\d+/(\d+)", toi)
+    return (next(x for x in m.groups() if x), "") if m else ("", "link không trỏ tới một sản phẩm cụ thể")
+
+
+def bo_qua_doc():
+    return open(IGNORE, encoding="utf-8").read().splitlines() if os.path.exists(IGNORE) else []
+
+
+def lam_hang_doi(d, items):
+    """Trả về (đã đổi dữ liệu?, tin nhắn). Yêu cầu sai hoặc trùng thì trả lời rõ, không làm hỏng lượt chạy."""
+    aff, them, tin, bo_qua, doi = d["aff"], [], [], bo_qua_doc(), False
+    for q in items:
+        link, c = str(q.get("link") or ""), code(q.get("link"))
+        if not re.fullmatch(r"https://s\.shopee\.vn/[A-Za-z0-9]{6,20}", link):
+            tin.append(f"❌ Link không hợp lệ, đã bỏ qua: {link[:80]}"); continue
+        if q.get("op") == "go":
+            gone = [a for a in aff if code(a.get("link")) == c]
+            if not gone:
+                tin.append(f"❌ Không thấy sản phẩm nào có mã {c} trên web."); continue
+            aff[:] = [a for a in aff if code(a.get("link")) != c]
+            if not any(code(l.strip()) == c for l in bo_qua if not l.startswith("#")):
+                bo_qua += [f"# {gone[0].get('ten')} (gỡ qua Telegram {now_vn():%d/%m/%Y})", link]
+            tin.append(f"🗑 Đã gỡ khỏi web: {gone[0].get('ten')}\n  Muốn đưa lại thì dán link kèm tên."); doi = True; continue
+        ten, sid = short_name(str(q.get("ten") or "")), str(q.get("sid") or "")
+        if not sid:                                                # bot chưa kiểm được link: kiểm lại ở đây
+            sid, loi = kiem_link(link)
+            if loi:
+                tin.append(f"❌ {ten or link}: {loi}.\n  {link}"); continue
+        cu = next((a for a in aff if code(a.get("link")) == c or (sid and a.get("sid") == sid)), None)
+        if cu:
+            tin.append(f"ℹ️ Đã có trên web rồi: {cu['ten']}\n  {cu['link']}"); continue
+        if not ten:
+            tin.append(f"❌ Thiếu tên sản phẩm: {link}"); continue
+        a = {"nhom": "chung", "bo": BO, "loai": classify(str(q["ten"])), "ten": ten, "mota": "", "link": link, "sid": sid, "goc": str(q["ten"])[:200], "auto": 1, "tay": 1}
+        aff.append(a); them.append(a); doi = True
+        bo_qua = [l for l in bo_qua if l.startswith("#") or code(l.strip()) != c]      # gửi lại thứ từng bỏ qua = muốn đưa lên
+    if bo_qua != bo_qua_doc():
+        with open(IGNORE, "w", encoding="utf-8") as f: f.write("\n".join(bo_qua) + "\n")
+    if them:
+        tin.insert(0, f"✅ Đã đưa lên web {len(them)} sản phẩm:\n" + "\n".join(f"• [{a['loai']}] {a['ten']}\n  Gỡ: /gosp {code(a['link'])}" for a in them))
+    return doi, tin
+
+
 def norm(t):
     return re.sub(r"\W+", "", (t or "").lower())
 
@@ -140,13 +213,28 @@ def classify(name):
 
 def main():
     d = json.load(open(DATA, encoding="utf-8"))
-    aff = d.setdefault("aff", [])
-    ignore = set()
-    if os.path.exists(IGNORE):
-        ignore = {code(l.strip()) for l in open(IGNORE, encoding="utf-8") if l.strip() and not l.startswith("#")}
+    d.setdefault("aff", [])
+    q = hang_doi()
+    doi, tin = lam_hang_doi(d, q) if q else (False, [])
+    ignore = {code(l.strip()) for l in bo_qua_doc() if l.strip() and not l.startswith("#")}
+    if sorted(ignore) != sorted(d.get("shopIgnore", [])):      # để web (đọc gian hàng trực tiếp) cũng bỏ qua các mục này
+        d["shopIgnore"] = sorted(ignore); doi = True
+    doi2, tin2 = dong_bo(d, ignore)
+    if doi or doi2:
+        import datafmt; datafmt.dump(d, DATA)
+    if tin or tin2:
+        open(TG, "w", encoding="utf-8").write("\n\n".join(tin + tin2)[:3900])
+    if q: print("ACK=" + ",".join(str(x.get("id")) for x in q))
+    print("CHANGED=1" if (doi or doi2) else "CHANGED=0")
+    print("NOTIFY=1" if (tin or tin2) else "NOTIFY=0")
+
+
+def dong_bo(d, ignore):
+    """Đọc gian hàng Shopee và thêm sản phẩm mới. Trả về (đã đổi dữ liệu?, tin nhắn)."""
+    aff = d["aff"]
     st, now, tay = read_state(), now_vn(), os.environ.get("THU_TELEGRAM") == "1"
     if st.get("loi_tu") and not tay and not (now.hour in THU_LAI and now.minute < 30):
-        print(f"NGHI: Shopee đang chặn từ {st['loi_tu']}, chờ giờ thử lại {THU_LAI}"); print("CHANGED=0"); return
+        print(f"NGHI: Shopee đang chặn từ {st['loi_tu']}, chờ giờ thử lại {THU_LAI}"); return False, []
     try:
         items = read_store()
         if not items: raise RuntimeError("gian hàng trả về danh sách rỗng")
@@ -158,21 +246,18 @@ def main():
             st = {"loi_tu": now.strftime("%H:%M %d/%m/%Y"), "loi": str(e)[:120]}; write_state(st)
         if moi or tay:
             n = sum(1 for a in aff if a.get("bo") == BO)
-            open(TG, "w", encoding="utf-8").write(
+            return False, [
                 ("⚠️ Shopee đang chặn robot đọc gian hàng" if chan else "⚠️ Robot chưa đọc được gian hàng Shopee") + f" (từ {st['loi_tu']}).\n"
                 f"• {n} sản phẩm đang có trên web vẫn hiện bình thường.\n"
-                "• Sản phẩm mới thêm vào gian hàng thì CHƯA tự lên web.\n"
+                "• Sản phẩm mới trong gian hàng CHƯA tự lên web. Muốn đưa lên ngay: dán link tiếp thị kèm tên vào đây.\n"
                 "• Robot tự thử lại lúc 8, 12, 16, 20 giờ; đọc lại được sẽ báo bạn. Trong lúc đó robot không nhắn thêm.\n"
-                f"Mã lỗi: {str(e)[:120]}")
-            print("ALERT=1")
-        print("CHANGED=0"); return
+                f"Mã lỗi: {str(e)[:120]}"]
+        return False, []
     print(f"SHOP_ITEMS={len(items)}")
     khoi_phuc = st.get("loi_tu")
     if khoi_phuc: write_state({})
     by_code = {code(a.get("link")): a for a in aff}
     changed = False
-    if sorted(ignore) != sorted(d.get("shopIgnore", [])):      # để web (đọc gian hàng trực tiếp) cũng bỏ qua các mục này
-        d["shopIgnore"] = sorted(ignore); changed = True
     # 1) ghi itemId cho sản phẩm đã có (để nhận ra link trùng của cùng 1 sản phẩm)
     for it in items:
         a = by_code.get(code(it.get("link")))
@@ -206,14 +291,12 @@ def main():
     else:
         aff_check = aff
     for a in aff_check:
-        if a.get("bo") != BO: continue
+        if a.get("bo") != BO or a.get("tay"): continue        # hàng chủ dự án tự thêm không cần có trong gian hàng
         missing = code(a.get("link")) not in live and (a.get("sid") or "") not in live
         if missing and not a.get("vang"):
             a["vang"] = 1; gone.append(a); changed = True        # chỉ đánh dấu + báo 1 lần, KHÔNG xóa
         elif not missing and a.get("vang"):
             a.pop("vang"); changed = True
-    if added or changed:
-        import datafmt; datafmt.dump(d, DATA)
     msg = []
     if khoi_phuc:
         msg.append(f"✅ Robot đã đọc lại được gian hàng Shopee ({len(items)} sản phẩm; mất kết nối từ {khoi_phuc}).")
@@ -232,11 +315,8 @@ def main():
         msg.append("Khi có sản phẩm mới, tin sẽ trông như sau:\n")
         msg.append(f"🛍 Sách & dụng cụ: đã tự thêm {len(last)} sản phẩm mới từ gian hàng lên web")
         msg += [f"• [{a['loai']}] {a['ten']}\n  {a['link']}" for a in last]
-    if msg:
-        open(TG, "w", encoding="utf-8").write("\n".join(msg)[:3900])
     print(f"ADDED={len(added)} GONE={len(gone)}")
-    print("CHANGED=1" if (added or changed) else "CHANGED=0")
-    print("NOTIFY=1" if msg else "NOTIFY=0")
+    return bool(added or changed), ["\n".join(msg)] if msg else []
 
 
 if __name__ == "__main__":

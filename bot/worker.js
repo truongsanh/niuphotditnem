@@ -4,6 +4,7 @@
 // Chỉ nhận lệnh từ đúng chat của chủ dự án (TG_CHAT). Khóa bí mật đặt bằng `wrangler secret put` trong workflow bot-deploy.yml.
 import { DurableObject } from "cloudflare:workers";
 import { sendPush } from "./push.js";
+import { shopBot, hangDoi } from "./shop.js";
 import { lgStart, lgCallback, lgTool, lgLeft } from "./lawgical.js";
 const REPO = "truongsanh/niuphotditnem";
 
@@ -27,7 +28,7 @@ const BUTTONS = {
   "📚 Tìm tư liệu": ["enrich.yml", {}, "⏳ Robot đang đọc Wikipedia tìm tư liệu mới cho các danh mục. Có kết quả sẽ báo kèm link duyệt."],
 };
 const ALIAS = { "/baocao": "📊 Báo cáo ngay", "/kiemtralink": "🔗 Kiểm tra link", "/shopee": "🛍 Cập nhật Shopee", "/quetvanban": "📜 Quét văn bản", "/nghiencuu": "📥 Dữ liệu nghiên cứu", "/tulieu": "📚 Tìm tư liệu" };
-const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["📜 Quét văn bản", "📚 Tìm tư liệu"], ["📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
+const KEYBOARD = { keyboard: [["📊 Báo cáo ngay"], ["🔗 Kiểm tra link", "🛍 Cập nhật Shopee"], ["➕ Thêm sản phẩm", "📜 Quét văn bản"], ["📚 Tìm tư liệu", "📥 Dữ liệu nghiên cứu"]], resize_keyboard: true, is_persistent: true };
 
 async function dispatch(env, wf, inputs = {}) {
   let err = await dispatchOnce(env, wf, inputs);
@@ -74,6 +75,9 @@ export default {
     const msg = u.message;
     if (!msg || String(msg.chat?.id) !== String(env.TG_CHAT)) return new Response("ok");     // chỉ chủ dự án được ra lệnh
     const text = (msg.text || "").trim().split("@")[0];
+    const kho = async (path, body) => (await env.RESEARCH_DO.get(env.RESEARCH_DO.idFromName("main")).fetch("https://do" + path, { method: "POST", body: JSON.stringify(body || {}) })).json();
+    const sp = await shopBot((msg.text || msg.caption || "").trim(), kho, () => dispatch(env, "shop-sync.yml"), !!(BUTTONS[text] || ALIAS[text]));   // dán link Shopee / thêm, gỡ sản phẩm
+    if (sp) { await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: sp.slice(0, 4000), disable_web_page_preview: true, reply_markup: KEYBOARD }); return new Response("ok"); }
     const mod = text.match(/^\/(duyet|tuchoi)\s+(\S+)/);
     if (mod) {                                  // /duyet <mã> hoặc /tuchoi <mã> – duyệt tài liệu cộng đồng
       const fm = /^[fa][0-9a-f]{11}$/.test(mod[2]);   // mã diễn đàn: f… (câu hỏi) hoặc a… (trả lời)
@@ -125,7 +129,7 @@ export default {
     } else {
       await tg(env, "sendMessage", {
         chat_id: env.TG_CHAT, reply_markup: KEYBOARD,
-        text: "🤖 Bot Niu Phớt Diệt Nôm\n\nBấm nút bên dưới:\n📊 Báo cáo ngay – báo cáo tổng hợp lúc này\n🔗 Kiểm tra link – mở thử mọi link trên web\n🛍 Cập nhật Shopee – lấy sản phẩm mới từ gian hàng\n📜 Quét văn bản – tìm văn bản mới của Bộ Xây dựng\n📥 Dữ liệu nghiên cứu – nhận tệp CSV khảo sát, thực nghiệm, đánh giá AI\n\nBáo cáo tự động vẫn gửi như cũ: 17h00 mỗi ngày, văn bản mới buổi sáng, link hỏng sáng thứ Hai.",
+        text: "🤖 Bot Niu Phớt Diệt Nôm\n\nBấm nút bên dưới:\n📊 Báo cáo ngay – báo cáo tổng hợp lúc này\n🔗 Kiểm tra link – mở thử mọi link trên web\n🛍 Cập nhật Shopee – lấy sản phẩm mới từ gian hàng\n➕ Thêm sản phẩm – hoặc dán thẳng link tiếp thị kèm tên\n📜 Quét văn bản – tìm văn bản mới của Bộ Xây dựng\n📥 Dữ liệu nghiên cứu – nhận tệp CSV khảo sát, thực nghiệm, đánh giá AI\n\nBáo cáo tự động vẫn gửi như cũ: 17h00 mỗi ngày, văn bản mới buổi sáng, link hỏng sáng thứ Hai.",
       });
     }
     return new Response("ok");
@@ -270,6 +274,7 @@ export class ResearchStore extends DurableObject {
       return new Response(JSON.stringify({ ok: true, store: true, counts: c }));
     }
     const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
+    if (p.startsWith("/s/")) return J(hangDoi(this.sql, p, await request.json().catch(() => ({}))));   // hàng đợi thêm / gỡ sản phẩm
     const rnd = () => crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     const now = () => new Date().toISOString();
     if (p === "/u/upsert") {
@@ -537,6 +542,8 @@ async function community(request, env, url) {
     if (r.ok) await tg(env, "sendMessage", { chat_id: env.TG_CHAT, text: `🛡 Yêu cầu quyền quản trị web\nNgười: ${r.user.name || "(không tên)"}${r.user.email ? " · " + r.user.email : ""} (${r.user.provider === "google" ? "Gmail" : "Facebook"})\n\nNếu đúng là bạn, gõ:  /admin ${r.code}\n(mã hết hạn sau 60 phút)` });
     return json({ ok: !!r.ok });
   }
+  if (request.method === "GET" && p === "/c/shopq") return json(await call("/s/list", {}));            // robot shop-sync lấy sản phẩm chủ dự án gửi qua Telegram
+  if (request.method === "POST" && p === "/c/shopq-ack") return json(await call("/s/ack", { ids: body.ids || [] }));
   if (request.method === "GET" && p === "/c/admin-pending") return json(await call("/a/pending"));
   if (request.method === "GET" && p === "/c/admin-stats") return json(await call("/a/stats"));
   if (request.method === "POST" && p === "/c/lawgical/check") {   // robot quét văn bản hỏi: các số hiệu này có trong kho Lawgical không?

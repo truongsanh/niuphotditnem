@@ -22,12 +22,16 @@ jobs:
         id: s
         env:
           THU_TELEGRAM: ${{ inputs.thu_telegram && '1' || '0' }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
+          # khóa để đọc hàng đợi "thêm sản phẩm" của bot (bot/shop.js)
+          export RS_KEY=$(printf '%s-rs-key' "$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]')" | sha256sum | cut -c1-48)
           out=$(python scripts/shop_sync.py)
           echo "$out"
           echo "$out" | grep -q "CHANGED=1" && echo "changed=1" >> "$GITHUB_OUTPUT" || echo "changed=0" >> "$GITHUB_OUTPUT"
           echo "$out" | grep -q "STATE=1" && echo "state=1" >> "$GITHUB_OUTPUT" || echo "state=0" >> "$GITHUB_OUTPUT"
-          (echo "$out" | grep -q "NOTIFY=1" || echo "$out" | grep -q "ALERT=1") && echo "notify=1" >> "$GITHUB_OUTPUT" || echo "notify=0" >> "$GITHUB_OUTPUT"
+          echo "$out" | grep -q "NOTIFY=1" && echo "notify=1" >> "$GITHUB_OUTPUT" || echo "notify=0" >> "$GITHUB_OUTPUT"
+          echo "ack=$(echo "$out" | sed -n 's/^ACK=\([0-9a-f,]*\)$/\1/p')" >> "$GITHUB_OUTPUT"
       - name: Kiểm tra dữ liệu trước khi lưu
         if: steps.s.outputs.changed == '1'
         run: python scripts/check_data.py
@@ -36,10 +40,19 @@ jobs:
         run: |
           git config user.name "robot-sach-dung-cu"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data.json scripts/shop_trang_thai.json
+          git add site/data.json scripts/shop_trang_thai.json scripts/shop_bo_qua.txt
           M="Robot: cập nhật Sách & dụng cụ từ gian hàng"; [ "${{ steps.s.outputs.changed }}" = "1" ] || M="Robot: ghi tình trạng đọc gian hàng Shopee"
           git commit -m "$M $(TZ=Asia/Ho_Chi_Minh date +%d/%m/%Y)"
           git pull --rebase -q origin main && git push
+      - name: Báo bot đã làm xong yêu cầu thêm / gỡ sản phẩm
+        if: steps.s.outputs.ack != ''
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ACK: ${{ steps.s.outputs.ack }}
+        run: |
+          K=$(printf '%s-rs-key' "$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]')" | sha256sum | cut -c1-48)
+          curl -sf --retry 3 --retry-all-errors -X POST https://niuphotdietnom-bot.truongsanh1610.workers.dev/c/shopq-ack -H "x-rs-key: $K" -H 'content-type: application/json' \
+            -d "{\"ids\":[\"${ACK//,/\",\"}\"]}"
       - uses: actions/setup-node@v4
         if: steps.s.outputs.changed == '1'
         with:
@@ -71,3 +84,11 @@ jobs:
             --data-urlencode "chat_id=${CHAT}" --data-urlencode "text@shop_tg.txt" \
             --data-urlencode "disable_web_page_preview=true")
           echo "$resp" | grep -q '"ok":true' && echo "Đã gửi Telegram" || { echo "::error::Telegram từ chối: $(echo "$resp" | head -c 300)"; exit 1; }
+      - name: Báo khi yêu cầu thêm sản phẩm bị lỗi
+        if: failure() && steps.s.outputs.ack != ''
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot$(printf '%s' "$TG_TOKEN" | tr -d '[:space:]')/sendMessage" --data-urlencode "chat_id=$(printf '%s' "$TG_CHAT" | tr -d '[:space:]')" \
+            --data-urlencode "text=❌ Chưa đưa được sản phẩm bạn gửi lên web vì robot gặp lỗi. Nhật ký: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >/dev/null

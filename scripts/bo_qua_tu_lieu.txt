@@ -29,3 +29,14 @@ tin-bo-xay-dung-ban-hanh-quy-chuan-moi-ve-ch | Bộ Xây dựng ban hành quy ch
 cg-wp-le-hoang-phuong | Lê Hoàng Phương
 pc-wp-truong-dai-hoc-kien-truc-thanh-pho-ho-chi-minh | Trường Đại học Kiến trúc Thành phố Hồ Chí Minh
 tin-bim-energy-va-huali-group-hop-tac-dppa-h | BIM Energy và Huali Group hợp tác DPPA (tin doanh nghiệp, không phải BIM trong xây dựng)
+cn-wp-cong-trinh-cong-cong | Công trình công cộng
+cn-wp-cong-trinh-do-dang | Công trình dở dang
+tin-cau-moi-qua-song-han-phai-la-cong-trinh- | Cầu mới qua sông Hàn phải là công trình kiến trúc có giá trị biểu tượng
+tin-luat-kien-truc-gop-phan-bao-ton-ban-sac- | Luật Kiến trúc góp phần bảo tồn bản sắc, thúc đẩy kiến trúc hiện đại
+qh-wp-chu-nghia-do-thi-nu-quyen | Chủ nghĩa đô thị nữ quyền
+tin-quyet-dinh-4215-qd-ubnd-phu-tho-2026-phe | Quyết định 4215/QĐ-UBND Phú Thọ 2026 phê duyệt nhiệm vụ lập quy hoạch chung đô thị Phúc Yên
+tin-dong-nai-phe-duyet-quy-hoach-khu-do-thi- | Đồng Nai phê duyệt quy hoạch khu đô thị 3.000 ha ven sông
+vl-wp-cat | Cát
+vl-wp-chat-ket-dinh-thuy-luc | Chất kết dính thủy lực
+tin-tung-buoc-chuyen-dich-san-xuat-vat-lieu- | Từng bước chuyển dịch sản xuất vật liệu xây dựng theo hướng thân thiện với môi trường
+tin-bo-xay-dung-du-kien-trinh-nhieu-chinh-sa | Bộ Xây dựng dự kiến trình nhiều chính sách mới về vật liệu xây dựng, nhà ở và đô thị trong năm 2027
